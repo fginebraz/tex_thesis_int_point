@@ -1,0 +1,1356 @@
+%\documentclass[12pt]{article}
+\documentclass[12pt, oneside, headings=twolinechapter]{scrreprt}
+\KOMAoptions{titlepage=false}
+
+\usepackage{setspace}
+\setstretch{1.1}  % slightly more spacing than single-spaced
+\setlength{\parskip}{0.5em}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{xcolor}
+\usepackage[
+  colorlinks=false,
+  linkbordercolor={0 0 1},
+  citebordercolor={0 0.6 0},
+  urlbordercolor={0 0 1},
+  linktoc=all
+]{hyperref}
+\usepackage{booktabs}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\newtheorem{theorem}{Teorema}
+\usepackage{amsbsy}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{scrlayer-scrpage}
+\usepackage{algorithm}
+%\usepackage{algorithmic}
+\usepackage{algcompatible}
+\usepackage{float}
+\usepackage{comment}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definición}
+\spanishdecimal{.}
+%\usepackage[ruled,vlined,algochapter,longend]{algorithm2e}
+
+%\pagestyle{empty}
+
+\title{Método de Puntos Interiores - Tesis}
+\author{}
+\date{} 
+\setlength{\jot}{4pt}  % default is 3pt, increase slightly if lines feel squashed
+
+\pagestyle{scrheadings}   % enable KOMA headers/footers
+\clearpairofpagestyles     % clear default header/footer
+\ihead{}                   % inner header empty
+\chead{}                   % center header empty
+\ohead{FG Notas Tesis}     % outer header has your name (top-right)
+\ifoot{}                   % inner footer empty
+\cfoot{\pagemark}                 % center footer empty
+\ofoot{}                   % outer footer empty
+
+\begin{document}
+\maketitle
+\vspace{-8em}
+% Put in email: Te comparto un resumen/recordatorio de lo que intento resolver en mi tesis para poder revisar resultados, determinar si son valiosos para terminar la tesis, o si debemos tomar otra dirección.
+ADD GLOSSARY HERE
+
+\section*{Intro}
+Que sea una lectura agradable para el lector y que no tenga que sacar un lápiz para entender los pasos que se siguen y la motivación. Que sea AUTOCONTENIDA la tesis
+
+\section*{Estructura del problema}
+Comenzamos definiendo el concepto de \textbf{problema de optimización numérica}. 
+Dichos problemas consisten en encontrar el vector de variables de decisión $x \in \mathbb{R}^n$ que minimice una \textbf{función objetivo} $f:\mathbb{R}^n \to \mathbb{R}$. Por ejemplo, $x$ podría representar las cantidades producidas de $n$ bienes y $f(x)$ el costo total asociado a dicha producción. Además, el problema puede incluir \textbf{restricciones} que limitan los valores que pueden tomar las variables. En el ejemplo mencionado, dichas restricciones podrían exigir, por ejemplo, que las cantidades producidas sean no negativas o que no excedan los recursos disponibles, como las horas de máquina o la materia prima. La noción precisa del mínimo de una función se formalizará más adelante.
+
+Un problema de optimización matemática tiene la siguiente forma general \cite[\S1.1]{NocedalWright2006}:
+\begin{equation}
+\begin{aligned}
+    \min_{x} \quad & f(x), \qquad x \in \mathbb{R}^n \\
+    \text{sujeto a} \quad & g(x) \ge \mathbf{0}_p ,  \\
+                          & h(x) = \mathbf{0}_m, 
+\end{aligned}
+\label{PO}
+\end{equation}
+
+
+\[
+g(x) = \begin{bmatrix} g_1(x) \\ \vdots \\ g_p(x) \end{bmatrix} \in \mathbb{R}^p,
+\qquad
+h(x) = \begin{bmatrix} h_1(x) \\ \vdots \\ h_m(x) \end{bmatrix} \in \mathbb{R}^m,
+\]
+con
+\[
+g:\mathbb{R}^n \to \mathbb{R}^p, \qquad h:\mathbb{R}^n \to \mathbb{R}^m, \qquad\mathbf{0}_p \in \mathbb{R}^p, \qquad \mathbf{0}_m \in \mathbb{R}^m.
+\]
+
+Las restricciones $g$ y $h$ impiden que las variables de decisión en $x$ tomen valores arbitrarios en $\mathbb{R}^n$; los valores posibles para $x$ forman el \textit{conjunto factible} $\Omega$ y, para cada $x \in \Omega$, identificamos el \textit{conjunto de restricciones activas} $\mathcal{A}(x)$. F IS A SMOOTH/continuous FUNCTION/ DOS VECES DIFERENCIABLE. CITE.
+
+\begin{definition}[Conjunto factible]
+El conjunto factible está dado por todos los vectores $x \in \mathbb{R}^n$ que satisfacen simultáneamente todas las restricciones:
+
+\begin{equation}
+\Omega = \{\, x \in \mathbb{R}^n \mid h(x) = 0, \; g(x) \geq 0 \,\}.
+\end{equation}
+\cite[\S12.1, ecs.~(12.2)]{NocedalWright2006}
+\end{definition}
+Los puntos de $\Omega$ se denominan \textit{puntos factibles}. Cualquier $x \notin \Omega$ viola al menos una restricción y queda automáticamente descartado.
+
+\begin{definition}[Conjunto de restricciones activas]
+Para $x \in \Omega$ no vacío, el conjunto de restricciones activas de desigualdad para un punto $x$ dado es
+\[
+\mathcal{A}(x) = \{\, j \in \{1,\ldots,p\} \mid g_j(x) = 0 \,\}
+\]%donde $\Omega$ es cerrado y no vacío.
+\end{definition}
+Es decir, son las restricciones de desigualdad que se cumplen con igualdad para algún punto factible. En un punto factible $x$, se dice que una restricción de desigualdad $j \in \{1,\ldots,p\}$ está \textit{activa} si $g_j(x) = 0$, 
+y está \textit{inactiva} si se cumple la desigualdad estricta $g_j(x) > 0$. \cite[Def.~12.1]{NocedalWright2006}
+
+Hasta ahora hemos hablado de \textit{minimizar} la función objetivo sin precisar qué significa exactamente. En lo sucesivo, cuando hablemos de minimizar la función objetivo, nos referiremos precisamente a encontrar un punto que satisfaga la siguiente definición.
+
+\begin{definition}[Mínimo local]
+Decimos que $x^* \in \mathbb{R}^{n}$ es un \textit{mínimo local} del problema \eqref{PO} si $x^* \in \Omega$ y existe una vecindad $\mathcal{N}$ de $x^*$ tal que
+\[
+f(x) \geq f(x^*) \quad \text{para todo } x \in \mathcal{N} \cap \Omega.
+\]
+\end{definition}
+
+A lo largo de la tesis, buscaremos minimizar con un problema de optimización \eqref{PO} particular, la cual mostramos a continuación:
+
+\begin{equation}
+\begin{aligned}
+\min_{x \in \mathbb{R}^n}\quad & \frac{1}{2}\,x^T Q x + c^T x \\
+\text{s.a.}\quad & Ax - b = \mathbf{0}_m, \\
+\quad & Fx - d \ge \mathbf{0}_p \\
+\end{aligned}
+\label{P1}
+\end{equation}
+donde $f(x) = \tfrac{1}{2} x^T Q x + c^T x$, $g(x)=Fx-d$ y $h(x)=Ax-b$, y adicionalmente tiene las siguientes características:
+
+\[
+\begin{aligned}
+& Q \in \mathbb{R}^{n \times n}, \text{ simétrica y } Q \text{ es definida positiva, i.e. }  Q \succ 0, \quad c \in \mathbb{R}^{n}, \\[1mm]
+& A \in \mathbb{R}^{m \times n}, \ \operatorname{rank}(A) = m, \quad b \in \mathbb{R}^{m}, \ m \le n, \\[1mm]
+& F \in \mathbb{R}^{p \times n}, \quad d \in \mathbb{R}^{p}
+\end{aligned}
+\]
+
+\begin{comment}
+Por lo tanto, el problema \eqref{P1} se transforma en:
+
+\begin{equation}
+\begin{aligned}
+\min_{x}\quad 
+& \frac{1}{2} x^T Q x + c^T x \\
+\text{s.a.}\quad 
+& Ax - b = \mathbf{0}_m, \\
+& Fx - d - z = \mathbf{0}_p, \\
+& z \ge \mathbf{0}_p.
+\end{aligned}
+\label{P3}
+\end{equation}
+\end{comment}
+
+Al tener una función objetivo cuadrática y restricciones lineales, este tipo de problemas se denominan \textit{problemas de programación cuadrática} \cite[\S4.4]{BoydVandenberghe2004}.
+
+FIX THIS, CONTINUE HERE: Ahora nos enfocaremos en las condiciones que permiten caracterizar sus puntos óptimos (MÍNIMOS), así como un algoritmo específico para su resolución.
+
+En esta tesis nos enfocaremos en encontrar mínimos locales. En el caso particular 
+del problema \eqref{P1}, la convexidad estricta de $f$ (garantizada por $Q \succ 0$) 
+implica que todo mínimo local es de hecho el único mínimo global. La prueba de ello puede encontrarse en CITE BOYD (OR ADD PROOF?) (OR AN APPENDIX?)
+
+\begin{definition}[Punto regular]
+Decimos que $x \in \Omega$ es un \textit{punto regular} si y sólo si el conjunto
+\[
+\{ \nabla h_i(x) \mid i=1,\ldots,m \} \;\cup\; \{ \nabla g_j(x) \mid j \in \mathcal{A}(x) \} \text{ es linealmente independiente CITAR.}
+\label{pto_regular}
+\]
+
+\end{definition}
+En general, si $x$ es un punto regular, se garantiza que los gradientes de las restricciones activas son diferentes de cero. La regularidad nos asegura, por lo tanto, que las direcciones factibles FIX HERE BECAUSE I AM NOT DEFINING DIRECCIONES FACTIBLES sí nos sirven para describir correctamente la geometría local del conjunto factible alrededor de $x^*$ y, en consecuencia,  caracterizar las condiciones necesarias de optimalidad. ALSO WTF IS THIS explanation
+
+\section*{Función de Lagrange y condiciones Karush-Kuhn-Tucker (KKT)}
+
+Enunciamos primero la \textit{función de Lagrange} asociada al problema general \eqref{PO} \cite[\S12.33]{NocedalWright2006}:
+\begin{equation}
+\begin{aligned}
+\mathcal{L}(x,\lambda,\mu) 
+&= f(x) - \sum_{i=1}^m \lambda_i \, h_i(x) - \sum_{j=1}^p \mu_j \, g_j(x) \\
+&= f(x) - \lambda^T h(x) - \mu^T g(x).
+\end{aligned}
+\label{Lagrange_Sum}
+\end{equation}
+donde $\lambda \in \mathbb{R}^m$ es el vector de multiplicadores de Lagrange asociados a las restricciones de igualdad, cuyas componentes son libres en signo, y $\mu \in \mathbb{R}^p$, con $\mu \ge \mathbf{0}_p$, es el vector de multiplicadores de Lagrange asociados a las restricciones de desigualdad.
+
+En consecuencia, el gradiente de la función de Lagrange con respecto a $x$ es:
+\begin{equation}
+\nabla_x \mathcal{L}(x,\lambda,\mu) 
+= \nabla f(x) - \sum_{i=1}^m \lambda_i \nabla h_i(x) - \sum_{j=1}^p \mu_j \nabla g_j(x).
+\label{Lagrange_xderiv}
+\end{equation}
+
+\begin{theorem}[Condiciones de Karush-Kuhn-Tucker (KKT)]\label{thm:KKT}
+Sean $f, g_j \, (j=1,\ldots,p)$ y $h_i \, (i=1,\ldots,m)$ funciones continuamente diferenciables. Si $x^*$ es un mínimo local del problema \eqref{PO} y es un punto regular, entonces existen $\lambda^* \in \mathbb{R}^m$ y $\mu^* \in \mathbb{R}^p$ tales que:
+\begin{subequations}\label{eq:KKT}
+\begin{flalign}
+& \nabla f(x^*) - \sum_{i=1}^m \lambda_i^* \nabla h_i(x^*) - \sum_{j=1}^p \mu_j^* \nabla g_j(x^*) = \mathbf{0}_n && \text{(estacionariedad)} \label{KKT_i}\\
+& h(x^*) = \mathbf{0}_m && \text{(factibilidad primal de igualdades)} \label{KKT_ii}\\
+& g(x^*) \geq \mathbf{0}_p && \text{(factibilidad primal de desigualdades)} \label{KKT_iii}\\
+& \mu^* \geq \mathbf{0}_p && \text{(factibilidad dual)} \label{KKT_iv}\\
+& \mu_j^* \, g_j(x^*) = 0, \quad j \in \{1, \ldots, p\} && \text{(complementariedad)} \label{KKT_v}
+\end{flalign}
+\end{subequations}
+\end{theorem}
+\cite[\S12.1]{NocedalWright2006}. También se conocen las condiciones anteriores como las Condiciones Necesarias de Primer Orden (CNPO), mientras que a un punto que cumpla estas características se le llama un \textit{punto KKT}.
+
+\begin{comment}
+El lagrangiano asociado al problema \eqref{P3} es:
+\begin{equation}
+\mathcal{L}(x, z, \lambda, \eta, \mu)
+= \tfrac{1}{2} x^T Q x + c^T x
+- \lambda^T (Ax - b)
+- \eta^T (Fx - d - z)
+- \mu^T z.
+\label{Lagrange_problem}
+\end{equation}
+
+La derivada respecto a $z$ nos da la relación entre $\eta$ y $\mu$:
+\begin{equation}
+\nabla_z \mathcal{L} = \eta - \mu = 0
+\quad \Longrightarrow \quad
+\eta = \mu.
+\label{Lagrange_zderiv}
+\end{equation}
+
+Sustituyendo $\eta = \mu$ en la expresión anterior, los términos en $z$ se cancelan y
+\end{comment}
+
+Ahora ya es posible aplicar los resultados anteriores al problema \eqref{P1}. Su función de Lagrange correspondiente es:
+\begin{equation}
+\mathcal{L}(x,\lambda,\mu)
+= \tfrac{1}{2} x^T Q x + c^T x - \lambda^T (Ax - b) - \mu^T (Fx - d).
+\label{Lagrange_function}
+\end{equation}
+
+Apliquemos, de igual manera, el Teorema~\ref{thm:KKT} al problema \eqref{P1} usando la función de Lagrange \eqref{Lagrange_function}. Por \eqref{KKT_i}, la condición de estacionariedad equivale a:
+\begin{equation}
+\nabla_x \mathcal{L}(x, \lambda, \mu) = Qx + c - A^T \lambda - F^T \mu = \mathbf{0}_n.
+\label{KKT_P3_i}
+\end{equation}
+
+Por \eqref{KKT_ii}, la factibilidad primal de las restricciones de igualdad se traduce en:
+\begin{equation}
+- Ax + b = \mathbf{0}_m.
+\label{KKT_P3_ii}
+\end{equation}
+
+Por \eqref{KKT_iii}, la factibilidad primal de las restricciones de desigualdad nos da:
+\begin{equation}
+Fx - d \ge \mathbf{0}_p.
+\label{KKT_P3_iii_raw}
+\end{equation}
+
+Estas restricciones de desigualdad pueden expresarse como igualdades introduciendo variables de holgura $z \in \mathbb{R}^p$, donde $z = Fx - d$. La condición \eqref{KKT_P3_iii_raw} es entonces equivalente a:
+\begin{equation}
+Fx - d - z = \mathbf{0}_p, \qquad \text{con }  z \ge \mathbf{0}_p.
+\label{KKT_P3_iii}
+\end{equation}
+
+Por \eqref{KKT_iv}, la factibilidad dual nos da:
+\begin{equation}
+\mu \ge \mathbf{0}_p.
+\label{KKT_P3_iv}
+\end{equation}
+
+Recordando que $g_j(x) = (Fx - d)_j = z_j$, la complementariedad tiene la forma:
+\begin{equation}
+\mu_j \, (Fx - d)_j = \mu_j \, z_j = 0, \quad \text{para todo } j \in \{1, \ldots, p\}.
+\label{KKT_P3_v}
+\end{equation}
+
+Las $p$ ecuaciones escalares anteriores pueden agruparse en una sola ecuación vectorial introduciendo las matrices diagonales $D_\mu = \operatorname{diag}(\mu) \in \mathbb{R}^{p \times p}$ y $D_z = \operatorname{diag}(z) \in \mathbb{R}^{p \times p}$, construidas a partir de los vectores de variables duales y de holgura, respectivamente. El producto $D_\mu D_z$ es entonces una matriz diagonal cuyas entradas son precisamente los productos $\mu_j z_j$, por lo que la condición \eqref{KKT_P3_v} se reescribe en forma vectorial como:
+\begin{equation}
+D_\mu D_z\, e = \mathbf{0}_p,
+\label{eq:complementariedad_vectorial}
+\end{equation}
+donde $e = (1, 1, \ldots, 1)^T \in \mathbb{R}^p$ denota el vector de unos.
+
+Todo lo anterior permite expresar las condiciones KKT del problema \eqref{P1} de manera compacta en un único sistema vectorial. La estacionariedad \eqref{KKT_P3_i} aparece como primer bloque, la factibilidad primal de la igualdad \eqref{KKT_P3_iii} como segundo bloque, la factibilidad primal de la desigualdad \eqref{KKT_P3_iii} como tercer bloque, y la complementariedad en su forma vectorial \eqref{eq:complementariedad_vectorial} como cuarto bloque. Las condiciones de no-negatividad $\mu \ge \mathbf{0}_p$ \eqref{KKT_P3_iv} y $z \ge \mathbf{0}_p$, asociada a la variable de holgura, se aseguran por separado:
+\begin{equation}
+F(x, \lambda, \mu, z) =
+\begin{pmatrix}
+Qx + c - A^T \lambda - F^T \mu \\[1mm]
+-Ax + b \\[1mm]
+- Fx + d + z \\[1mm]
+D_\mu D_z\, e
+\end{pmatrix}
+=
+\begin{pmatrix}
+\mathbf{0}_n \\ \mathbf{0}_m \\ \mathbf{0}_p \\ \mathbf{0}_p
+\end{pmatrix},
+\qquad \mu \ge \mathbf{0}_p, \quad z \ge \mathbf{0}_p.
+\label{KKT_vectorial}
+\end{equation}
+
+\section*{El método de puntos interiores}
+
+Los métodos de puntos interiores (IPM, por sus siglas en inglés de \emph{Interior Point Methods}) surgieron como alternativa al algoritmo clásico de programación lineal —el método Simplex— cuyo número de iteraciones en el peor caso crece exponencialmente con la dimensión del problema \cite{KitaharaMizuno2011}. En contraste con el método Simplex, que recorre la frontera de la región factible a través de sus vértices, los IPMs se desplazan por el interior del conjunto factible y generan secuencias de iterados que convergen gradualmente hacia la solución óptima. Los IPMs convergen gradualmente hacia la solución óptima, de modo que la frontera del conjunto factible se alcanza únicamente al final de un número finito de iteraciones \cite{NocedalWright2006}.
+
+Aunque todos los IPMs se basan en el seguimiento de una trayectoria de iterados, la variante primal-dual lo hace mediante una modificación de la condición de complementariedad del sistema KKT \eqref{KKT_P3_v}. Su idea principal es introducir un parámetro $\tau > 0$ que perturba la condición $\mu_j z_j = 0$ a $\mu_j z_j = \tau$ para todo $j \in {1, \ldots, p}$. El conjunto de soluciones del sistema KKT perturbado, parametrizado por $\tau$, define una curva en el espacio de variables conocida como la \emph{trayectoria central}.
+
+Los puntos de la trayectoria central corresponden a soluciones del sistema perturbado para distintos valores de $\tau$ y, a medida que $\tau \to 0$, la trayectoria converge a un punto que satisface las condiciones KKT originales y que, por tanto, constituye un candidato a solución óptima \cite[\S16.6]{NocedalWright2006}.
+Las propiedades de existencia, unicidad y convergencia de la trayectoria central se establecen bajo hipótesis apropiadas en \cite[\S14.1]{NocedalWright2006}.
+
+Aunque los IPMs surgieron en el contexto de la programación lineal, se puede extender la misma estrategia a los problemas de programación cuadrática \cite[\S16.6]{NocedalWright2006} y no lineal \cite[\S19.1]{NocedalWright2006} mediante la aplicación de estas ideas al sistema de condiciones KKT correspondiente. Utilizando la perturbación anteriormente descrita al sistema \eqref{KKT_vectorial}, sustituimos la condición de complementariedad $D_\mu D_z\, e = \mathbf{0}_p$ por $D_\mu D_z\, e = \tau\, e$, con $\tau > 0$. %Las iteraciones se mantienen estrictamente factibles, es decir, $\mu > \mathbf{0}_p$ y $z > \mathbf{0}_p$, lo cual permite tomar pasos de Newton más largos al sesgar la dirección hacia el interior de la región factible.
+En nuestro caso, el parámetro $\tau$ se elige proporcional a la \emph{medida de complementariedad} $M_c$ \cite[\S16.6]{NocedalWright2006}, definida como sigue:
+\begin{equation}
+M_c = \frac{\mu^T z}{p}, \qquad 
+\tau = \sigma \, M_c, \quad \sigma \in (0,1).
+\label{eq:tau_Mc}
+\end{equation}
+
+Una vez definido el sistema perturbado, cada iteración del método consiste en determinar una dirección de búsqueda y seleccionar una longitud de paso que preserve la positividad de las variables $\mu$ y $z$, de modo que los iterados aproximen la trayectoria central.
+
+Retomando las condiciones KKT descritas en la sección anterior \eqref{KKT_vectorial}, la dirección de búsqueda se obtiene a partir del sistema KKT perturbado dado por:
+\begin{equation}
+F(x, \lambda, \mu, z) =
+\begin{pmatrix}
+Qx + c - A^T \lambda - F^T \mu \\[1mm]
+-Ax + b \\[1mm]
+- Fx + d + z \\[1mm]
+D_\mu D_z\, e
+\end{pmatrix}
+=
+\begin{pmatrix}
+\mathbf{0}_n \\ \mathbf{0}_m \\ \mathbf{0}_p \\ \tau\, e
+\end{pmatrix},
+\qquad \mu > \mathbf{0}_p, \quad z > \mathbf{0}_p.
+%\label{eq:KKT_perturbado_target}
+\end{equation}
+
+Por facilidad, conviene reescribir lo anterior de modo que el lado derecho sea cero. Para ello definimos:
+\begin{equation}
+N(x, \lambda, \mu, z) := F(x, \lambda, \mu, z) -
+\begin{pmatrix}
+\mathbf{0}_n \\ \mathbf{0}_m \\ \mathbf{0}_p \\ \tau\, e
+\end{pmatrix}
+=
+\begin{pmatrix}
+Qx + c - A^T \lambda - F^T \mu \\[1mm]
+-Ax + b \\[1mm]
+- Fx + d + z \\[1mm]
+D_\mu D_z\, e - \tau\, e
+\end{pmatrix},
+\label{eq:N_def}
+\end{equation}
+de modo que el sistema KKT perturbado es equivalente a $N(x, \lambda, \mu, z) = \mathbf{0}$. 
+
+Notemos que $N$ es un sistema no lineal, por lo que, en general, no se puede resolver de forma directa. Dado un punto $(x, \lambda, \mu, z)$, buscamos las direcciones $(\delta_x, \delta_\lambda, \delta_\mu, \delta_z)$ tales que el punto resultante $(x + \delta_x,\, \lambda + \delta_\lambda,\, \mu + \delta_\mu,\, z + \delta_z)$ sea una raíz de $N$, es decir,
+\begin{equation}
+N(x + \delta_x,\, \lambda + \delta_\lambda,\, \mu + \delta_\mu,\, z + \delta_z) = \mathbf{0}.
+\label{eq:newton_target}
+\end{equation}
+Sustituimos $(x + \delta_x,\, \lambda + \delta_\lambda,\, \mu + \delta_\mu,\, z + \delta_z)$ en $N$ dado por \eqref{eq:N_def} y obtenemos:
+\begin{equation*}
+N(x + \delta_x,\, \lambda + \delta_\lambda,\, \mu + \delta_\mu,\, z + \delta_z) =
+\underbrace{
+\begin{pmatrix}
+Qx + c - A^T \lambda - F^T \mu \\[1mm]
+-Ax + b \\[1mm]
+- Fx + d + z \\[1mm]
+D_\mu D_z\, e - \tau\, e
+\end{pmatrix}}_{N(x, \lambda, \mu, z)}
++
+\begin{pmatrix}
+Q\, \delta_x - A^T \delta_\lambda - F^T \delta_\mu \\[1mm]
+-A\, \delta_x \\[1mm]
+- F\, \delta_x + \delta_z \\[1mm]
+D_z\, \delta_\mu + D_\mu\, \delta_z + D_{\delta_\mu} D_{\delta_z}\, e
+\end{pmatrix}
+\label{eq:taylor_vector}
+\end{equation*}
+
+El segundo sumando corresponde a la expansión de Taylor de primer orden de $N$ alrededor del punto actual. Lo anterior puede reescribirse utilizando la matriz Jacobiana $J_N(x, \lambda, \mu, z)$ para el segundo sumando, cuyas entradas son las derivadas parciales de cada componente de $N$ respecto a cada variable:
+\begin{equation}=
+N(x, \lambda, \mu, z)
++
+\underbrace{
+\begin{pmatrix}
+Q & -A^T & -F^T & \mathbf{0}_{n \times p} \\
+-A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} & \mathbf{0}_{m \times p} \\
+- F & \mathbf{0}_{p \times m} & \mathbf{0}_{p \times p} & I_p \\
+\mathbf{0}_{p \times n} & \mathbf{0}_{p \times m} & D_z & D_\mu
+\end{pmatrix}}_{J_N(x, \lambda, \mu, z)}
+\begin{pmatrix} \delta_x \\ \delta_\lambda \\ \delta_\mu \\ \delta_z \end{pmatrix}
++
+\underbrace{
+\begin{pmatrix}
+\mathbf{0}_n \\[1mm]
+\mathbf{0}_m \\[1mm]
+\mathbf{0}_p \\[1mm]
+D_{\delta_\mu} D_{\delta_z}\, e
+\end{pmatrix}}_{R_2},
+\label{eq:taylor_vector_jacobian}
+\end{equation}
+donde $\delta = (\delta_x, \delta_\lambda, \delta_\mu, \delta_z)^T$ denota el vector de direcciones, y el residuo $R_2$.
+
+El procedimiento anterior ---linealizar $N$ alrededor de un punto mediante el Teorema de Taylor y resolver la aproximación lineal resultante--- resultará familiar para algunos lectores: es precisamente el método de Newton (o Newton-Raphson) aplicado al sistema $N(x,\lambda,\mu,z)=\mathbf{0}$ \cite[\S11.1]{NocedalWright2006}.
+
+El Teorema de Taylor garantiza que dicha linealización deja un residuo de segundo orden, es decir, $R_2 = \mathcal{O}(\|\delta\|^2)$ \cite[Teorema~11.1]{NocedalWright2006}. En efecto, esto se observa directamente en \eqref{eq:taylor_vector_jacobian}: la única componente no nula de $R_2$ tiene entradas $\delta_{\mu_j}\delta_{z_j}$, productos de dos componentes de la dirección y por tanto de segundo orden, mientras que los términos conservados son de primer orden. Cuando $\|\delta\|$ es pequeña, una cantidad $\mathcal{O}(\|\delta\|^2)$ es mucho menor que una $\mathcal{O}(\|\delta\|)$.
+
+Igualando a cero dicha aproximación lineal, ya sin el residuo $R_2$, como en \eqref{eq:newton_target} obtenemos el sistema lineal que define la \emph{dirección de Newton}:
+\begin{equation}
+\underbrace{
+\begin{pmatrix}
+Q & -A^T & -F^T & \mathbf{0}_{n \times p} \\
+-A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} & \mathbf{0}_{m \times p} \\
+-F & \mathbf{0}_{p \times m} & \mathbf{0}_{p \times p} & I_p \\
+\mathbf{0}_{p \times n} & \mathbf{0}_{p \times m} & D_z & D_\mu
+\end{pmatrix}}_{J_N(x, \lambda, \mu, z)}
+\begin{pmatrix}
+\delta_x \\ \delta_\lambda \\ \delta_\mu \\ \delta_z
+\end{pmatrix}
+= -
+\underbrace{
+\begin{pmatrix}
+Qx + c - A^T \lambda - F^T \mu \\[1mm]
+-Ax + b \\[1mm]
+- Fx + d + z \\[1mm]
+D_\mu D_z\, e - \tau\, e
+\end{pmatrix}}_{N(x, \lambda, \mu, z)}
+= -
+\begin{pmatrix}
+r_x \\ r_\lambda \\ r_\mu \\ r_z
+\end{pmatrix},
+\label{eq:newton_system}
+\end{equation}
+con $J_N \in \mathbb{R}^{(n+m+2p)\times(n+m+2p)}$.
+
+Como $N$ no es lineal, el punto $(x + \delta_x,\, \lambda + \delta_\lambda,\, \mu + \delta_\mu,\, z + \delta_z)$ es solamente una aproximación a la raíz real, por lo que el paso se itera: en el nuevo punto se construye otra aproximación lineal, se resuelve un nuevo sistema de la forma \eqref{eq:newton_system}.
+
+La convergencia de este procedimiento queda garantizada por el Teorema~11.2 de \cite{NocedalWright2006}, cuyas hipótesis se cumplen en nuestro caso. En efecto, $N$ es continuamente diferenciable, por ser sus componentes polinomios en $(x,\lambda,\mu,z)$; y en todo iterado estrictamente factible ($\mu > \mathbf{0}_p$, $z > \mathbf{0}_p$), el Jacobiano $J_N$ es no singular gracias a $Q \succ 0$ y $\operatorname{rank}(A)=m$ (véase el Apéndice CITAR APENDICE). Por tanto, si el punto inicial es suficientemente cercano a la raíz, el método converge localmente a ella. Adicionalmente, como se demuestra en el CITAR APENDICE, la convergencia es de hecho \emph{Q-cuadrática}: el error en cada iteración se reduce proporcionalmente al cuadrado del anterior.
+
+Hasta ahora hemos determinado la \emph{dirección} de Newton $\delta = (\delta_x, \delta_\lambda, \delta_\mu, \delta_z)$, pero no cuánto avanzar a lo largo de ella. Aquí es donde el carácter de \emph{punto interior} del método impone una restricción: cada iterado debe permanecer estrictamente factible, $\mu > \mathbf{0}_p$ y $z > \mathbf{0}_p$. El paso de Newton completo no garantiza esto, pues nada impide que $\mu + \delta_\mu$ o $z + \delta_z$ tengan componentes nulas o negativas.
+
+Por ello, una vez calculada la dirección, el nuevo iterado se obtiene avanzando solo una fracción de ella:
+\begin{equation*}
+(x^+, \lambda^+, \mu^+, z^+) = (x, \lambda, \mu, z) + \alpha\,(\delta_x, \delta_\lambda, \delta_\mu, \delta_z),
+%\label{eq:newton_step}
+\end{equation*}
+donde la \emph{longitud de paso} $\alpha \in (0, 1]$ se elige de modo que se preserve la positividad estricta de $\mu^+$ y $z^+$.
+
+Para preservar la factibilidad estricta, exigimos que cada componente permanezca positiva tras el paso; concretamente, que no caiga por debajo de una fracción $\varepsilon$ de su valor actual:
+\begin{equation}
+v_i + \alpha\,\delta_v^{(i)} \ge \varepsilon\, v_i, \qquad \varepsilon \in (0,1).
+\label{eq:positividad}
+\end{equation}
+Esta condición solo restringe el paso cuando $\delta_v^{(i)} < 0$, pues si $\delta_v^{(i)} \ge 0$ la componente no disminuye al avanzar. Despejando $\alpha$ de \eqref{eq:positividad} en ese caso, y recordando que al dividir entre $\delta_v^{(i)} < 0$ la desigualdad se invierte, obtenemos
+\begin{equation}
+\alpha \le -(1-\varepsilon)\,\frac{v_i}{\delta_v^{(i)}}.
+\label{eq:cota_alpha}
+\end{equation}
+El mayor paso admisible es el menor de estos límites sobre todas las componentes que apuntan hacia la frontera ($\delta_v^{(i)} < 0$). El Algoritmo~\ref{paso_intpoint} resume el cálculo para una variable genérica $v$; el paso final se obtiene aplicándolo a $\mu$ y a $z$ y tomando el menor de ambos, $\alpha = \min\{\alpha_\mu, \alpha_z\}$.
+
+
+
+
+%DECIDE IF TO DELETE LATER:
+%En una dimensión, el paso de Newton equivale a seguir la recta tangente a la curva hasta que cruza el eje horizontal. En el caso general esta imagen se generaliza: en cada iteración se reemplaza $N$ por su aproximación lineal en el punto actual $(x, \lambda, \mu, z)$ ---el modelo afín $N(x,\lambda,\mu,z) + J_N(x,\lambda,\mu,z)\,\delta$--- y el paso de Newton es el desplazamiento (THIS IS NOT THE PASO) $\delta = (\delta_x, \delta_\lambda, \delta_\mu, \delta_z)$ que lleva ese modelo a cero \cite[\S1.4]{Sauer2012}. Como $N$ no es lineal en general, el punto resultante $(x + \delta_x,\, \lambda + \delta_\lambda,\, \mu + \delta_\mu,\, z + \delta_z)$ es solo una aproximación a la raíz buscada, por lo que el paso se itera: en el nuevo punto se construye otra aproximación lineal, se resuelve un nuevo sistema de la forma \eqref{eq:newton_system}, y así sucesivamente, generando una sucesión de iterados que converge cuadráticamente a la raíz siempre que el punto inicial sea suficientemente cercano a ella \cite[Teorema~2.10]{Sauer2012}.
+    
+\subsection*{Pseudocódigo del paso factible}
+CITE THIS FROM SOMEWHERE, ANDREAS IS NOT AN OPTION
+
+\begin{algorithm}[H]
+\caption{paso factible: Cálculo del tamaño de paso}
+\label{paso_intpoint}
+\begin{algorithmic}
+
+\REQUIRE Vector $v \in \mathbb{R}^p$ y dirección de Newton $\delta_v$ 
+\quad (donde $v\gets\mu$ con $\delta_v\gets\delta_\mu$ ó $v\gets z$ con $\delta_v\gets\delta_z$)
+\ENSURE Tamaño de paso $\alpha$
+
+\vspace{3 mm}
+
+\STATE Parámetro de seguridad: $\varepsilon \gets 0.01$
+\STATE Inicializar $\alpha_i \gets 1$ para todo $i = 1,\dots,p$
+
+\FOR{$i = 1,\dots,p$}
+    \IF{$\delta_v^{(i)} < 0$}
+        \STATE $\alpha_i \gets -(1-\varepsilon)\dfrac{v_i}{\delta_v^{(i)}}$
+    \ENDIF
+\ENDFOR
+
+\STATE $\alpha \gets \min_{i=1,\dots,p} \alpha_i$
+\STATE \textbf{return} $\alpha$
+
+\end{algorithmic}
+\end{algorithm}
+
+
+\section*{Reformulación del sistema KKT a una dimensión menor}
+
+Como puede verificarse en \eqref{eq:newton_system}, el sistema de Newton tiene dimensión $n + m + 2p$. Resolver este sistema completo en cada iteración suele resultar innecesariamente costoso, ya que su estructura por bloques contiene variables que pueden eliminarse algebraicamente sin perder información. Aprovechando esta estructura, en la literatura sobre métodos de puntos interiores es habitual trabajar con una reformulación de dimensión menor  \cite[\S16.6]{NocedalWright2006}; una vez resuelto el sistema reducido, las direcciones eliminadas se recuperan por sustitución en las ecuaciones empleadas durante la eliminación, de manera análoga a la que se mostrará más adelante.
+
+En esta tesis reduciremos el sistema completo \eqref{eq:newton_system} a un sistema de dimensión $n + m + p$, eliminando la dirección de Newton $\delta_z$ asociada a las variables de holgura. Aunque es posible reducirlo a un sistema de dimensión aún menor, las modificaciones que se introducirán en la siguiente sección aprovechan esta estructura específica. La justificación de esta elección se presentará más adelante.
+
+%Aunque puede reducirse a dimensiones aun menores, en esta tesis we´re trying to solve an issue which is visualised better or bla bla (do later, not now, my modification is specific to my thesis somehow, and won't reduce even further).
+
+Para reducir el sistema procedemos por sustitución algebraica. La tercera fila del sistema \eqref{eq:newton_system} establece la relación
+
+\begin{equation*}
+- F \delta x + \delta z = - (-F x + d + z) %= F x - d - z
+\end{equation*}
+de la cual despejamos directamente $\delta_z$:
+
+\begin{equation}
+\delta_z = F \, \delta_x + Fx - d - z.
+\label{delta_z_from_3}
+\end{equation}
+La cuarta fila del sistema \eqref{eq:newton_system} corresponde a la condición de complementariedad perturbada,
+
+\begin{equation*}
+D_z \delta_{\mu} + D_{\mu} \delta z 
+= - D_{\mu} D_z e + \tau e,
+\end{equation*}
+a la que ahora sustituimos la expresión \eqref{delta_z_from_3} para obtener una ecuación que ya no depende de $\delta_z$:
+
+\begin{equation*}
+D_z \delta_{\mu} + D_{\mu} (F \, \delta_x + Fx - d - z) 
+= - D_{\mu} D_z e + \tau e.
+\end{equation*}
+Multiplicamos ambos lados por $D_\mu^{-1}$ por la izquierda y obtenemos:
+
+\begin{equation*}
+D_\mu^{-1}D_z \delta_{\mu} + F \, \delta_x + Fx - d - z
+= - \underbrace{D_z e}_{= z} + D_\mu^{-1}\tau e.
+\end{equation*}
+Por construcción, $D_z e = z$, lo que cancela los términos lineales en $z$ a ambos lados de la ecuación:
+
+\begin{equation*}
+D_\mu^{-1}D_z \delta_{\mu} + F \, \delta_x + Fx - d 
+= D_\mu^{-1}\tau e.
+\end{equation*}
+Reordenando los términos para dejar las direcciones de Newton $\delta_x$ y $\delta_\mu$ del lado izquierdo, llegamos a:
+
+\begin{equation*}
+F\, \delta_x + D_\mu^{-1} D_z\, \delta_\mu = -(Fx - d) + D_\mu^{-1}\tau\, e,
+\label{eq:reduced_third_row}
+\end{equation*}
+que en forma matricial se escribe como:
+
+\begin{equation*}
+\begin{pmatrix} F & \mathbf{0}_{p \times m} & D_\mu^{-1} D_z \end{pmatrix}
+\begin{pmatrix} \delta_x \\ \delta_\lambda \\ \delta_\mu \end{pmatrix}
+= -(Fx - d) + D_\mu^{-1}\tau\, e.
+\label{eq:reduced_third_row_matrix}
+\end{equation*}
+FIX THIS Combinando esta ecuación con las dos primeras filas del sistema \eqref{eq:newton_system}, que no se modifican, pues no involucran a $\delta_z$,obtenemos un sistema reducido en las variables $\delta_x, \delta_\lambda, \delta_\mu$:
+
+\[
+\begin{pmatrix}
+Q & -A^T & -F^T \\
+-A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} \\
+F & \mathbf{0}_{p \times m} & D_\mu^{-1}D_z 
+\end{pmatrix}
+\begin{pmatrix}
+\delta_x \\[1mm]
+\delta_\lambda \\[1mm]
+\delta_\mu
+\end{pmatrix}
+=
+-
+\begin{pmatrix}
+Qx + c - A^T \lambda - F^T \mu \\[1mm]
+- Ax + b \\[1mm]
+(Fx - d) - D_\mu^{-1} \tau e
+\end{pmatrix}.
+\]
+
+Ahora bien, la matriz del sistema aún no es simétrica. La simetría es relevante para nosotros ya que, por el teorema espectral, una matriz simétrica real posee espectro completamente real \cite[Teorema~8.1.1]{GolubVanLoan2013}. Esto nos permitirá estudiar el condicionamiento del sistema (que definiremos más adelante) a partir del cociente entre las magnitudes de sus eigenvalores extremos.
+
+Como primer paso hacia una formulación simétrica, multiplicamos la tercera fila por $D_\mu$, eliminando así la inversa $D_\mu^{-1}$ que aparece en el bloque inferior derecho. De esta manera, el sistema queda expresado como
+
+
+\[
+\begin{pmatrix}
+Q & - A^T & -F^T \\
+- A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} \\
+D_\mu F & \mathbf{0}_{p \times m} & D_z
+\end{pmatrix}
+\begin{pmatrix}
+\delta_x \\[1mm]
+\delta_\lambda \\[1mm]
+\delta_\mu
+\end{pmatrix}
+=
+-
+\begin{pmatrix}
+Qx + c - A^T \lambda - F^T \mu \\[1mm]
+- Ax + b \\[1mm]
+D_\mu(Fx-d) - \tau e
+\end{pmatrix}.
+\]
+
+Para finalizar, introducimos el cambio de variable $\delta_\mu = D_\mu \, (D_\mu^{-1} \delta_\mu)$, tomando $D_\mu^{-1}\delta_\mu$ como la tercera incógnita, y multiplicamos la tercera fila por $-1$ para igualar el signo del bloque cruzado con el de la primera fila. El sistema resultante es simétrico:
+
+\begin{equation}
+\underbrace{
+\begin{pmatrix}
+Q & -A^T & -F^T D_\mu \\
+-A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} \\
+- D_\mu F & \mathbf{0}_{p \times m} & - D_z D_\mu
+\end{pmatrix}}_K
+\begin{pmatrix}
+\delta_x \\[1mm]
+\delta_\lambda \\[1mm]
+D_\mu^{-1} \delta_\mu
+\end{pmatrix}
+=
+-
+\underbrace{
+\begin{pmatrix}
+Qx + c - A^T \lambda - F^T \mu \\[1mm]
+- Ax + b \\[1mm]
+D_\mu(d - Fx) + \tau e
+\end{pmatrix}}_L
+\label{eq:KKT_reduced}
+\end{equation}
+
+Denotaremos por \(K\) la matriz de coeficientes del sistema \eqref{eq:KKT_reduced}, y por $L$ al lado derecho de residuales. Podemos notar que la matriz \(K\) es dispersa (\textit{sparse} en inglés) y simétrica indefinida (puede tener eigenvalores tanto positivos como negativos).
+
+En cualquier iteración estrictamente factible del método ($\mu > \mathbf{0}_p$, $z > \mathbf{0}_p$), las matrices diagonales $D_\mu = \operatorname{diag}(\mu)$ y $D_z = \operatorname{diag}(z)$ son definidas positivas. Bajo esta condición, junto con $\operatorname{rank}(A)=m$ y $Q \succ 0$, vemos entonces que la matriz
+\[
+K =
+\begin{pmatrix}
+Q & -A^T & -F^T D_\mu \\
+-A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} \\
+- D_\mu F & \mathbf{0}_{p \times m} & - D_z D_\mu
+\end{pmatrix}
+\]
+es no singular.
+
+\begin{proof}
+Basta probar que el sistema homogéneo $K\,(\delta_x,\delta_\lambda,\,D_\mu^{-1}\delta_\mu)^T = \mathbf{0}$ admite únicamente la solución trivial; nótese que el vector de incógnitas es $(\delta_x,\delta_\lambda,\,D_\mu^{-1}\delta_\mu)$, conforme a \eqref{eq:KKT_reduced}. Al expandir por bloques, los factores $D_\mu$ de la primera y tercera filas se cancelan con $D_\mu^{-1}$, y el sistema equivale a
+\begin{align}
+Q\,\delta_x - A^T \delta_\lambda - F^T \delta_\mu &= 0, \label{eq:K1}\\
+A\,\delta_x &= 0, \label{eq:K2}\\
+D_\mu F\,\delta_x + D_z\, \delta_\mu &= 0. \label{eq:K3}
+\end{align}
+
+\emph{\textbf{Paso 1:} $\delta_x = 0$.}
+
+Como $D_z \succ 0$ es invertible, de \eqref{eq:K3} se despeja
+\[
+\delta_\mu = -\,D_z^{-1} D_\mu F\,\delta_x.
+\]
+Sustituyendo esta expresión en \eqref{eq:K1} se elimina $\delta_\mu$:
+\[
+\bigl(Q + F^T D_z^{-1} D_\mu F\bigr)\,\delta_x - A^T \delta_\lambda = 0.
+\]
+Definimos $G := Q + F^T D_z^{-1} D_\mu F$. El término $F^T D_z^{-1} D_\mu F$ es simétrico semidefinido positivo (pues $D_z^{-1} D_\mu \succ 0$), de modo que $G \succ 0$ por ser suma de una matriz definida positiva y una semidefinida positiva. Multiplicando $G\,\delta_x = A^T \delta_\lambda$ por $\delta_x^T$ y usando $A\,\delta_x = 0$ de \eqref{eq:K2}:
+\[
+\delta_x^T G\,\delta_x = \delta_x^T A^T \delta_\lambda = (A\,\delta_x)^T \delta_\lambda = 0.
+\]
+Como $G \succ 0$, esto exige que $\delta_x = 0$.
+
+\emph{\textbf{Paso 2:} $\delta_\mu = 0$ y $\delta_\lambda = 0$.}
+
+Con $\delta_x = 0$, la relación $\delta_\mu = -D_z^{-1} D_\mu F\,\delta_x$ da $\delta_\mu = 0$. La ecuación \eqref{eq:K1} se reduce entonces a $A^T \delta_\lambda = 0$. Como $\operatorname{rank}(A) = m$, la matriz $A^T$ tiene columnas linealmente independientes, así que $A^T \delta_\lambda = 0$ implica $\delta_\lambda = 0$.
+Por lo tanto $(\delta_x,\delta_\lambda,\delta_\mu) = 0$ es la única solución del sistema homogéneo, y $K$ es no singular.
+\end{proof}
+
+
+A pesar de lo anterior, a medida que las iteraciones del método de puntos interiores se aproximan a la solución con la trayectoria central, el bloque
+\[
+-D_z D_\mu = -\operatorname{diag}(\mu_i z_i)
+\]
+tiende a cero debido a la condición de complementariedad \(\mu_i z_i \to 0\). En consecuencia, la esquina inferior derecha de \(K\) se vuelve cada vez más pequeña, por lo que la estructura de la matriz se asemeja a
+\[
+\begin{pmatrix}
+Q & -A^T & -F^T D_\mu \\
+-A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} \\
+- D_\mu F & \mathbf{0}_{p \times m} & \mathbf{0}_{p \times p}
+\end{pmatrix}.
+\]
+
+A medida que este bloque tiende a cero, la matriz $K$ pierde progresivamente la no-singularidad demostrada. La razón es la siguiente: en la prueba anterior, la tercera ecuación \eqref{eq:K3}
+\[
+D_\mu F\,\delta_x + D_z\,\delta_\mu = 0
+\]
+permitía despejar $\delta_\mu$ gracias a la invertibilidad de $D_z$. Cuando $z_i \to 0$, esa ecuación degenera en $D_\mu F\,\delta_x = 0$, en la que $\delta_\mu$ ya no interviene: la variable deja de estar determinada y aparece una dirección no trivial $(\,\mathbf{0},\mathbf{0},\delta_\mu)$ en el núcleo de la matriz límite (NÚCLEO, WHAT?). Equivalentemente, el bloque inferior derecho era lo único que mantenía a las columnas asociadas a $\delta_\mu$ linealmente independientes del resto; al desaparecer, dichas columnas se vuelven linealmente dependientes y la matriz pierde RANGO (define?). 
+
+PEOR TODAVÍA, SI MU SE VA A CERO, NUESTRO PROBLEMA SE VUELVE TODAVÍA PEOR.
+
+Esta pérdida de rango tiene consecuencias para la resolución del sistema, tanto en el plano teórico — el problema se vuelve cada vez más sensible a perturbaciones — como en el numérico, al resolverlo en aritmética finita. Ambos aspectos se detallan en la siguiente sección. (FIX THIS LATER)
+
+\section*{Pseudocódigo - Método de Puntos Interiores}
+
+Quien es tol, quien es kmax, rango and stuff?
+I will also need to mention why i use like kmax and use the norm of the residuals to stop the method. Is it because of the quadratic newton?
+
+\begin{algorithm}[H]
+\caption{Método de puntos interiores primal-dual}
+\label{alg:primal_dual}
+\begin{algorithmic}
+\REQUIRE Matrices $Q \in \mathbb{R}^{n \times n},A \in \mathbb{R}^{m \times n},F \in \mathbb{R}^{p \times n}$, vectores $b \in \mathbb{R}^{m},c \in \mathbb{R}^{n},d \in \mathbb{R}^{p}$, tolerancia $tol = 1\times10^{-6}$, máximo de iteraciones $k_{\max} = 100$ %parámetro $\sigma = 0.5$
+\ENSURE Solución aproximada $x, \lambda, \mu, z$
+\vspace{3 mm}
+\STATE Inicialización:
+\vspace{3 mm}
+\STATE $k \gets 0$
+\STATE $ e\gets \mathbf{1}_p$ (definido en \eqref{eq:complementariedad_vectorial})
+\STATE $ x \gets \mathbf{1}_n$, $\lambda \gets \mathbf{0}_m$, $\mu \gets \mathbf{1}_p$, $z \gets \mathbf{1}_p$
+\STATE $\sigma \gets 0.5, \quad M_c \gets \dfrac{\mu^T z}{p}, \quad \tau \gets \sigma\, M_c$
+\vspace{5 mm}
+\WHILE{$k < k_{\max}$} \vspace{3 mm}
+    \STATE $D_\mu \gets \operatorname{diag}(\mu)$, $D_z \gets \operatorname{diag}(z)$
+    \vspace{3 mm}
+    \STATE Calculamos los residuos:
+    \STATE $r_x \gets Qx + c - A^\top \lambda - F^\top \mu$
+    \STATE $r_\lambda \gets - Ax + b$
+    \STATE $r_\mu \gets -Fx + d + z$
+    \STATE $r_z \gets D_\mu D_z e - \tau e$
+    \STATE $ F(x,\lambda,\mu,z) \gets (r_x,\; r_\lambda,\; r_\mu,\; D_\mu D_z e)$
+    \vspace{3 mm} 
+    \vspace{3 mm}
+    \IF{$\|F(x,\lambda,\mu,z)\|_\infty < tol$}
+        \STATE \textbf{break}
+    \ENDIF
+    \vspace{3 mm}
+    \STATE Construir sistema KKT reducido:
+    \vspace{3 mm}
+    \STATE $ K \gets\begin{pmatrix}
+    Q & -A^T & -F^T D_\mu \\
+    -A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} \\
+    - D_\mu F & \mathbf{0}_{p \times m} & - D_z D_\mu
+    \end{pmatrix}, \qquad L \gets \begin{pmatrix}
+Qx + c - A^T \lambda - F^T \mu \\[1mm]
+- Ax + b \\[1mm]
+D_\mu(d - Fx) + \tau e
+\end{pmatrix}$
+    \vspace{3 mm}
+    \STATE 
+    \vspace{3 mm}
+    \STATE Resolver
+    \[
+    K 
+    \begin{pmatrix}
+    \delta_x \\[1mm]
+    \delta_\lambda \\[1mm]
+    D_\mu^{-1} \delta_\mu
+    \end{pmatrix}
+    = - L
+    \]
+    \STATE Reconstruir direcciones de Newton:
+    \STATE $\delta_\mu \gets D_\mu \, (D_\mu^{-1} \delta_\mu)$
+    \STATE $\delta_z \gets F \, \delta_x + Fx - d - z$ de \eqref{delta_z_from_3}
+    \vspace{3 mm}
+    %\STATE $\mu_{perc} \gets \frac{\delta_{\mu}}{\mu}$
+    %\STATE $z_{perc} \gets \frac{\delta_{z}}{z}$
+\algstore{primaldual} % <-- pausa aquí
+\end{algorithmic}
+\end{algorithm}
+% ------------------ Part 2 ------------------
+\begin{algorithm}[H]
+\begin{algorithmic}[1]
+\algrestore{primaldual} % <-- reanuda aquí
+    \STATE Calcular $\alpha$ para el paso factible descrito en \ref{paso_intpoint} descrito en  tal que:
+    \STATE $\alpha_\mu \gets$ paso factible para $\mu$, $\alpha_z \gets$ paso factible para $z$
+    \STATE $\alpha \gets \min(\alpha_\mu, \alpha_z)$
+    \vspace{3 mm}
+    \IF{$ \alpha_\mu > 0.9$ \textbf{and} $ \alpha_z > 0.9$}
+        \STATE $\sigma \gets \max(10^{-4},\sigma*0.1)$
+    \ENDIF
+    \vspace{3 mm}
+    \STATE Actualizar variables con la dirección de :
+    \STATE $x \gets x + \alpha \delta_x$
+    \STATE $\lambda \gets \lambda + \alpha \delta_\lambda$
+    \STATE $\mu \gets \mu + \alpha \delta_\mu$
+    \STATE $z \gets z + \alpha \delta_z$
+    \STATE Actualizar número de iteraciones:
+    \STATE $k \gets k+1$
+    \vspace{4 mm}
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}
+
+
+\section*{MATRIX CONDITION - AND LINEAR DEPENDENCE}
+
+En la sección anterior vimos que, conforme las iteraciones se acercan a la solución, la matriz $K$ se aproxima a una matriz singular. Queda por precisar en qué sentido y con qué intensidad esta cercanía a la singularidad afecta a la resolución del sistema. La herramienta que nos puede ayudar a cuantificarlo es el \emph{número de condición}, pero su definición descansa sobre la noción de normas matriciales. Introducimos por tanto, en primer lugar, algunos conceptos de álgebra lineal relacionados a normas de vectores y matrices, sobre los que construiremos después el número de condición y su interpretación.
+
+\begin{definition}[Norma vectorial]
+Una \emph{norma} en $\mathbb{R}^n$ es una función $\|\cdot\| : \mathbb{R}^n \to \mathbb{R}$ que asigna a un vector una longitud real y satisface, para todo $x, y \in \mathbb{R}^n$ y todo $\alpha \in \mathbb{R}$:
+\begin{enumerate}
+    \item $\|x\| \ge 0$, con $\|x\| = 0$ si y solo si $x = \mathbf{0}$;
+    \item $\|x + y\| \le \|x\| + \|y\|$;
+    \item $\|\alpha x\| = |\alpha|\,\|x\|$.
+\end{enumerate}
+\label{def:norma_vectorial}
+\cite[Lecture~3]{TrefethenBau1997}
+\end{definition}
+
+\begin{definition}[Norma matricial inducida]
+Sea $\|\cdot\|$ una norma vectorial. La \emph{norma matricial inducida} de $A \in \mathbb{R}^{m \times n}$ mide el \emph{tamaño} de $A$ como el mayor factor por el que puede estirar un vector:
+\begin{equation}
+\|A\| = \sup_{x \neq \mathbf{0}} \frac{\|Ax\|}{\|x\|} = \sup_{\|x\| = 1} \|Ax\|.
+\label{eq:norma_inducida}
+\end{equation}
+Equivalentemente, $\|A\|$ es el menor número $C$ tal que $\|Ax\| \le C\,\|x\|$ para todo $x$ \cite[Lecture~3]{TrefethenBau1997}.
+\end{definition}
+
+La norma matricial inducida satisface las tres propiedades de la Definición~\ref{def:norma_vectorial}, ya que se derivan directamente de las de la norma vectorial que la induce. En lo que sigue generalmente trabajaremos con la norma del máximo (o norma $\infty$), dada por $\|x\|_\infty = \max_i |x_i|$ para vectores y, como norma inducida, por $\|A\|_\infty = \max_i \sum_j |a_{ij}|$ (el mayor de los valores absolutos de las sumas por fila). Todas las normas en $\mathbb{R}^m$ son equivalentes \cite[\S2.3]{GolubVanLoan2013}, por lo que la elección no altera las conclusiones cualitativas sobre el condicionamiento.
+
+This becomes a problem for us in many cases, and has been treated previously in many works. De hecho, la motivación para continuar con la investigación respecto al condicionamiento del sistema lineal a resolver en el método de puntos interiores surgió a partir de la tesis de Javier montiel (cite).
+
+RELATIONSHIP BETWEEN EIGENVALUES AND SINGULAR VALUES
+
+El objetivo de dicho trabajo consistió en comparar la convergencia y condición de los tres precondicionadores para el sistema lineal del método de puntos interiores aplicados a una forma cuadrática de los problemas NETLIB. Al revisar los resultados de de la aplicación de los precondicionadores, en varios casos se observa un condicionamiento "peor" que detenía el algoritmo según los criterios de MATLAB.
+
+As mentioned earlier in the beginning of this chapter/section, we said the system can be reduced further. Javi's thesis uses this
+
+The efforts of improving the condition number for the matrix for this specific method is not new. So much so, the motivation in order to attack this again came from the results of the thesis of Javier.
+
+
+The one thing I'd add (not change): a sentence contrasting with the iterative case — "a direct backward-stable factorization is essential here; an iterative solver such as MINRES would inherit the conditioning through its convergence rate (cf. Javi), whereas the direct solve confines the error to range(\^A$^{\mathrm{T}}$)." That single contrast simultaneously justifies your solver choice, cites Javi's work, and shows you understand why the methods diverge. It's a strong move in a defense.
+
+Also talk about the precision of the computer and how it's also bad
+
+\section*{NEW CHAPTER MOTIVATION AND EXPERIMENT}
+
+
+\section*{Resultados preliminares (hasta ahora)}
+
+\section*{DISCUSIÓN}
+
+add later...
+\begin{comment}
+\section*{Eliminación de restricciones asociadas a $\mu_i \to 0$ (*No he cambiado esto todavía)}
+Sea $\mathcal{I} = \{ i \in \{1,\dots,p\} \mid \mu_i \to 0 \}$ el conjunto de índices donde $\mu_i \to 0$, y sea $\mathcal{J} = \{1,\dots,p\} \setminus \mathcal{I}$ su complemento. Particionamos la matriz diagonal de variables duales como
+\[
+D_\mu =
+\begin{pmatrix}
+D_{\mu_{\mathcal{I}}} & 0 \\
+0 & D_{\mu_{\mathcal{J}}}
+\end{pmatrix},
+\]
+donde $D_{\mu_{\mathcal{I}}} \to 0$ asintóticamente. 
+
+Eliminamos las filas y columnas asociadas a los índices en $\mathcal{I}$, 
+y entonces el sistema reducido es:
+
+\[
+\begin{pmatrix}
+Q & -A^T & -F_{\mathcal{J}}^T D_{\mu_{\mathcal{J}}} \\[1mm]
+-A & 0 & 0 \\[1mm]
+- D_{\mu_{\mathcal{J}}} F_{\mathcal{J}} & 0 & - D_{z_{\mathcal{J}}} D_{\mu_{\mathcal{J}}}
+\end{pmatrix}
+\begin{pmatrix}
+\delta_x \\[1mm]
+\delta_\lambda \\[1mm]
+D_{\mu_{\mathcal{J}}}^{-1} \delta_{\mu_{\mathcal{J}}}
+\end{pmatrix}
+=
+-
+\begin{pmatrix}
+Qx + c - A^T \lambda - F_{\mathcal{J}}^T \mu_{\mathcal{J}} \\[1mm]
+- Ax + b \\[1mm]
+D_{\mu_{\mathcal{J}}}(d_{\mathcal{J}} - F_{\mathcal{J}} x) + \tau \mathbf{1}
+\end{pmatrix}.
+\]
+
+\end{comment}
+
+\begin{comment}
+
+Se tomó la colección de problema del NETLIB Linear Programming Problem Collection introduciendo una matriz identidad para convertir nuestra función objetivo en una función cuadrática:
+\begin{equation}
+\begin{aligned}
+\min_{x \in \mathbb{R}^n}\quad & \frac{1}{2}\,x^T Q x + c^T x \\
+\text{s.a.}\quad & Ax = b, \\
+& Fx - d \ge 0,
+\end{aligned}
+\end{equation}
+
+donde:
+
+\[
+\begin{aligned}
+& Q \in \mathbb{R}^{n \times n}, \text{ simétrica y } Q \succ 0, \quad c \in \mathbb{R}^{n}, \\[1mm]
+& A \in \mathbb{R}^{m \times n}, \ \operatorname{rank}(A) = m, \quad b \in \mathbb{R}^{m}, \ m \le n, \\[1mm]
+& F \in \mathbb{R}^{p \times n}, \quad d \in \mathbb{R}^{p}
+\end{aligned}
+\]
+Para obtener un problema cuadrático estrictamente
+convexo se definió $Q = I$ donde $I$ es la matriz identidad. De esta forma el problema lineal original se convierte en un problema de programación cuadrática.
+
+Muestro aquí algunos resultados de tres problemas distinto una tabla.
+La tabla indica, para cada problema, cuántas restricciones se eliminaron, la reducción aproximada del tamaño del sistema, y si se observó alguna mejora en la condición de la matriz \(G\) o en los residuos.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Problema & Rests eliminadas & Reducción & Mejora en cond$(G)$ \\
+\midrule
+kb2   & 2 & $\approx 1\%$  & No  \\
+fit1d & 0 & $0\%$            & No  \\
+fit1p & 0 & $\approx 0\%$ & No  \\
+\bottomrule
+\end{tabular}
+\caption{Resumen de los experimentos}
+\end{table}
+
+\subsubsection{Problema: \texttt{kb2.mat}}
+\begin{table}[H]
+\centering
+\begin{tabular}{lc}
+\toprule
+Norma infinita de $b$ & $0$ \\
+\midrule
+$n$ & $68$ \\
+$m$ & $43$ \\
+$p$ & $68$ \\
+\midrule
+Entradas cero en $b$ & $43 \; (100\%)$ \\
+\bottomrule
+\end{tabular}
+\caption{Información estructural del problema \texttt{kb2.mat}}
+\end{table}
+
+\vspace{4mm}
+
+\noindent\textbf{Resultados después del IPM sin modificaciones}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr}
+\toprule
+Métrica & Después del IPM sin modificaciones \\
+\midrule
+$\|F\|_\infty$ & 5.687593e-07 \\
+$\|r_{\text{primal}}\|_\infty$ & 2.775558e-17 \\
+$\|r_{\text{ineq}}\|_\infty$ & 2.775558e-17 \\
+$\max(\mu_i z_i)$ & 5.687593e-07 \\
+$\tau$ & 2.417428e-07 \\
+$\mathrm{cond}(G)$ & 1.600277e+08 \\
+$\frac{1}{2} x^T Q x + c^T x$ & -2.081737e-02 \\
+\bottomrule
+\end{tabular}
+\caption{Resultados después del IPM sin modificaciones del problema \texttt{kb2.mat}}
+\end{table}
+Número de iteraciones hasta el criterio de paro: 25
+Python no arrojó un warning por condicionamiento de la matriz a la hora de resolver el sistema lineal en el IPM.
+
+
+\noindent\textbf{Comparación antes y después del experimento}
+
+\begin{table}[H]
+\centering
+% Summary table for LaTeX — Matrices: lp_kb2.mat
+\begin{tabular}{lrrr}
+\toprule
+Métrica & Después del IPM & Después del experimento & Mejoró? \\
+\midrule
+$\|F\|_\infty$  & 8.4782e-06 & 7.5533e-03 & False \\
+$\|r_{\text{primal}}\|_\infty$ & 1.5374e-16 & 1.2154e-16 & True \\
+$\|r_{\text{ineq}}\|_\infty$  & 1.3878e-17 & 2.2204e-16 & False \\
+$\max(\mu_i z_i)$ & 8.4782e-06 & 5.6876e-07 & True \\
+$\tau$ & 3.6745e-06 & 1.2537e-07 & True \\
+$\mathrm{cond}(G)$ & 1.1061e+07 & 3.1703e+08 & False \\
+$\frac{1}{2} x^T Q x + c^T x$ & -2.0649e-02 & -2.0817e-02 & True \\
+\bottomrule
+\end{tabular}
+\caption{Comparación antes y después del experimento del problema \texttt{kb2.mat}}
+\end{table}
+
+En la iteración 21 se cumplió que $\mu_i z_i < 10^{-5}$ para todos los índices $i$, entonces se activó el experimento.
+
+Condition number of G en la iter 21: 1.106130e+07 (11061303.919676)
+
+rcond(G) = $\frac{1}{\operatorname{cond}(G)}$= 9.040525e-08 (0.000000)
+
+\vspace{8mm}
+
+\noindent\textbf{Evolución durante el experimento}
+
+La primera fila mostrada en la siguiente tabla es el punto de partida del experimento; es la última iteración del método de puntos interiores.
+Por ahora, la única condición para detener este loop es el número de iteraciones. Preferí dejarlo así por ahora hasta que lo vieras.
+
+% Reduced results table for LaTeX — Matrices: lp_kb2.mat
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lllrllrll}
+\toprule
+ & $f(x)$ & $\max(\mu_i z_i)$ & $\mathrm{dim}(M_1)$ & $\mathrm{Cond}(G)$ & $\mathrm{Cond}(M_1)$ & Filas/Cols elim & \% Reducción & \% $\mu$ cero \\
+Iter &  &  &  &  &  &  &  &  \\
+\midrule
+21 & -2.06e-02 & 8.48e-06 & 179 & 2.25e+09 & 2.25e+09 & 0 & 0\% & 0\% \\
+22 & -2.07e-02 & 4.35e-06 & 179 & 2.25e+09 & 2.25e+09 & 0 & 0\% & 0\% \\
+23 & -2.08e-02 & 2.22e-06 & 179 & 4.39e+09 & 4.39e+09 & 0 & 0\% & 0\% \\
+24 & -2.08e-02 & 1.11e-06 & 179 & 8.57e+09 & 8.57e+09 & 0 & 0\% & 0\% \\
+25 & -2.08e-02 & 5.69e-07 & 177 & 1.68e+10 & 1.68e+10 & 2 & 1\% & 3\% \\
+\bottomrule
+\end{tabular}
+
+\caption{Resultados en cada iteración de la heurística \texttt{kb2.mat}}
+\end{table}
+
+En general parece que el vector $\mu$ no tiende a cero (según nuestra definición en el código), como puede observarse aquí, ya que se eliminaron pocas restricciones al sistema.
+
+
+%\textbf{Gráfica de la función objetivo}
+
+%\textbf{Gráfica de complementariedad y condición una sobre la otra durante el experimento}
+
+
+\subsubsection{Problema: \texttt{fit1d.mat}}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lc}
+\toprule
+Norma infinita de $b$ & $0.0$ \\
+\midrule
+$n$ & $1049$ \\
+$m$ & $24$ \\
+$p$ & $1049$ \\
+\midrule
+Entradas cero en $b$ & $24 \; (100\%)$ \\
+\bottomrule
+\end{tabular}
+\caption{Información estructural del problema \texttt{fit1d.mat}}
+\end{table}
+
+\vspace{6mm}
+
+\noindent\textbf{Resultados después del IPM sin modificaciones}
+\begin{table}[H]
+\centering
+\small
+% Summary table for LaTeX — Matrices: lp_fit1d.mat
+
+\begin{tabular}{lr}
+\toprule
+Métrica & Después del IPM \\
+\midrule
+$\|F\|_\infty$ & 5.829223e-07 \\
+$\|r_{\text{primal}}\|_\infty$ & 6.984919e-10 \\
+$\|r_{\text{ineq}}\|_\infty$ & 1.421085e-14 \\
+$\max(\mu_i z_i)$ & 5.829223e-07 \\
+$\tau$ & 2.454087e-07 \\
+$\mathrm{cond}(G)$ & 1.894961e+12 \\
+$\frac{1}{2} x^T Q x + c^T x$ & -9.025019e+04 \\
+\bottomrule
+\end{tabular}
+\caption{Resultados después del IPM sin modificaciones del problema \texttt{fit1d.mat}}
+\end{table}
+Número de iteraciones hasta el criterio de paro: 38
+\vspace{4mm}
+
+\noindent\textbf{Comparación antes y después del experimento}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Métrica & Después del IPM & Después del experimento & Mejoró? \\
+\midrule
+$\|F\|_\infty$ & 9.4512e-06 & 2.4874e-05 & False \\
+$\|r_{\text{primal}}\|_\infty$ & 9.3132e-10 & 8.7311e-10 & True \\
+$\|r_{\text{ineq}}\|_\infty$ & 7.1054e-15 & 1.1369e-13 & False \\
+$\max(\mu_i z_i)$ & 9.4512e-06 & 5.8292e-07 & True \\
+$\tau$ & 3.9223e-06 & 1.7454e-07 & True \\
+$\mathrm{cond}(G)$ & 1.1861e+11 & 3.7890e+12 & False \\
+$\frac{1}{2} x^T Q x + c^T x$ & -9.0250e+04 & -9.0250e+04 & True \\
+\bottomrule
+\end{tabular}
+\caption{Resultados en cada iteración del experimento \texttt{fit1d.mat}}
+\end{table}
+
+
+Se detectó en la iteración 34 que $\mu_i z_i < 10^{-5}$ para todos los índices $i$, entonces se activó el experimento.
+
+Condition number of G en la iteración 34: 1.186106e+11 (118610559796.909851)
+
+rcond(G) = $\frac{1}{\operatorname{cond}(G)}$= 8.430953e-12 (0.000000)
+
+\vspace{8mm}
+\noindent\textbf{Evolución durante el experimento}
+
+La primera fila mostrada en la siguiente tabla es el punto de partida del experimento; es la última iteración del método de puntos interiores.
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lllrllrll}
+\toprule
+ & $f(x)$ & $\max(\mu_i z_i)$ & $\mathrm{dim}(M_1)$ & $\mathrm{Cond}(G)$ & $\mathrm{Cond}(M_1)$ & Filas/Cols elim & \% Reducción & \% $\mu$ cero \\
+Iter &  &  &  &  &  &  &  &  \\
+\midrule
+34 & -9.03e+04 & 9.45e-06 & 2122 & 2.95e+10 & 2.95e+10 & 0 & 0\% & 0\% \\
+35 & -9.03e+04 & 4.72e-06 & 2122 & 2.95e+10 & 2.95e+10 & 0 & 0\% & 0\% \\
+36 & -9.03e+04 & 2.36e-06 & 2122 & 5.90e+10 & 5.90e+10 & 0 & 0\% & 0\% \\
+37 & -9.03e+04 & 1.17e-06 & 2122 & 1.18e+11 & 1.18e+11 & 0 & 0\% & 0\% \\
+38 & -9.03e+04 & 5.83e-07 & 2122 & 2.36e+11 & 2.36e+11 & 0 & 0\% & 0\% \\
+\bottomrule
+\end{tabular}
+
+\caption{Resultados en cada iteración del experimento \texttt{fit1d.mat}}
+\end{table}
+
+En general parece que el vector $\mu$ no tiende a cero (según nuestra definición en el código).
+
+\subsubsection{Problema: \texttt{fit1p.mat}}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lc}
+\toprule
+Norma infinita de $b$ & $216.0$ \\
+\midrule
+$n$ & $1677$ \\
+$m$ & $627$ \\
+$p$ & $1677$ \\
+\midrule
+Entradas cero en $b$ & $0 \; (0\%)$ \\
+\bottomrule
+\end{tabular}
+\caption{Información estructural del problema \texttt{fit1p.mat}}
+\end{table}
+
+\vspace{6mm}
+
+\noindent\textbf{Resultados después del IPM sin modificaciones}
+\begin{table}[H]
+\centering
+\small
+% Summary table for LaTeX — Matrices: lp_fit1d.mat
+
+\begin{tabular}{lr}
+\toprule
+Métrica & Después del IPM \\
+\midrule
+$\|F\|_\infty$ & 5.436748e-07 \\
+$\|r_{\text{primal}}\|_\infty$ & 5.684342e-14 \\
+$\|r_{\text{ineq}}\|_\infty$ & 1.421085e-14 \\
+$\max(\mu_i z_i)$ & 5.436748e-07 \\
+$\tau$ & 2.707508e-07 \\
+$\mathrm{cond}(G)$ & 1.782201e+16 \\
+$\frac{1}{2} x^T Q x + c^T x$ & 1.364230e+05 \\
+\bottomrule
+\end{tabular}
+\caption{Resultados después del IPM sin modificaciones del problema \texttt{fit1p.mat}}
+\end{table}
+
+
+
+Número de iteraciones hasta el criterio de paro: 74
+
+Python arrojó error por condicionamiento de la matriz a la hora de resolver el sistema lineal en el IPM desde la iteración 69.
+\vspace{4mm}
+
+\noindent\textbf{Comparación antes y después del experimento}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Métrica & Después del IPM & Después del experimento & Mejoró? \\
+\midrule
+$\|F\|_\infty$ & 9.1675e-06 & 1.5570e-05 & False \\
+$\|r_{\text{primal}}\|_\infty$  & 2.8422e-14 & 5.6843e-14 & False \\
+$\|r_{\text{ineq}}\|_\infty$ & 1.4211e-14 & 2.2737e-13 & False \\
+$\max(\mu_i z_i)$ & 9.1675e-06 & 5.4367e-07 & True \\
+$\tau$ & 4.3317e-06 & 1.3820e-07 & True \\
+$\mathrm{cond}(G)$ & 1.1141e+15 & 3.5644e+16 & False \\
+$\frac{1}{2} x^T Q x + c^T x$ & 1.3642e+05 & 1.3642e+05 & True \\
+\bottomrule
+\end{tabular}
+
+\caption{Comparación antes y después del experimento del problema \texttt{fit1p.mat}}
+\end{table}
+
+Se detectó en la iteración 70 que $\mu_i z_i < 10^{-5}$ para todos los índices $i$, entonces se activó el experimento.
+
+Condition number of G en la iteración 70: 1.114122e+15 (1114121983931783.000000)
+
+rcond(G) = $\frac{1}{\operatorname{cond}(G)}$= rcond(G): 8.975678e-16 (0.000000)
+
+
+\vspace{8mm}
+\noindent\textbf{Evolución durante el experimento}
+
+La primera fila mostrada en la siguiente tabla es el punto de partida del experimento; es la última iteración del método de puntos interiores.
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lllrllrll}
+\toprule
+ & $f(x)$ & $\max(\mu_i z_i)$ & $\mathrm{dim}(M_1)$ & $\mathrm{Cond}(G)$ & $\mathrm{Cond}(M_1)$ & Filas/Cols elim & \% Reducción & \% $\mu$ cero \\
+Iter &  &  &  &  &  &  &  &  \\
+\midrule
+70 & 1.36e+05 & 9.17e-06 & 3981 & 3.14e+10 & 3.14e+10 & 0 & 0\% & 0\% \\
+71 & 1.36e+05 & 4.47e-06 & 3981 & 3.14e+10 & 3.14e+10 & 0 & 0\% & 0\% \\
+72 & 1.36e+05 & 2.20e-06 & 3981 & 6.27e+10 & 6.27e+10 & 0 & 0\% & 0\% \\
+73 & 1.36e+05 & 1.09e-06 & 3981 & 1.25e+11 & 1.25e+11 & 0 & 0\% & 0\% \\
+74 & 1.36e+05 & 5.44e-07 & 3981 & 2.51e+11 & 2.51e+11 & 0 & 0\% & 0\% \\
+\bottomrule
+\end{tabular}
+\caption{Resultados en cada iteración del experimento \texttt{fit1p.mat}}
+\end{table}
+
+
+En general parece que el vector $\mu$ no tiende a cero (según nuestra definición en el código), como puede observarse aquí, ya que se eliminaron pocas restricciones al sistema.
+
+\section*{Resumen de mi análisis de los resultados}
+
+En general, los resultados obtenidos hasta el momento no muestran una mejora clara al aplicar el sistema reducido después del método de puntos interiores. En la mayoría de los casos analizados, las métricas consideradas (residuos, complementariedad y valor de la función objetivo) no mejoran después de eliminar las restricciones asociadas a $\mu_i \to 0$, e incluso en algunos casos presentan un ligero deterioro.
+
+Sin embargo, este deterioro generalmente no es muy grande. En algunos ejemplos también se observa una mejora en el número de condición de ciertas matrices, aunque esta mejora en el condicionamiento no necesariamente se traduce en una mejora en las métricas del problema de optimización.
+
+Otra observación importante es que, en varios problemas, el algoritmo detecta muy pocas restricciones candidatas para eliminar, o incluso ninguna. Esto sugiere que el criterio utilizado para identificar cuándo una componente $\mu_i$ tiende a cero podría no ser suficientemente estable. Mi experiencia mostró que incluir la característica de que $z_i$ se mantiene constante es un poco estricto (pero bueno, recuerdo que está respaldado por la teoría).
+
+%Durante las pruebas también se observaron casos donde una componente $\mu_i$ parecía acercarse a cero durante varias iteraciones, pero posteriormente dejaba de cumplir alguna de las condiciones en \eqref{condiciones}. En la implementación actual, si esto ocurre simplemente se deja de considerar ese índice como candidato, lo cual puede generar cierta inestabilidad en la detección de los índices asociados a $\mu_i \to 0$.
+
+Por otra parte, los problemas utilizados provienen de la colección NETLIB. Muchos de estos problemas tienen matrices bastante \textit{sparse}, por lo que el impacto de eliminar algunas restricciones podría ser limitado en términos de reducción efectiva del sistema. Además, varios de los problemas considerados tienen $b = 0$, y ya habíamos comentado que en este caso el experimento podría no ser especialmente informativo.
+
+A partir de estas observaciones se pueden considerar dos posibles explicaciones:
+
+\begin{itemize}
+\item El enfoque de eliminar restricciones asociadas a $\mu_i \to 0$ simplemente no funciona en esta formulación del método.
+\item Alternativamente, los criterios utilizados para detectar cuándo una componente $\mu_i$ realmente está tendiendo a cero podrían no ser suficientemente robustos.
+\end{itemize}
+
+En cualquier caso, sería necesario realizar experimentos adicionales con un conjunto más amplio de problemas y explorar posibles modificaciones a los criterios utilizados para identificar los índices en $\mathcal{I}$. También sería útil analizar con mayor detalle los casos en los que el comportamiento de $\mu_i$ cambia entre iteraciones para entender mejor si estos criterios pueden hacerse más estables.
+
+\end{comment}
+
+\bibliographystyle{apalike}   % or `unsrt`, `alpha`, `apalike` — your call
+\bibliography{bibliography}   % no .bib extension here
+
+
+PREDICTOR-CORRECTOR
+
+\begin{algorithm}[H]
+\caption{Método de puntos interiores primal-dual con predictor-corrector de Mehrotra  \cite[\S16.6]{NocedalWright2006}}
+\label{alg:primal_dual_mehrotra}
+\begin{algorithmic}
+\REQUIRE Matrices $Q \in \mathbb{R}^{n \times n}, A \in \mathbb{R}^{m \times n}, F \in \mathbb{R}^{p \times n}$, vectores $b \in \mathbb{R}^{m}, c \in \mathbb{R}^{n}, d \in \mathbb{R}^{p}$, tolerancia $tol = 1\times10^{-6}$, máximo de iteraciones $k_{\max} = 100$, parámetro de seguridad $\eta = 0.995$
+\ENSURE Solución aproximada $x, \lambda, \mu, z$
+\vspace{3 mm}
+\STATE Inicialización:
+\vspace{3 mm}
+\STATE $x \gets \mathbf{1}_n$, $\lambda \gets \mathbf{0}_m$, $\mu \gets \mathbf{1}_p$, $z \gets \mathbf{1}_p$
+\STATE $k \gets 0$, \quad $e \gets \mathbf{1}_p$
+\vspace{3 mm}
+\STATE Definimos los residuos:
+\STATE $r_x \gets Qx + c - A^\top \lambda - F^\top \mu$
+\STATE $r_\lambda \gets -Ax + b$
+\STATE $r_\mu \gets -Fx + d + z$
+\STATE $F(x,\lambda,\mu,z) = (r_x,\; r_\lambda,\; r_\mu,\; D_\mu D_z e)$
+\vspace{5 mm}
+\WHILE{$\|F(x,\lambda,\mu,z)\|_\infty > tol$ \textbf{and} $k < k_{\max}$}
+    \vspace{3 mm}
+    \STATE $D_\mu \gets \operatorname{diag}(\mu)$, \quad $D_z \gets \operatorname{diag}(z)$
+    \vspace{3 mm}
+    \STATE Construir el sistema KKT reducido de \eqref{eq:KKT_reduced}:
+    \vspace{3 mm}
+    \STATE $K \gets \begin{pmatrix}
+    Q & -A^T & -F^T D_\mu \\
+    -A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} \\
+    -D_\mu F & \mathbf{0}_{p \times m} & -D_z D_\mu
+    \end{pmatrix}$
+    \vspace{4 mm}
+
+    \STATE \textbf{\underline{Paso predictor (afín):}} resolver con $\tau = 0$
+    \vspace{2 mm}
+    \STATE $L^{\text{aff}} \gets \begin{pmatrix}
+    Qx + c - A^\top \lambda - F^\top \mu \\[1mm]
+    -Ax + b \\[1mm]
+    D_\mu(d - Fx)
+    \end{pmatrix}$
+    \vspace{2 mm}
+    \STATE Resolver
+    \[
+    K
+    \begin{pmatrix}
+    \delta_x^{\text{aff}} \\[1mm]
+    \delta_\lambda^{\text{aff}} \\[1mm]
+    D_\mu^{-1} \delta_\mu^{\text{aff}}
+    \end{pmatrix}
+    = -L^{\text{aff}}
+    \]
+    \STATE $\delta_\mu^{\text{aff}} \gets D_\mu \, (D_\mu^{-1} \delta_\mu^{\text{aff}})$
+    \STATE $\delta_z^{\text{aff}} \gets F \delta_x^{\text{aff}} - (Fx - d - z)$
+    \vspace{2 mm}
+    \STATE Calcular paso factible afín:
+    \STATE $\hat{\alpha}_{\text{aff}} \gets \max\{\alpha \in (0,1] \;|\; (\mu, z) + \alpha (\delta_\mu^{\text{aff}}, \delta_z^{\text{aff}}) \geq 0\}$
+    \vspace{4 mm}
+
+\algstore{primaldualmehrotra}
+\end{algorithmic}
+\end{algorithm}
+
+% ------------------ Part 2 ------------------
+\begin{algorithm}[H]
+\begin{algorithmic}[1]
+\algrestore{primaldualmehrotra}
+
+    \STATE \textbf{\underline{Estimación adaptativa de $\sigma$ y $\tau$:}}
+    \vspace{2 mm}
+    \STATE $M_c \gets \dfrac{z^\top \mu}{p}$
+    \STATE $M_c^{\text{aff}} \gets \dfrac{(z + \hat{\alpha}_{\text{aff}} \, \delta_z^{\text{aff}})^\top (\mu + \hat{\alpha}_{\text{aff}} \, \delta_\mu^{\text{aff}})}{p}$
+    \STATE $\sigma \gets \left( \dfrac{M_c^{\text{aff}}}{M_c} \right)^3$, \quad $\tau \gets \sigma \, M_c$
+    \vspace{4 mm}
+
+    \STATE \textbf{\underline{Paso corrector:}} incorporar $\tau$ y el término de segundo orden
+    \vspace{2 mm}
+    \STATE $L^{\text{cc}} \gets \begin{pmatrix}
+    Qx + c - A^\top \lambda - F^\top \mu \\[1mm]
+    -Ax + b \\[1mm]
+    D_\mu(d - Fx) + \tau e - D_{\delta_\mu^{\text{aff}}} D_{\delta_z^{\text{aff}}} e
+    \end{pmatrix}$
+    \vspace{2 mm}
+
+    \STATE Resolver (reutilizando la factorización de $K$):
+    \[
+    K
+    \begin{pmatrix}
+    \delta_x \\[1mm]
+    \delta_\lambda \\[1mm]
+    D_\mu^{-1} \delta_\mu
+    \end{pmatrix}
+    = -L^{\text{cc}}
+    \]
+    \STATE $\delta_\mu \gets D_\mu \, (D_\mu^{-1} \delta_\mu)$
+    \STATE $\delta_z = F \, \delta_x + Fx - d - z$ de \eqref{delta_z_from_3}
+    \vspace{3 mm}
+
+    \STATE Calcular $\alpha$ para el paso factible:
+    \STATE $\alpha_\mu \gets$ paso factible para $\mu$, \quad $\alpha_z \gets$ paso factible para $z$
+    \STATE $\alpha \gets \min(\alpha_\mu, \alpha_z)$
+    \vspace{3 mm}
+
+    \STATE Actualizar variables:
+    \STATE $x \gets x + \hat{\alpha} \, \delta_x$
+    \STATE $\lambda \gets \lambda + \hat{\alpha} \, \delta_\lambda$
+    \STATE $\mu \gets \mu + \hat{\alpha} \, \delta_\mu$
+    \STATE $z \gets z + \hat{\alpha} \, \delta_z$
+    \STATE $k \gets k+1$
+    \vspace{3 mm}
+
+    \STATE Recalcular residuos con los valores actualizados:
+    \STATE $r_x \gets Qx + c - A^\top \lambda - F^\top \mu$
+    \STATE $r_\lambda \gets -Ax + b$
+    \STATE $r_\mu \gets -Fx + d + z$
+    \STATE $F(x,\lambda,\mu,z) = (r_x,\; r_\lambda,\; r_\mu,\; D_\mu D_z e)$
+    \vspace{2 mm}
+    \STATE Recalcular $\|F(x,\lambda,\mu,z)\|_\infty$.
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}
+
+
+\end{document}

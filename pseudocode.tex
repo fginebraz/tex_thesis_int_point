@@ -1,0 +1,91 @@
+
+\begin{algorithm}[H]
+\caption{Método de puntos interiores primal-dual sin modificaciones}
+\label{alg:primal_dual}
+\begin{algorithmic}
+\REQUIRE Matrices $Q \in \mathbb{R}^{n \times n},A \in \mathbb{R}^{m \times n},F \in \mathbb{R}^{p \times n}$, vectores $b \in \mathbb{R}^{m},c \in \mathbb{R}^{n},d \in \mathbb{R}^{p}$, tolerancia $tol = 1\times10^{-6}$, máximo de iteraciones $k_{\max} = 100$, parámetro $\sigma = 0.5$
+\ENSURE Solución aproximada $x, \lambda, \mu, z$
+\vspace{3 mm}
+\STATE Inicialización:
+\vspace{3 mm}
+\STATE $ x \gets \mathbf{1}_n$, $\lambda \gets \mathbf{0}_m$, $\mu \gets \mathbf{1}_p$, $z \gets \mathbf{1}_p$
+\STATE $k \gets 0$
+\STATE $\tau \gets \sigma \frac{\mu^T z}{p}$
+\STATE $ e\gets \mathbf{1}_p$
+\vspace{3 mm}
+\STATE Definimos los residuos:
+\STATE $r_x \gets Qx + c - A^\top \lambda - F^\top \mu$
+\STATE $r_\lambda \gets - Ax + b$
+\STATE $r_\mu \gets -Fx + d + z$
+\STATE $r_z \gets D_\mu D_z e - \tau e$
+\STATE $ F(x,\lambda,\mu,z) = (r_x,\; r_\lambda,\; r_\mu,\; D_\mu D_z e)$
+\vspace{5 mm}
+\WHILE{$\|F(x,\lambda,\mu,z)\|_\infty > tol$ and $k < k_{\max}$} \vspace{3 mm}
+    \STATE $D_\mu \gets \operatorname{diag}(\mu)$, $D_z \gets \operatorname{diag}(z)$
+    \vspace{3 mm}
+    \STATE Construir sistema KKT reducido:
+    \vspace{3 mm}
+    \STATE $ K \gets\begin{pmatrix}
+    Q & -A^T & -F^T D_\mu \\
+    -A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} \\
+    - D_\mu F & \mathbf{0}_{p \times m} & - D_z D_\mu
+    \end{pmatrix}, \qquad L \gets \begin{pmatrix}
+Qx + c - A^T \lambda - F^T \mu \\[1mm]
+- Ax + b \\[1mm]
+D_\mu(d - Fx) + \tau e
+\end{pmatrix}$
+    \vspace{3 mm}
+    \STATE 
+    \vspace{3 mm}
+    \STATE Resolver
+    \[
+    K 
+    \begin{pmatrix}
+    \delta_x \\[1mm]
+    \delta_\lambda \\[1mm]
+    D_\mu^{-1} \delta_\mu
+    \end{pmatrix}
+    = - L
+    \]
+    \STATE Reconstruir direcciones de Newton:
+    \STATE $\delta_\mu = D_\mu \, (D_\mu^{-1} \delta_\mu)$
+    \STATE $\delta_z = F \delta_x - (F x - d - z)$
+    \vspace{3 mm}
+    \STATE Calcular $\alpha$ para el paso factible tal que:
+    \STATE $\alpha_\mu \gets$ paso factible para $\mu$, $\alpha_z \gets$ paso factible para $z$
+    \STATE $\alpha \gets \min(\alpha_\mu, \alpha_z)$
+    \vspace{3 mm}
+    %\STATE $\mu_{perc} \gets \frac{\delta_{\mu}}{\mu}$
+    %\STATE $z_{perc} \gets \frac{\delta_{z}}{z}$
+\algstore{primaldual} % <-- pausa aquí
+\end{algorithmic}
+\end{algorithm}
+% ------------------ Part 2 ------------------
+\begin{algorithm}[H]
+\begin{algorithmic}[1]
+\algrestore{primaldual} % <-- reanuda aquí
+    \IF{$ \alpha_\mu > 0.9$ \textbf{and} $ \alpha_z > 0.9$}
+        \STATE $\sigma = \max(10^{-4},\sigma*0.1)$
+    \ENDIF
+    \vspace{3 mm}
+    \STATE Actualizar variables con la dirección de :
+    \STATE $x \gets x + \alpha \delta_x$
+    \STATE $\lambda \gets \lambda + \alpha \delta_\lambda$
+    \STATE $\mu \gets \mu + \alpha \delta_\mu$
+    \STATE $z \gets z + \alpha \delta_z$
+    \STATE Actualizar parámetros del algoritmo:
+    \STATE $\tau \gets \sigma \frac{\mu^T z}{p},    \qquad k \gets k+1$
+    \vspace{3 mm}
+    \STATE Recalcular residuos con los valores actualizados
+    \STATE $r_x \gets Qx + c - A^\top \lambda - F^\top \mu$
+    \STATE $r_\lambda \gets - Ax + b$
+    \STATE $r_\mu \gets -Fx + d + z$
+    \STATE $r_z \gets D_\mu D_z e - \tau e$
+        \vspace{4 mm}
+    \STATE $ F(x,\lambda,\mu,z) = (r_x,\; r_\lambda,\; r_\mu,\; D_\mu D_z e)$
+    \vspace{4 mm}
+    \STATE Recalcular $\|F(x,\lambda,\mu,z)\|_\infty$.
+    \vspace{4 mm}
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}
