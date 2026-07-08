@@ -817,7 +817,102 @@ The one thing I'd add (not change): a sentence contrasting with the iterative ca
 
 Also talk about the precision of the computer and how it's also bad
 
-\section*{NEW CHAPTER MOTIVATION AND EXPERIMENT}
+\section*{Motivación y experimento: eliminación mediante matrices de selección}
+
+En la sección anterior vimos que, conforme $\mu_i z_i \to 0$, el bloque inferior
+derecho $-D_z D_\mu$ de la matriz reducida \eqref{eq:KKT_reduced} tiende a cero y,
+con él, la fila y la columna de $K$ asociadas a cada índice con $\mu_i \to 0$. La
+matriz se aproxima entonces a una singular. La idea de este capítulo es
+\emph{eliminar} esas filas y columnas para obtener un sistema de menor dimensión
+y, se espera, mejor condicionado.
+
+En la implementación esta eliminación se realiza suprimiendo directamente las
+filas y columnas correspondientes (la operación \texttt{delete} de la biblioteca
+\texttt{NumPy}). Para poder analizarla, conviene expresar esa supresión como una
+\emph{multiplicación por una matriz de selección}, construida a partir de la
+matriz identidad.
+
+\subsection*{Partición de índices y matriz de selección}
+
+Sea $\mathcal{I} = \{\, i \in \{1,\dots,p\} \mid \mu_i \to 0 \,\}$ el conjunto de
+índices que deseamos eliminar, y $\mathcal{J} = \{1,\dots,p\} \setminus
+\mathcal{I}$ su complemento, con $q = |\mathcal{J}|$.
+
+\begin{definition}[Matriz de selección]
+La \emph{matriz de selección} $S \in \mathbb{R}^{q \times p}$ asociada a
+$\mathcal{J} = \{ j_1 < \dots < j_q \}$ es la matriz cuyas filas son los vectores
+canónicos $e_{j_1}^\top, \dots, e_{j_q}^\top$ de $\mathbb{R}^p$; es decir, $S$ se
+obtiene de la identidad $I_p$ eliminando las filas con índice en $\mathcal{I}$.
+\end{definition}
+
+Equivalentemente, $S$ es el producto de las matrices elementales que suprimen
+dichas filas. Multiplicar por la izquierda, $S M$, extrae de $M$ las filas
+indexadas por $\mathcal{J}$ (elimina las de $\mathcal{I}$); multiplicar por la
+derecha, $M S^\top$, hace lo propio con las columnas. Sus propiedades básicas son
+\[
+S S^\top = I_q, \qquad S^\top S = \operatorname{diag}(\chi_{\mathcal{J}}),
+\]
+donde $\chi_{\mathcal{J}} \in \{0,1\}^p$ es el vector indicador de $\mathcal{J}$.
+En particular $S$ tiene filas ortonormales.
+
+Como en el sistema \eqref{eq:KKT_reduced} sólo el tercer bloque (de tamaño $p$)
+se reduce, definimos la matriz de selección \emph{completa}
+\[
+\widehat{S} = \begin{pmatrix} I_n & & \\ & I_m & \\ & & S \end{pmatrix}
+\in \mathbb{R}^{(n+m+q)\times(n+m+p)}.
+\]
+
+\subsection*{Sistema eliminado}
+
+Aplicando $\widehat{S}$ por ambos lados a $K$ y por la izquierda a $L$ obtenemos el
+sistema reducido
+\begin{equation}
+\widehat{K} = \widehat{S}\, K\, \widehat{S}^\top, \qquad
+\widehat{L} = \widehat{S}\, L,
+\label{eq:sistema_eliminado}
+\end{equation}
+que es exactamente la supresión de filas y columnas realizada en el código.
+Usando $S D_\mu S^\top = D_{\mu_{\mathcal{J}}}$, $\, S D_z D_\mu S^\top =
+D_{z_{\mathcal{J}}} D_{\mu_{\mathcal{J}}}$ y $F_{\mathcal{J}} := S F$, el bloque
+resultante es
+\[
+\widehat{K} =
+\begin{pmatrix}
+Q & -A^\top & -F_{\mathcal{J}}^\top D_{\mu_{\mathcal{J}}} \\
+-A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times q} \\
+- D_{\mu_{\mathcal{J}}} F_{\mathcal{J}} & \mathbf{0}_{q \times m}
+  & - D_{z_{\mathcal{J}}} D_{\mu_{\mathcal{J}}}
+\end{pmatrix},
+\qquad
+\widehat{L} =
+\begin{pmatrix}
+Qx + c - A^\top \lambda - F^\top \mu \\[1mm]
+- Ax + b \\[1mm]
+D_{\mu_{\mathcal{J}}}(d_{\mathcal{J}} - F_{\mathcal{J}} x) + \tau\, e_{\mathcal{J}}
+\end{pmatrix},
+\]
+que coincide con el sistema particionado obtenido anteriormente.
+
+\subsection*{Reconstrucción de la dirección}
+
+Resolviendo $\widehat{K}\,(\delta_x, \delta_\lambda,
+D_{\mu_{\mathcal{J}}}^{-1}\delta_{\mu_{\mathcal{J}}})^\top = -\widehat{L}$ se
+obtienen $\delta_x$, $\delta_\lambda$ y $\delta_{\mu_{\mathcal{J}}}$. La dirección
+completa en $\mathbb{R}^p$ se recupera anulando las componentes eliminadas,
+\[
+\delta_\mu = S^\top \delta_{\mu_{\mathcal{J}}}
+\quad\text{(es decir, } \delta_{\mu_i} = 0 \text{ para } i \in \mathcal{I}\text{)},
+\]
+y $\delta_z$ se reconstruye como en \eqref{delta_z_from_3}. La elección del
+conjunto $\mathcal{I}$ se detalla en la sección [CRITERIO], donde se identifican
+los índices con $\mu_i \to 0$.
+
+\noindent\textbf{Observación.}
+Como $S$ tiene filas ortonormales, $\widehat{K} = \widehat{S} K \widehat{S}^\top$
+es una \emph{submatriz principal} de $K$. Para matrices simétricas esto permite
+relacionar los valores propios de $\widehat{K}$ con los de $K$ mediante el
+teorema de entrelazamiento de Cauchy, lo que ofrece una vía para cuantificar el
+efecto de la eliminación sobre el condicionamiento.
 
 
 \section*{Resultados preliminares (hasta ahora)}

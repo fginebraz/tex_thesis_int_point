@@ -1,0 +1,50 @@
+# ---- LaTeX build artifacts ----
+# Overleaf compiles from source, so none of this belongs in the repo.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.synctex(busy)
+*.xdv
+*.run.xml
+*.bcf
+
+# Index / glossary / nomenclature
+*.idx
+*.ind
+*.ilg
+*.glo
+*.gls
+*.glg
+*.nlo
+*.nls
+*.acn
+*.acr
+*.alg
+
+# Beamer / listings / algorithm leftovers
+*.nav
+*.snm
+*.vrb
+*.loa
+
+# Compiled output
+*.pdf
+
+# ---- Editor / tooling ----
+# Build folder created by the LaTeX Workshop-style extension
+.lw-security/
+
+# VSCode config: settings.json pins machine-specific absolute paths
+# (/Library/TeX/texbin/latexmk), so it should not sync to Overleaf.
+.vscode/
+
+# ---- OS noise ----
+.DS_Store
