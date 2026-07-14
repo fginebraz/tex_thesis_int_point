@@ -1,0 +1,13 @@
+% Apéndices — incluido en main.tex mediante \input{apendices}.
+% Los \ref y \cite se resuelven contra main.tex al compilar.
+
+\section*{Apéndice: Demostraciones}
+
+\begin{proof}[Demostración del Lema~\ref{lem:espectral}]
+(i) Como $A$ es simétrica, admite la descomposición espectral $A = Q\Lambda Q^T$ con
+$Q$ ortogonal, de donde $A^T A = Q\Lambda^2 Q^T$; por tanto
+$\sigma_i = \sqrt{\lambda_i^2} = |\lambda_i|$, y la expresión de $\kappa_2$ resulta de
+$\kappa_2(A) = \sigma_{\max}/\sigma_{\min}$. (ii) Por el teorema de Eckart--Young, la
+matriz singular más cercana a $A$ en norma $2$ se encuentra a distancia
+$\sigma_{\min}(A)$ \cite[\S2.5]{GolubVanLoan2013}.
+\end{proof}
