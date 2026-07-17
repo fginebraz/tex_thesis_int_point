@@ -5,6 +5,7 @@
 \usepackage{setspace}
 \setstretch{1.1}  % slightly more spacing than single-spaced
 \setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}   % con parskip ya hay separación entre párrafos; sin sangría
 
 \usepackage[utf8]{inputenc}
 \usepackage[spanish]{babel}
@@ -61,7 +62,7 @@ ADD GLOSSARY HERE
 
 \section*{Intro}
 Que sea una lectura agradable para el lector y que no tenga que sacar un lápiz para entender los pasos que se siguen y la motivación. Que sea AUTOCONTENIDA la tesis
-The people who will probably read this will likely know all concepts, but for this you only need basic linear algebra and calculus to understand the ideas and issues we're attacking.
+Las pocas personas que van a leer esto will probably read this will likely know all concepts, but for this you only need basic linear algebra and calculus to understand the ideas and issues we're attacking.
 
 \section*{Estructura del problema}
 Comenzamos definiendo el concepto de \textbf{problema de optimización numérica}. 
@@ -88,7 +89,7 @@ con
 g:\mathbb{R}^n \to \mathbb{R}^p, \qquad h:\mathbb{R}^n \to \mathbb{R}^m, \qquad\mathbf{0}_p \in \mathbb{R}^p, \qquad \mathbf{0}_m \in \mathbb{R}^m.
 \]
 
-Las restricciones $g$ y $h$ impiden que las variables de decisión en $x$ tomen valores arbitrarios en $\mathbb{R}^n$; los valores posibles para $x$ forman el \textit{conjunto factible} $\Omega$ y, para cada $x \in \Omega$, identificamos el \textit{conjunto de restricciones activas} $\mathcal{A}(x)$. F IS A SMOOTH/continuous FUNCTION/ DOS VECES DIFERENCIABLE. CITE.
+Las restricciones $g$ y $h$ impiden que las variables de decisión en $x$ tomen valores arbitrarios en $\mathbb{R}^n$; los valores posibles para $x$ forman el \textit{conjunto factible} $\Omega$ y, para cada $x \in \Omega$, identificamos el \textit{conjunto de restricciones activas} $\mathcal{A}(x)$. A lo largo del trabajo supondremos que las funciones $f$, $g$ y $h$ son continuamente diferenciables \cite[\S12.1]{NocedalWright2006}.
 
 \begin{definition}[Conjunto factible]
 El conjunto factible está dado por todos los vectores $x \in \mathbb{R}^n$ que satisfacen simultáneamente todas las restricciones:
@@ -156,20 +157,25 @@ Por lo tanto, el problema \eqref{P1} se transforma en:
 
 Al tener una función objetivo cuadrática y restricciones lineales, este tipo de problemas se denominan \textit{problemas de programación cuadrática} \cite[\S4.4]{BoydVandenberghe2004}.
 
-FIX THIS, CONTINUE HERE: Ahora nos enfocaremos en las condiciones que permiten caracterizar sus puntos óptimos (MÍNIMOS), así como un algoritmo específico para su resolución.
-
-En esta tesis nos enfocaremos en encontrar mínimos locales. En el caso particular 
-del problema \eqref{P1}, la convexidad estricta de $f$ (garantizada por $Q \succ 0$) 
-implica que todo mínimo local es de hecho el único mínimo global. La prueba de ello puede encontrarse en CITE BOYD (OR ADD PROOF?) (OR AN APPENDIX?)
+Nos enfocaremos ahora en las condiciones que caracterizan los mínimos del problema
+\eqref{P1}, así como en un algoritmo para resolverlo. Buscaremos, en particular,
+mínimos locales; no obstante, la convexidad estricta de $f$ ---garantizada por
+$Q \succ 0$--- implica que todo mínimo local de \eqref{P1} es, de hecho, su único
+mínimo global \cite[\S4.2.2]{BoydVandenberghe2004}.
 
 \begin{definition}[Punto regular]
-Decimos que $x \in \Omega$ es un \textit{punto regular} si y sólo si el conjunto
+Decimos que $x \in \Omega$ es un \textit{punto regular} si los gradientes de las
+restricciones activas en $x$,
 \[
-\{ \nabla h_i(x) \mid i=1,\ldots,m \} \;\cup\; \{ \nabla g_j(x) \mid j \in \mathcal{A}(x) \} \text{ es linealmente independiente CITAR.}
+\{ \nabla h_i(x) \mid i=1,\ldots,m \} \;\cup\; \{ \nabla g_j(x) \mid j \in \mathcal{A}(x) \},
 \]
-
+son linealmente independientes \cite[Def.~12.4]{NocedalWright2006}.
 \end{definition}
-En general, si $x$ es un punto regular, se garantiza que los gradientes de las restricciones activas son diferentes de cero. La regularidad nos asegura, por lo tanto, que las direcciones factibles FIX HERE BECAUSE I AM NOT DEFINING DIRECCIONES FACTIBLES sí nos sirven para describir correctamente la geometría local del conjunto factible alrededor de $x^*$ y, en consecuencia,  caracterizar las condiciones necesarias de optimalidad. ALSO WTF IS THIS explanation
+
+La regularidad es una \emph{condición de calificación de restricciones}: garantiza que
+la linealización de las restricciones activas describe fielmente la geometría del
+conjunto factible alrededor de $x^*$, y es la hipótesis que permite establecer las
+condiciones necesarias de optimalidad de primer orden \cite[\S12.2]{NocedalWright2006}.
 
 \section*{Función de Lagrange y condiciones Karush-Kuhn-Tucker (KKT)}
 
@@ -443,7 +449,7 @@ Por ello, una vez calculada la dirección, el nuevo iterado se obtiene avanzando
 \end{equation*}
 donde la \emph{longitud de paso} $\alpha \in (0, 1]$ se elige de modo que se preserve la positividad estricta de $\mu^+$ y $z^+$.
 
-Para preservar la factibilidad estricta, exigimos que cada componente permanezca positiva tras el paso; concretamente, que no caiga por debajo de una fracción $\varepsilon$ de su valor actual:
+Para preservar la factibilidad estricta exigimos que cada componente permanezca positiva tras el paso; concretamente, que no caiga por debajo de una fracción $\varepsilon$ de su valor actual \cite[\S19.2]{NocedalWright2006}:
 \begin{equation}
 v_i + \alpha\,\delta_v^{(i)} \ge \varepsilon\, v_i, \qquad \varepsilon \in (0,1).
 \label{eq:positividad}
@@ -453,7 +459,7 @@ Esta condición solo restringe el paso cuando $\delta_v^{(i)} < 0$, pues si $\de
 \alpha \le -(1-\varepsilon)\,\frac{v_i}{\delta_v^{(i)}}.
 \label{eq:cota_alpha}
 \end{equation}
-El mayor paso admisible es el menor de estos límites sobre todas las componentes que apuntan hacia la frontera ($\delta_v^{(i)} < 0$). El Algoritmo~\ref{paso_intpoint} resume el cálculo para una variable genérica $v$; el paso final se obtiene aplicándolo a $\mu$ y a $z$ y tomando el menor de ambos, $\alpha = \min\{\alpha_\mu, \alpha_z\}$.
+El mayor paso admisible es el menor de estos límites sobre todas las componentes que apuntan hacia la frontera ($\delta_v^{(i)} < 0$). El Algoritmo~\ref{paso_intpoint} resume el cálculo para una variable genérica $v$; el paso final se obtiene aplicándolo a los vectores $\mu$ y $z$ y tomando el menor de ambos, $\alpha = \min\{\alpha_\mu, \alpha_z\}$.
 
 
 
@@ -462,16 +468,15 @@ El mayor paso admisible es el menor de estos límites sobre todas las componente
 %En una dimensión, el paso de Newton equivale a seguir la recta tangente a la curva hasta que cruza el eje horizontal. En el caso general esta imagen se generaliza: en cada iteración se reemplaza $N$ por su aproximación lineal en el punto actual $(x, \lambda, \mu, z)$ ---el modelo afín $N(x,\lambda,\mu,z) + J_N(x,\lambda,\mu,z)\,\delta$--- y el paso de Newton es el desplazamiento (THIS IS NOT THE PASO) $\delta = (\delta_x, \delta_\lambda, \delta_\mu, \delta_z)$ que lleva ese modelo a cero \cite[\S1.4]{Sauer2012}. Como $N$ no es lineal en general, el punto resultante $(x + \delta_x,\, \lambda + \delta_\lambda,\, \mu + \delta_\mu,\, z + \delta_z)$ es solo una aproximación a la raíz buscada, por lo que el paso se itera: en el nuevo punto se construye otra aproximación lineal, se resuelve un nuevo sistema de la forma \eqref{eq:newton_system}, y así sucesivamente, generando una sucesión de iterados que converge cuadráticamente a la raíz siempre que el punto inicial sea suficientemente cercano a ella \cite[Teorema~2.10]{Sauer2012}.
     
 \subsection*{Pseudocódigo del paso factible}
-CITE THIS FROM SOMEWHERE, ANDREAS IS NOT AN OPTION
 
 \begin{algorithm}[H]
-\caption{paso factible: Cálculo del tamaño de paso}
+\caption{paso factible: Cálculo del tamaño de paso para un vector $v$}
 \label{paso_intpoint}
 \begin{algorithmic}
 
 \REQUIRE Vector $v \in \mathbb{R}^p$ y dirección de Newton $\delta_v$ 
 \quad (donde $v\gets\mu$ con $\delta_v\gets\delta_\mu$ ó $v\gets z$ con $\delta_v\gets\delta_z$)
-\ENSURE Tamaño de paso $\alpha$
+\ENSURE Tamaño de paso $\alpha_v$ para la variable $v$
 
 \vspace{3 mm}
 
@@ -484,8 +489,8 @@ CITE THIS FROM SOMEWHERE, ANDREAS IS NOT AN OPTION
     \ENDIF
 \ENDFOR
 
-\STATE $\alpha \gets \min_{i=1,\dots,p} \alpha_i$
-\STATE \textbf{return} $\alpha$
+\STATE $\alpha_v \gets \min_{i=1,\dots,p} \alpha_i$
+\STATE \textbf{return} $\alpha_v$
 
 \end{algorithmic}
 \end{algorithm}
@@ -546,7 +551,7 @@ que en forma matricial se escribe como:
 \begin{pmatrix} \delta_x \\ \delta_\lambda \\ \delta_\mu \end{pmatrix}
 = -(Fx - d) + D_\mu^{-1}\tau\, e.
 \end{equation*}
-FIX THIS Combinando esta ecuación con las dos primeras filas del sistema \eqref{eq:newton_system}, que no se modifican, pues no involucran a $\delta_z$,obtenemos un sistema reducido en las variables $\delta_x, \delta_\lambda, \delta_\mu$:
+Combinando esta ecuación con los dos primeros bloques de filas del sistema \eqref{eq:newton_system}, que no se modifican, pues no involucran a $\delta_z$, obtenemos un sistema reducido en las variables $\delta_x, \delta_\lambda, \delta_\mu$:
 
 \[
 \begin{pmatrix}
@@ -661,34 +666,9 @@ Con $\delta_x = 0$, la relación $\delta_\mu = -D_z^{-1} D_\mu F\,\delta_x$ da $
 Por lo tanto $(\delta_x,\delta_\lambda,\delta_\mu) = 0$ es la única solución del sistema homogéneo, y $K$ es no singular.
 \end{proof}
 
+\section*{Pseudocódigo del Método de Puntos Interiores}
 
-A pesar de lo anterior, a medida que las iteraciones del método de puntos interiores se aproximan a la solución con la trayectoria central, el bloque
-\[
--D_z D_\mu = -\operatorname{diag}(\mu_i z_i)
-\]
-tiende a cero debido a la condición de complementariedad \(\mu_i z_i \to 0\). En consecuencia, la esquina inferior derecha de \(K\) se vuelve cada vez más pequeña, por lo que la estructura de la matriz se asemeja a
-\[
-\begin{pmatrix}
-Q & -A^T & -F^T D_\mu \\
--A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} \\
-- D_\mu F & \mathbf{0}_{p \times m} & \mathbf{0}_{p \times p}
-\end{pmatrix}.
-\]
-
-A medida que este bloque tiende a cero, la matriz $K$ pierde progresivamente la no-singularidad demostrada. La razón es la siguiente: en la prueba anterior, la tercera ecuación \eqref{eq:K3}
-\[
-D_\mu F\,\delta_x + D_z\,\delta_\mu = 0
-\]
-permitía despejar $\delta_\mu$ gracias a la invertibilidad de $D_z$. Cuando $z_i \to 0$, esa ecuación degenera en $D_\mu F\,\delta_x = 0$, en la que $\delta_\mu$ ya no interviene: la variable deja de estar determinada y aparece una dirección no trivial $(\,\mathbf{0},\mathbf{0},\delta_\mu)$ en el núcleo de la matriz límite (NÚCLEO, WHAT?). Equivalentemente, el bloque inferior derecho era lo único que mantenía a las columnas asociadas a $\delta_\mu$ linealmente independientes del resto; al desaparecer, dichas columnas se vuelven linealmente dependientes y la matriz pierde RANGO (define?). 
-
-PEOR TODAVÍA, SI MU SE VA A CERO, NUESTRO PROBLEMA SE VUELVE TODAVÍA PEOR.
-
-Esta pérdida de rango tiene consecuencias para la resolución del sistema, tanto en el plano teórico — el problema se vuelve cada vez más sensible a perturbaciones — como en el numérico, al resolverlo en aritmética finita. Ambos aspectos se detallan en la siguiente sección. (FIX THIS LATER)
-
-\section*{Pseudocódigo - Método de Puntos Interiores}
-
-Quien es tol, quien es kmax, rango and stuff?
-I will also need to mention why i use like kmax and use the norm of the residuals to stop the method. Is it because of the quadratic newton?
+Reunimos los elementos de las secciones anteriores en el Algoritmo~\ref{alg:primal_dual}. El método recibe los datos del problema junto con una tolerancia $tol$ y un número máximo de iteraciones $k_{\max}$, e itera hasta que el residuo de las condiciones KKT sea pequeño, $\|F(x,\lambda,\mu,z)\|_\infty < tol$, o hasta agotar $k_{\max}$. El primer criterio detecta la cercanía a un punto KKT ---y, por tanto, a la optimalidad---; el segundo actúa como salvaguarda cuando el método no converge, situación que, como veremos, puede originar el mal condicionamiento del sistema lineal cerca de la solución.
 
 \begin{algorithm}[H]
 \caption{Método de puntos interiores primal-dual}
@@ -756,7 +736,7 @@ D_\mu(d - Fx) + \tau e
 \begin{algorithm}[H]
 \begin{algorithmic}[1]
 \algrestore{primaldual} % <-- reanuda aquí
-    \STATE Calcular $\alpha$ para el paso factible descrito en \ref{paso_intpoint} descrito en  tal que:
+    \STATE Calcular $\alpha$ para el paso factible del Algoritmo~\ref{paso_intpoint}, tal que:
     \STATE $\alpha_\mu \gets$ paso factible para $\mu$, $\alpha_z \gets$ paso factible para $z$
     \STATE $\alpha \gets \min(\alpha_\mu, \alpha_z)$
     \vspace{3 mm}
@@ -779,7 +759,30 @@ D_\mu(d - Fx) + \tau e
 
 \section*{MATRIX CONDITION - AND LINEAR DEPENDENCE}
 
-En la sección anterior vimos que, conforme las iteraciones se acercan a la solución, la matriz $K$ se aproxima a una matriz singular. Queda por precisar en qué sentido y con qué intensidad esta cercanía a la singularidad afecta a la resolución del sistema. La herramienta que nos puede ayudar a cuantificarlo es el \emph{número de condición}, pero su definición descansa sobre la noción de normas matriciales. Introducimos por tanto, en primer lugar, algunos conceptos de álgebra lineal relacionados a normas de vectores y matrices, sobre los que construiremos después el número de condición y su interpretación.
+A pesar de la no-singularidad de $K$ demostrada anteriormente, a medida que las iteraciones del método de puntos interiores se aproximan a la solución con la trayectoria central, el bloque
+\[
+-D_z D_\mu = -\operatorname{diag}(\mu_i z_i)
+\]
+tiende a cero debido a la condición de complementariedad $\mu_i z_i \to 0$. En consecuencia, la esquina inferior derecha de $K$ se vuelve cada vez más pequeña, por lo que la estructura de la matriz se asemeja a
+\[
+\begin{pmatrix}
+Q & -A^T & -F^T D_\mu \\
+-A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} \\
+- D_\mu F & \mathbf{0}_{p \times m} & \mathbf{0}_{p \times p}
+\end{pmatrix}.
+\]
+
+A medida que este bloque tiende a cero, la matriz $K$ pierde progresivamente la no-singularidad demostrada. La razón es la siguiente: en la prueba de no-singularidad, la tercera ecuación \eqref{eq:K3}
+\[
+D_\mu F\,\delta_x + D_z\,\delta_\mu = 0
+\]
+permitía despejar $\delta_\mu$ gracias a la invertibilidad de $D_z$. Cuando $z_i \to 0$, esa ecuación degenera en $D_\mu F\,\delta_x = 0$, en la que $\delta_\mu$ ya no interviene: la variable deja de estar determinada y aparece una dirección no trivial $(\mathbf{0},\mathbf{0},\delta_\mu)$ en el espacio nulo de la matriz límite. Equivalentemente, el bloque inferior derecho era lo único que mantenía a las columnas asociadas a $\delta_\mu$ linealmente independientes del resto; al desaparecer, dichas columnas se vuelven linealmente dependientes y la matriz pierde rango.
+
+El deterioro es aún más marcado cuando es $\mu_i$, y no $z_i$, la componente que tiende a cero. Puesto que $D_\mu$ aparece también en los bloques fuera de la diagonal $-D_\mu F$ y $-F^T D_\mu$, en ese caso no sólo se anula la entrada diagonal, sino la fila y la columna completas de $K$ asociadas a $\mu_i$ ---es decir, la fila y la columna $n+m+i$, pues las variables $\delta_\mu$ ocupan las posiciones $n+m+1,\dots,n+m+p$---; la matriz $K$ se aproxima entonces a una con una fila y una columna nulas.
+
+Esta pérdida de rango tiene consecuencias tanto en el plano teórico ---el problema se vuelve cada vez más sensible a perturbaciones--- como en el numérico, al resolverlo en aritmética finita. Queda por precisar en qué sentido y con qué intensidad esta cercanía a la singularidad afecta a la resolución del sistema; la herramienta que nos permite cuantificarlo es el \emph{número de condición}, cuya definición descansa sobre la noción de normas matriciales. Introducimos por tanto, en primer lugar, algunos conceptos de álgebra lineal relacionados con normas de vectores y matrices, sobre los que construiremos después el número de condición y su interpretación.
+
+\subsection*{Normas y número de condición de matrices}
 
 \begin{definition}[Norma vectorial]
 Una \emph{norma} en $\mathbb{R}^n$ es una función $\|\cdot\| : \mathbb{R}^n \to \mathbb{R}$ que asigna a un vector una longitud real y satisface, para todo $x, y \in \mathbb{R}^n$ y todo $\alpha \in \mathbb{R}$:
@@ -805,7 +808,7 @@ La norma matricial inducida satisface las tres propiedades de la
 Definición~\ref{def:norma_vectorial}, ya que se derivan directamente de las de la
 norma vectorial que la induce.
 
-En lo que sigue trabajaremos con la \emph{norma infinito} Y LA NORMA 2 dado por, dada por
+En lo que sigue trabajaremos con la \emph{norma infinito} dada por
 $\|x\|_\infty = \max_i |x_i|$ para vectores y, como norma inducida, por
 $\|A\|_\infty = \max_i \sum_j |a_{ij}|$ (el mayor de los valores absolutos de las
 sumas por fila). Emplearemos también la norma $\|x\|_1 = \sum_i |x_i|$, cuya norma
@@ -871,9 +874,15 @@ matricial inducida. El \emph{número de condición} de $A$ respecto de dicha nor
 \label{eq:num_condicion}
 \end{equation}
 Si $A$ es singular se adopta la convención $\kappa(A) = \infty$. Escribiremos
-$\kappa_\infty$ o $\kappa_2$ cuando queramos indicar explícitamente la norma empleada.
-\end{definition} Nótese que el número de condición no se altera al escalar todos los elementos de
+$\kappa_\infty$ o $\kappa_2$ cuando queramos indicar explícitamente la norma empleada. Nótese que el número de condición no se altera al escalar todos los elementos de
 $A$ por una constante distinta de cero.
+\end{definition}
+
+De la definición se sigue que $\kappa(A) \ge 1$: como toda norma inducida es
+submultiplicativa y $\|I\| = 1$,
+\[
+1 = \|I\| = \|A A^{-1}\| \le \|A\|\,\|A^{-1}\| = \kappa(A).
+\]
 
 El número de condición cobra su relevancia práctica al resolver el sistema en una
 computadora, donde los números reales no se manejan de forma exacta. Al disponer de
@@ -904,16 +913,18 @@ $\epsilon_{\text{maq}} \approx 10^{-16}$, esto significa que cuando $\kappa(A)$ 
 aproxima a $1/\epsilon_{\text{maq}} \approx 10^{16}$ la solución calculada puede
 carecer por completo de dígitos significativos.
 
+\subsection*{Número de condición y valores singulares}
+
 Hasta aquí el número de condición se ha expresado mediante normas. Sin embargo, ya
 observamos que $K$ se aproxima a una matriz singular conforme $\mu_i z_i \to 0$, y
 esa cercanía significa que uno de sus valores propios tiende a cero (una matriz es
 singular precisamente cuando tiene un valor propio nulo). Conviene, por tanto,
-relacionar $\kappa$ con los valores propios; el puente entre ambos son los
+relacionar $\kappa$ con los valores propios, y el puente entre ambos son los
 \emph{valores singulares}: para una matriz $A \in \mathbb{R}^{N \times N}$, sus
 valores singulares $\sigma_1 \ge \cdots \ge \sigma_N \ge 0$ son las raíces cuadradas
 de los valores propios de $A^T A$. La norma euclidiana inducida es
 $\|A\|_2 = \sigma_{\max}(A)$ y, para $A$ no singular, $\|A^{-1}\|_2 = 1/\sigma_{\min}(A)$,
-de modo que $\kappa_2(A) = \frac{\sigma_{\max}(A)}{\sigma_{\min}(A)}$ \cite[\S2.3]{GolubVanLoan2013}.
+de modo que $$\kappa_2(A) = \frac{\sigma_{\max}(A)}{\sigma_{\min}(A)}$$ \cite[\S2.3]{GolubVanLoan2013}.
 
 Para una matriz simétrica, los valores singulares coinciden en magnitud con los
 valores propios, lo que expresa el número de condición directamente en términos del
@@ -936,17 +947,13 @@ $\lambda_1, \ldots, \lambda_N \in \mathbb{R}$. Entonces:
 \end{enumerate}
 \end{lemma}
 
-Ambas propiedades son estándar; su demostración se encuentra en el apéndice de
-demostraciones.
+La demostración de lo anterior se encuentra en el \hyperref[app:demostraciones]{apéndice}.
 
-Aunque hemos fijado la norma infinito como norma de trabajo, el crecimiento de
-$\kappa$ es independiente de la norma: como todas las normas en
-$\mathbb{R}^{N \times N}$ son equivalentes, $\kappa(A) \to \infty$ en una norma si y
-sólo si lo hace en cualquier otra. Podemos, por tanto, razonar con el espectro (norma
-$2$) y reportar en norma infinito sin ambigüedad.
+Aunque hemos fijado la norma infinito como norma de trabajo, la conclusión no depende de esa elección: los números de condición $\kappa_\infty(K)$ y $\kappa_2(K)$ son equivalentes, es decir, difieren a lo sumo por un factor de $n$, de modo que uno diverge si y sólo si el otro lo hace \cite[ec.~(2.6.8)]{GolubVanLoan2013}. Podemos, por tanto, razonar con el espectro (norma $2$) y reportar en norma infinito sin ambigüedad.
 
-
-
+Regresemos ahora a nuestra matriz $K$. Como $K$ es simétrica, el Lema~\ref{lem:espectral} determina su número de condición a partir del espectro,
+$$\kappa_2(K) = \frac{\max_i |\lambda_i(K)|}{\min_i |\lambda_i(K)|}.$$
+Al comienzo de esta sección observamos que $K$, definida en \eqref{eq:KKT_reduced}, se aproxima a una matriz singular conforme $\mu_i z_i \to 0$; por el lema, esa cercanía equivale a que uno de sus valores propios tienda a cero. Mientras $\max_i |\lambda_i(K)|$ permanece acotado, $\min_i |\lambda_i(K)| \to 0$, de modo que $\kappa_2(K) \to \infty$: el sistema se vuelve arbitrariamente mal condicionado al acercarse a la solución.
 -------
 
 This becomes a problem for us in many cases, and has been treated previously in many works. De hecho, la motivación para continuar con la investigación respecto al condicionamiento del sistema lineal a resolver en el método de puntos interiores surgió a partir de la tesis de Javier montiel (cite).
@@ -961,7 +968,6 @@ The efforts of improving the condition number for the matrix for this specific m
 
 
 The one thing I'd add (not change): a sentence contrasting with the iterative case — "a direct backward-stable factorization is essential here; an iterative solver such as MINRES would inherit the conditioning through its convergence rate (cf. Javi), whereas the direct solve confines the error to range(\^A$^{\mathrm{T}}$)." That single contrast simultaneously justifies your solver choice, cites Javi's work, and shows you understand why the methods diverge. It's a strong move in a defense.
-
 \section*{Motivación y experimento: eliminación mediante matrices de selección}
 
 En la sección anterior vimos que, conforme $\mu_i z_i \to 0$, el bloque inferior
@@ -1064,6 +1070,66 @@ efecto de la eliminación sobre el condicionamiento.
 
 
 \section*{Resultados preliminares (hasta ahora)}
+
+% =====================================================================
+% NOTA / RECORDATORIO (2026-07-16): documentar aquí los resultados de la
+% validación del heurístico de detección mu->0 y del indicador de Tapia.
+% Material y numeros ya generados (en el repo de codigo thesis_int_point):
+%   - mm_qp_problems.py : "clave de respuestas" independiente. Resuelve cada
+%     problema de Maros-Meszaros con Clarabel y define el conjunto inactivo
+%     (mu->0) por holgura complementaria: (Fx*-d)_i > 1e-6  <=>  mu_i = 0.
+%     Los 11 problemas coinciden con el optimo publicado a ~1e-9. HS21, HS35,
+%     HS53, HS76, HS118 tienen optimo ANALITICO (Hock & Schittkowski 1981);
+%     el resto (TAME, DUAL1-4, QPCBLEND) usa el valor OPT de Maros & Meszaros
+%     1999 (calculado con BPMPD, i.e. cruce entre dos solvers, no analitico).
+%   - compare.py : corre el IPM de la tesis y compara el conjunto mu->0
+%     DETECTADO por el heuristico contra la clave. Metricas: recall y falsos+.
+%
+% TABLA DE DETECCION (recall = detectados/verdaderos ; FP = activas mal marcadas):
+%   TAME/HS21/HS35/HS53 : recall 100%, FP 0
+%   DUAL1 94%, DUAL2 98%, DUAL3 97%, DUAL4 99%, QPCBLEND 91% ; TODOS FP = 0
+%   ||x_IPM - x*||_inf <= 1e-5 en todos (el IPM SI llega al optimo real).
+%
+% LOS 5 CRITERIOS de update_active_set_mask (jerarquia, NO son iguales):
+%   cond1: mu_i * z_i <= 1e-5          -> COMPUERTA (dice CUANDO mirar, no CUAL)
+%   cond2: mu_i < mu_i^{prev}          -> salvaguarda (REDUNDANTE con cond5)
+%   cond3: Delta z_i / z_i > -0.03     -> PRIMARIO (planitud de z; el que decide)
+%   cond4: z_i > 0                     -> salvaguarda trivial (interior)
+%   cond5: mu_i^k / mu_i^{k-1} < 0.8   -> INDICADOR DE TAPIA (corrobora + funda)
+%
+% INDICADOR DE TAPIA (razon de iterados sucesivos): -> 0 si mu->0 (inactiva),
+%   -> 1 si mu-> constante>0 (activa), -> ~1/2 si degenerada. Ref: El-Bakry,
+%   Tapia & Zhang (1994), SIAM Review 36(1) 45-72. Es la version continua de
+%   cond2. Aniadido como cond5; a tol=0.8 NO cambia resultados en este conjunto
+%   (recall identico, FP=0) -> su valor es el fundamento teorico y el caso
+%   degenerado (no testeado: no hay QP degenerado en el conjunto).
+%
+% EXPERIMENTO CLAVE (ablacion de la planitud de z, cond3) sobre QPCBLEND:
+%   Al QUITAR cond3: DUAL1-4 suben a 100% recall con FP=0 (la planitud era
+%   demasiado estricta ahi, costaba recall del "runway"), PERO QPCBLEND gana
+%   4 FALSOS POSITIVOS: las restricciones ACTIVAS 29,59,69,77 se cuelan.
+%   Razon (verificada con trayectorias): mu*z -> 0 para TODAS las restricciones
+%   sobre la trayectoria central (activas e inactivas por igual), asi que cond1
+%   NUNCA puede distinguirlas. Lo que distingue es QUE factor colapsa:
+%     inactiva -> mu->0 (z se queda positivo);  activa -> z->0 (mu se queda >0).
+%   Ej. QPCBLEND #77: mu=0.43 (grande, converge a mu*=0.39) con z=1e-7; el
+%   producto mu*z es diminuto SOLO por z. Tapia TAMBIEN se engania aqui (marco
+%   las 4 activas con razon 0.05-0.63 < 0.8) porque un mu que todavia baja hacia
+%   una constante positiva es, en una iteracion no convergida, indistinguible de
+%   un mu->0 (la separacion 0/1 de Tapia es una propiedad del LIMITE). La z ya
+%   habia colapsado a ~1e-7 varias iteraciones antes -> la planitud de z es una
+%   senial MAS TEMPRANA y menos ambigua.
+%
+% CONCLUSION: se conservan los 5 criterios, pero con jerarquia clara ->
+%   planitud de z (cond3) es el DISCRIMINADOR PRIMARIO e indispensable;
+%   la complementariedad (cond1) es la compuerta; Tapia (cond5) corrobora y da
+%   fundamento teorico (pero puede enganiarse, nunca debe ir sola); cond2/cond4
+%   son salvaguardas (cond2 redundante con cond5).
+%
+% TODO: convertir esto en prosa + una tabla de deteccion (recall/FP) + una
+% figura de las trayectorias mu vs z de QPCBLEND #77 (mu grande mientras z->0).
+% Aniadir a bibliography.bib: elbakry1994, marosmeszaros1999, hock1981.
+% =====================================================================
 
 \section*{DISCUSIÓN}
 add later...
