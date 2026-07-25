@@ -110,7 +110,7 @@ Para $x \in \Omega$ no vacío, el conjunto de restricciones activas de desiguald
 Es decir, son las restricciones de desigualdad que se cumplen con igualdad para algún punto factible. En un punto factible $x$, se dice que una restricción de desigualdad $j \in \{1,\ldots,p\}$ está \textit{activa} si $g_j(x) = 0$, 
 y está \textit{inactiva} si se cumple la desigualdad estricta $g_j(x) > 0$. \cite[Def.~12.1]{NocedalWright2006}
 
-Hasta ahora hemos hablado de \textit{minimizar} la función objetivo sin precisar qué significa exactamente. En lo sucesivo, cuando hablemos de minimizar la función objetivo, nos referiremos precisamente a encontrar un punto que satisfaga la siguiente definición.
+Hasta ahora hemos hablado de \textit{minimizar} la función objetivo sin precisar qué significa exactamente. En lo SUECSIVO???, cuando hablemos de minimizar la función objetivo, nos referiremos precisamente a encontrar un punto que satisfaga la siguiente definición.
 
 \begin{definition}[Mínimo local]
 Decimos que $x^* \in \mathbb{R}^{n}$ es un \textit{mínimo local} del problema \eqref{PO} si $x^* \in \Omega$ y existe una vecindad $\mathcal{N}$ de $x^*$ tal que
@@ -176,6 +176,7 @@ La regularidad es una \emph{condición de calificación de restricciones}: garan
 la linealización de las restricciones activas describe fielmente la geometría del
 conjunto factible alrededor de $x^*$, y es la hipótesis que permite establecer las
 condiciones necesarias de optimalidad de primer orden \cite[\S12.2]{NocedalWright2006}.
+DO I NEED TO EXPLAIN WHAT LINEALISAZIÓN MEANS?
 
 \section*{Función de Lagrange y condiciones Karush-Kuhn-Tucker (KKT)}
 
@@ -305,6 +306,8 @@ D_\mu D_z\, e
 Los métodos de puntos interiores (IPM, por sus siglas en inglés de \emph{Interior Point Methods}) surgieron como alternativa al algoritmo clásico de programación lineal —el método Simplex— cuyo número de iteraciones en el peor caso crece exponencialmente con la dimensión del problema \cite{KitaharaMizuno2011}. En contraste con el método Simplex, que recorre la frontera de la región factible a través de sus vértices, los IPMs se desplazan por el interior del conjunto factible y generan secuencias de iterados que convergen gradualmente hacia la solución óptima. Los IPMs convergen gradualmente hacia la solución óptima, de modo que la frontera del conjunto factible se alcanza únicamente al final de un número finito de iteraciones \cite{NocedalWright2006}.
 
 Aunque todos los IPMs se basan en el seguimiento de una trayectoria de iterados, la variante primal-dual lo hace mediante una modificación de la condición de complementariedad del sistema KKT \eqref{KKT_P3_v}. Su idea principal es introducir un parámetro $\tau > 0$ que perturba la condición $\mu_j z_j = 0$ a $\mu_j z_j = \tau$ para todo $j \in {1, \ldots, p}$. El conjunto de soluciones del sistema KKT perturbado, parametrizado por $\tau$, define una curva en el espacio de variables conocida como la \emph{trayectoria central}.
+
+INSERT TIKZ PICTURE TO SHOW THIS VISUALLY
 
 Los puntos de la trayectoria central corresponden a soluciones del sistema perturbado para distintos valores de $\tau$ y, a medida que $\tau \to 0$, la trayectoria converge a un punto que satisface las condiciones KKT originales y que, por tanto, constituye un candidato a solución óptima \cite[\S16.6]{NocedalWright2006}.
 Las propiedades de existencia, unicidad y convergencia de la trayectoria central se establecen bajo hipótesis apropiadas en \cite[\S14.1]{NocedalWright2006}.
@@ -573,7 +576,7 @@ Qx + c - A^T \lambda - F^T \mu \\[1mm]
 \end{pmatrix}.
 \]
 
-Ahora bien, la matriz del sistema aún no es simétrica. La simetría es relevante para nosotros ya que, por el teorema espectral, una matriz simétrica real posee espectro completamente real \cite[Teorema~8.1.1]{GolubVanLoan2013}. Esto nos permitirá estudiar el condicionamiento del sistema (que definiremos más adelante) a partir del cociente entre las magnitudes de sus valores propios extremos.
+Ahora bien, la matriz del sistema aún no es simétrica. La simetría es relevante para nosotros ya que, por el teorema espectral, una matriz simétrica real posee espectro completamente real \cite[Teorema~8.1.1]{GolubVanLoan2013}. HMMMM IDK ABOUT CONDICIONAMIENTO Esto nos permitirá estudiar el condicionamiento del sistema (que definiremos más adelante) a partir del cociente entre las magnitudes de sus valores propios extremos.
 
 Como primer paso hacia una formulación simétrica, multiplicamos la tercera fila por $D_\mu$, eliminando así la inversa $D_\mu^{-1}$ que aparece en el bloque inferior derecho. De esta manera, el sistema queda expresado como
 
@@ -623,7 +626,7 @@ D_\mu(d - Fx) + \tau e
 \label{eq:KKT_reduced}
 \end{equation}
 
-Denotaremos por \(K\) la matriz de coeficientes del sistema \eqref{eq:KKT_reduced}, y por $L$ al lado derecho de residuales. Podemos notar que la matriz \(K\) es dispersa (\textit{sparse} en inglés) y simétrica indefinida (puede tener valores propios tanto positivos como negativos).
+Denotaremos por \(K\) la matriz de coeficientes del sistema \eqref{eq:KKT_reduced}, y por $L$ al lado derecho de residuales. Podemos notar que la matriz \(K\) es dispersa (\textit{sparse} en inglés) BRO I NEVER SAY WHAT SPARSE MEANS y simétrica indefinida (puede tener valores propios tanto positivos como negativos).
 
 En cualquier iteración estrictamente factible del método ($\mu > \mathbf{0}_p$, $z > \mathbf{0}_p$), las matrices diagonales $D_\mu = \operatorname{diag}(\mu)$ y $D_z = \operatorname{diag}(z)$ son definidas positivas. Bajo esta condición, junto con $\operatorname{rank}(A)=m$ y $Q \succ 0$, vemos entonces que la matriz
 \[
@@ -759,7 +762,7 @@ D_\mu(d - Fx) + \tau e
 
 \section*{MATRIX CONDITION - AND LINEAR DEPENDENCE}
 
-A pesar de la no-singularidad de $K$ demostrada anteriormente, a medida que las iteraciones del método de puntos interiores se aproximan a la solución con la trayectoria central, el bloque
+A pesar de la no-singularidad de $K$ demostrada anteriormente CITAR, a medida que las iteraciones del método de puntos interiores se aproximan a la solución con la trayectoria central, el bloque
 \[
 -D_z D_\mu = -\operatorname{diag}(\mu_i z_i)
 \]
@@ -776,9 +779,11 @@ A medida que este bloque tiende a cero, la matriz $K$ pierde progresivamente la 
 \[
 D_\mu F\,\delta_x + D_z\,\delta_\mu = 0
 \]
-permitía despejar $\delta_\mu$ gracias a la invertibilidad de $D_z$. Cuando $z_i \to 0$, esa ecuación degenera en $D_\mu F\,\delta_x = 0$, en la que $\delta_\mu$ ya no interviene: la variable deja de estar determinada y aparece una dirección no trivial $(\mathbf{0},\mathbf{0},\delta_\mu)$ en el espacio nulo de la matriz límite. Equivalentemente, el bloque inferior derecho era lo único que mantenía a las columnas asociadas a $\delta_\mu$ linealmente independientes del resto; al desaparecer, dichas columnas se vuelven linealmente dependientes y la matriz pierde rango.
+permitía DESPEJAR? $\delta_\mu$ gracias a la invertibilidad de $D_z$. Cuando $z_i \to 0$, esa ecuación degenera en $D_\mu F\,\delta_x = 0$, en la que $\delta_\mu$ ya no interviene: la variable deja de estar determinada y aparece una dirección no trivial $(\mathbf{0},\mathbf{0},\delta_\mu)$ en el espacio nulo de la matriz límite. De igual manera, el bloque inferior derecho era lo único que mantenía a las columnas asociadas a $\delta_\mu$ linealmente independientes del resto. Al desaparecer, dichas columnas se vuelven linealmente dependientes y la matriz pierde rango.
 
 El deterioro es aún más marcado cuando es $\mu_i$, y no $z_i$, la componente que tiende a cero. Puesto que $D_\mu$ aparece también en los bloques fuera de la diagonal $-D_\mu F$ y $-F^T D_\mu$, en ese caso no sólo se anula la entrada diagonal, sino la fila y la columna completas de $K$ asociadas a $\mu_i$ ---es decir, la fila y la columna $n+m+i$, pues las variables $\delta_\mu$ ocupan las posiciones $n+m+1,\dots,n+m+p$---; la matriz $K$ se aproxima entonces a una con una fila y una columna nulas.
+
+I WANT A MATRIX HERE LIKE DESARROLLADO A MATRIX INSTEAD OF IMAGINING
 
 Esta pérdida de rango tiene consecuencias tanto en el plano teórico ---el problema se vuelve cada vez más sensible a perturbaciones--- como en el numérico, al resolverlo en aritmética finita. Queda por precisar en qué sentido y con qué intensidad esta cercanía a la singularidad afecta a la resolución del sistema; la herramienta que nos permite cuantificarlo es el \emph{número de condición}, cuya definición descansa sobre la noción de normas matriciales. Introducimos por tanto, en primer lugar, algunos conceptos de álgebra lineal relacionados con normas de vectores y matrices, sobre los que construiremos después el número de condición y su interpretación.
 
@@ -810,8 +815,8 @@ norma vectorial que la induce.
 
 En lo que sigue trabajaremos con la \emph{norma infinito} dada por
 $\|x\|_\infty = \max_i |x_i|$ para vectores y, como norma inducida, por
-$\|A\|_\infty = \max_i \sum_j |a_{ij}|$ (el mayor de los valores absolutos de las
-sumas por fila). Emplearemos también la norma $\|x\|_1 = \sum_i |x_i|$, cuya norma
+$\|A\|_\infty = \max_i \sum_j |a_{ij}|$ (el mayor COLUMNS De los valores absolutos de las
+sumas por fila). I NEVER SPECIFY IF i or j are ROWS Emplearemos también la norma $\|x\|_1 = \sum_i |x_i|$, cuya norma
 inducida $\|A\|_1 = \max_j \sum_i |a_{ij}|$ es la mayor suma por columna
 \cite[\S2.3]{GolubVanLoan2013}.
 
@@ -839,8 +844,9 @@ El resultado se sigue de inmediato al multiplicar ambas desigualdades
 \cite[Teorema~2.11]{SuliMayers2003}.
 \end{proof}
 
-Una perturbación de la propia matriz $A$ conduce a la misma conclusión.
+Una perturbación de la misma matriz $A$ conduce a la misma conclusión.
 
+I DON'T KNOW WHY THIS SECTION EXISTS:
 \begin{theorem}[Sensibilidad ante perturbaciones en la matriz]\label{thm:sensibilidad_A}
 Sea $A \in \mathbb{R}^{N \times N}$ no singular y $b \in \mathbb{R}^{N}$, $b \neq \mathbf{0}$,
 fijo. Si $Ax = b$ y $(A + \delta_A)(x + \delta_x) = b$, entonces, a primer orden en
@@ -862,7 +868,7 @@ $\|\delta_x\| \le \|A^{-1}\|\,\|\delta_A\|\,\|x\|$, de donde se sigue
 \end{proof}
 
 El factor $\|A\|\,\|A^{-1}\|$ que aparece en ambas cotas \eqref{eq:cota_perturbacion}
-y \eqref{eq:cond_perturbacion_A} es, por tanto, el que determina cuánto puede
+y \eqref{eq:cond_perturbacion_A} es entonces el que determina cuánto puede
 amplificarse en la solución una perturbación relativa de los datos, y ahora
 proseguimos a darle nombre formalmente.
 
@@ -925,7 +931,7 @@ valores singulares $\sigma_1 \ge \cdots \ge \sigma_N \ge 0$ son las raíces cuad
 de los valores propios de $A^T A$. La norma euclidiana inducida es
 $\|A\|_2 = \sigma_{\max}(A)$ y, para $A$ no singular, $\|A^{-1}\|_2 = 1/\sigma_{\min}(A)$,
 de modo que $$\kappa_2(A) = \frac{\sigma_{\max}(A)}{\sigma_{\min}(A)}$$ \cite[\S2.3]{GolubVanLoan2013}.
-
+FIX THE WEIRD NORM 2 PLACEMENT
 Para una matriz simétrica, los valores singulares coinciden en magnitud con los
 valores propios, lo que expresa el número de condición directamente en términos del
 espectro.
@@ -975,7 +981,7 @@ derecho $-D_z D_\mu$ de la matriz reducida \eqref{eq:KKT_reduced} tiende a cero 
 con él, la fila y la columna de $K$ asociadas a cada índice con $\mu_i \to 0$. La
 matriz se aproxima entonces a una singular. La idea de este capítulo es
 \emph{eliminar} esas filas y columnas para obtener un sistema de menor dimensión
-y, se espera, mejor condicionado.
+y, se espera, mejor condicionado. LKE BRO BUT I DON'T SAY WHY WE ELMINATE AND LIKE HOW IS THAT POSSIBLE, LIKE POR MIS HUEVPS
 
 En la implementación esta eliminación se realiza suprimiendo directamente las
 filas y columnas correspondientes (la operación \texttt{delete} de la biblioteca

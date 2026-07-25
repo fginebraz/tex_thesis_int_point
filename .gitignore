@@ -46,5 +46,9 @@
 # (/Library/TeX/texbin/latexmk), so it should not sync to Overleaf.
 .vscode/
 
+# Python venv used to read reference PDFs (Nocedal, Trefethen, ...) for citation
+# checks. Local-only tooling; must not sync to Overleaf.
+pdfenv/
+
 # ---- OS noise ----
 .DS_Store
