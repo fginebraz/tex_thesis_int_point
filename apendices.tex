@@ -1,8 +1,153 @@
 % Apéndices — incluido en main.tex mediante \input{apendices}.
 % Los \ref y \cite se resuelven contra main.tex al compilar.
+\chapter{Resultados auxiliares}\label{ap:auxiliares}
 
 \phantomsection
-\section*{Apéndice: Demostraciones}\label{app:demostraciones}
+\section*{Convergencia del método de Newton aplicado a $N$}\label{app:convergencia}
+
+Decimos que una raíz $u^*$ de $r(u) = \mathbf{0}$ es \emph{no degenerada} si el Jacobiano
+$J(u^*)$ es no singular. Con esta noción, reproducimos el resultado de convergencia local
+del método de Newton para sistemas no lineales, adaptado a nuestra notación.
+
+\begin{theorem}[{\cite[Teorema~11.2]{NocedalWright2006}}]\label{thm:newton_local}
+Sea $r:\mathcal{D} \to \mathbb{R}^s$ continuamente diferenciable en un conjunto abierto y
+convexo $\mathcal{D} \subset \mathbb{R}^s$, y sea $u^* \in \mathcal{D}$ una solución no
+degenerada de $r(u) = \mathbf{0}$. Si la sucesión $\{u_k\}$ se genera mediante iteraciones
+de Newton y $u_k$ está suficientemente cerca de $u^*$, entonces la convergencia es
+Q-superlineal. Si además $J$ es Lipschitz continuo en una vecindad de $u^*$, la
+convergencia es Q-cuadrática:
+\[
+\|u_{k+1} - u^*\| = \mathcal{O}\!\left(\|u_k - u^*\|^2\right).
+\]
+\end{theorem}
+
+Verificamos las tres hipótesis para $N$, con $u = (x,\lambda,\mu,z)$ y $s = n+m+2p$.
+Recordemos su definición \eqref{eq:N_def}:
+\[
+N(x, \lambda, \mu, z) =
+\begin{pmatrix}
+Qx + c - A^T \lambda - F^T \mu \\[1mm]
+-Ax + b \\[1mm]
+- Fx + d + z \\[1mm]
+D_\mu D_z\, e - \tau\, e
+\end{pmatrix}.
+\]
+
+\emph{\textbf{(i) Diferenciabilidad continua.}}
+Examinemos las componentes de $N$ una por una. Las de los tres primeros bloques son
+funciones afines de $(x,\lambda,\mu,z)$, pues sólo involucran productos por las matrices
+constantes $Q$, $A$, $F$ y sumas de vectores constantes; en particular son polinomios de
+grado $1$. Las del cuarto bloque son $\mu_j z_j - \tau$ para $j = 1,\dots,p$: polinomios
+de grado $2$. Toda componente de $N$ es, por tanto, un polinomio en las variables
+$(x,\lambda,\mu,z)$, y los polinomios son infinitamente diferenciables. Concluimos que
+$N \in \mathcal{C}^{\infty}(\mathbb{R}^{s})$, lo cual implica en particular la
+diferenciabilidad continua exigida por el Teorema~\ref{thm:newton_local} en cualquier
+abierto convexo.
+
+\emph{\textbf{(ii) No degeneración de la raíz.}}
+Por el Lema~\ref{lem:JN_nonsingular}, $J_N(u)$ es no singular en todo punto con
+$\mu > \mathbf{0}_p$ y $z > \mathbf{0}_p$. El sistema perturbado se plantea sobre esa
+región, y su raíz $u^*$ satisface $\mu_j^* z_j^* = \tau > 0$ para cada $j$; en
+particular ninguna componente de $\mu^*$ ni de $z^*$ se anula, y ambas permanecen
+positivas. En consecuencia $J_N(u^*)$ es no singular y $u^*$ es una solución no
+degenerada.
+
+\emph{\textbf{(iii) Continuidad Lipschitz de $J_N$.}}
+Por el Lema~\ref{lem:JN_lipschitz}, $J_N$ es Lipschitz continuo en todo
+$\mathbb{R}^{s}$, en particular en cualquier vecindad de $u^*$.
+
+Se cumplen así las hipótesis del Teorema~\ref{thm:newton_local}, del cual se concluye que
+la sucesión generada por el método de Newton aplicado a $N(u) = \mathbf{0}$ converge
+Q-cuadráticamente a $u^*$ siempre que el punto inicial esté suficientemente cerca de ella.
+
+\phantomsection
+\section*{Demostraciones}\label{app:demostraciones}
+
+\begin{proof}[Demostración del Lema~\ref{lem:JN_nonsingular}]
+Basta probar que $J_N\,w = \mathbf{0}$ implica $w = \mathbf{0}$, donde
+$w = (\delta_x, \delta_\lambda, \delta_\mu, \delta_z)$. Expandiendo por bloques según
+\eqref{eq:newton_system}, el sistema homogéneo es
+\begin{align}
+Q\,\delta_x - A^T \delta_\lambda - F^T \delta_\mu &= \mathbf{0}, \label{eq:JN1}\\
+-A\,\delta_x &= \mathbf{0}, \label{eq:JN2}\\
+-F\,\delta_x + \delta_z &= \mathbf{0}, \label{eq:JN3}\\
+D_z\,\delta_\mu + D_\mu\,\delta_z &= \mathbf{0}. \label{eq:JN4}
+\end{align}
+
+De \eqref{eq:JN3} se obtiene $\delta_z = F\,\delta_x$. Sustituyendo en \eqref{eq:JN4} y
+despejando $\delta_\mu$, lo cual es posible por ser $D_z \succ 0$ invertible cuando
+$z > \mathbf{0}_p$,
+\[
+\delta_\mu = -\,D_z^{-1} D_\mu F\,\delta_x.
+\]
+Sustituyendo esta expresión en \eqref{eq:JN1} resulta
+\[
+\bigl(Q + F^T D_z^{-1} D_\mu F\bigr)\,\delta_x = A^T \delta_\lambda .
+\]
+Definimos $G := Q + F^T D_z^{-1} D_\mu F$. Como $\mu > \mathbf{0}_p$ y
+$z > \mathbf{0}_p$, la matriz diagonal $D_z^{-1} D_\mu$ es definida positiva, de modo
+que $F^T D_z^{-1} D_\mu F$ es simétrica semidefinida positiva; sumada a $Q \succ 0$ se
+obtiene $G \succ 0$. Multiplicando por $\delta_x^T$ y usando $A\,\delta_x = \mathbf{0}$
+de \eqref{eq:JN2},
+\[
+\delta_x^T G\,\delta_x = \delta_x^T A^T \delta_\lambda = (A\,\delta_x)^T \delta_\lambda = 0,
+\]
+y como $G \succ 0$, necesariamente $\delta_x = \mathbf{0}$.
+
+De aquí, $\delta_z = F\,\delta_x = \mathbf{0}$ y
+$\delta_\mu = -D_z^{-1} D_\mu F\,\delta_x = \mathbf{0}$. La ecuación \eqref{eq:JN1} se
+reduce entonces a $A^T \delta_\lambda = \mathbf{0}$; como $\operatorname{rank}(A) = m$,
+las columnas de $A^T$ son linealmente independientes y $\delta_\lambda = \mathbf{0}$.
+Por tanto $w = \mathbf{0}$ y $J_N$ es no singular.
+\end{proof}
+
+\begin{proof}[Demostración del Lema~\ref{lem:JN_lipschitz}]
+Sean $u = (x,\lambda,\mu,z)$ y $u' = (x',\lambda',\mu',z')$ dos puntos cualesquiera de
+$\mathbb{R}^{s}$. En lo que sigue $\|\cdot\|_\infty$ denota tanto la norma vectorial
+$\|v\|_\infty = \max_i |v_i|$ como la norma matricial inducida por ella, es decir, el
+máximo de las sumas por fila de los valores absolutos,
+\[
+\|M\|_\infty = \max_i \sum_j |m_{ij}| .
+\]
+
+Al observar $J_N$ en \eqref{eq:newton_system} vemos que todos sus bloques son matrices
+constantes, salvo $D_z$ y $D_\mu$ del último bloque de filas, que dependen linealmente
+de $z$ y de $\mu$ respectivamente. Por tanto, al restar dos Jacobianos los bloques
+constantes se cancelan y queda
+\[
+J_N(u) - J_N(u') =
+\begin{pmatrix}
+\mathbf{0} & \mathbf{0} & \mathbf{0} & \mathbf{0} \\
+\mathbf{0} & \mathbf{0} & \mathbf{0} & \mathbf{0} \\
+\mathbf{0} & \mathbf{0} & \mathbf{0} & \mathbf{0} \\
+\mathbf{0} & \mathbf{0} & D_{z - z'} & D_{\mu - \mu'}
+\end{pmatrix},
+\]
+donde $D_{z-z'} = \operatorname{diag}(z - z')$ y $D_{\mu-\mu'} = \operatorname{diag}(\mu - \mu')$.
+
+Los tres primeros bloques de filas son nulos, de modo que sus sumas por fila valen cero.
+En el último bloque, la fila $j$ tiene exactamente dos entradas no nulas, $z_j - z_j'$ y
+$\mu_j - \mu_j'$, y su suma de valores absolutos es $|z_j - z_j'| + |\mu_j - \mu_j'|$. El
+máximo sobre todas las filas se alcanza entonces en estas $p$ últimas:
+\[
+\|J_N(u) - J_N(u')\|_\infty
+= \max_j \left( |z_j - z_j'| + |\mu_j - \mu_j'| \right).
+\]
+Ahora bien, cada uno de los dos sumandos está acotado por $\|u - u'\|_\infty$, pues este
+último es el máximo sobre \emph{todas} las componentes de $u - u'$, entre las cuales
+figuran las de $z - z'$ y las de $\mu - \mu'$. En consecuencia,
+\[
+\|J_N(u) - J_N(u')\|_\infty \le 2\,\|u - u'\|_\infty ,
+\]
+es decir, $J_N$ es Lipschitz continuo en todo $\mathbb{R}^{s}$ con constante $L = 2$; en
+particular lo es en cualquier vecindad de $u^*$, que es lo que exige el
+Teorema~\ref{thm:newton_local}.
+
+La elección de la norma no afecta a esta conclusión. En dimensión finita todas las normas
+son equivalentes, de manera que la continuidad Lipschitz respecto de $\|\cdot\|_\infty$
+implica la continuidad Lipschitz respecto de cualquier otra norma, con una constante
+posiblemente distinta.
+\end{proof}
 
 \begin{proof}[Demostración del Lema~\ref{lem:espectral}]
 (i) Como $A$ es simétrica, admite la descomposición espectral $A = Q\Lambda Q^T$ con
@@ -12,3 +157,88 @@ $\kappa_2(A) = \sigma_{\max}/\sigma_{\min}$. (ii) Por el teorema de Eckart--Youn
 matriz singular más cercana a $A$ en norma $2$ se encuentra a distancia
 $\sigma_{\min}(A)$ \cite[\S2.5]{GolubVanLoan2013}.
 \end{proof}
+
+\begin{proof}[Demostración del Lema~\ref{lem:K_nonsingular} (Sección~\ref{sec:reduccion})]
+Basta probar que el sistema homogéneo $K\,(\delta_x,\delta_\lambda,\,D_\mu^{-1}\delta_\mu)^T = \mathbf{0}$
+admite únicamente la solución trivial; nótese que el vector de incógnitas es
+$(\delta_x,\delta_\lambda,\,D_\mu^{-1}\delta_\mu)$, conforme a \eqref{eq:KKT_reduced}.
+Al expandir por bloques, los factores $D_\mu$ que aparecen en la primera y tercera filas
+actúan sobre la tercera incógnita $D_\mu^{-1}\delta_\mu$, de modo que
+$D_\mu (D_\mu^{-1}\delta_\mu) = \delta_\mu$. Multiplicando además la segunda y tercera
+filas por $-1$, el sistema equivale a
+\begin{align}
+Q\,\delta_x - A^T \delta_\lambda - F^T \delta_\mu &= \mathbf{0}_n, \label{eq:K1}\\
+A\,\delta_x &= \mathbf{0}_m, \label{eq:K2}\\
+D_\mu F\,\delta_x + D_z\, \delta_\mu &= \mathbf{0}_p. \label{eq:K3}
+\end{align}
+
+Multipliquemos \eqref{eq:K1} por $\delta_x^T$ por la izquierda:
+\[
+\delta_x^T Q\,\delta_x - \delta_x^T A^T \delta_\lambda - \delta_x^T F^T \delta_\mu = 0 ,
+\]
+es decir,
+\begin{equation}
+\delta_x^T Q\,\delta_x - {\underbrace{(A\,\delta_x)}_{\mathclap{=\,\mathbf{0}_m \text{ por } \eqref{eq:K2}}}}^{T} \delta_\lambda - (F\,\delta_x)^T \delta_\mu = 0 .
+\label{eq:K_escalar}
+\end{equation}
+
+Ahora tornemos nuestra atención a la ecuación \eqref{eq:K3} y despejemos de ahí
+$F\,\delta_x$. Como $\mu > \mathbf{0}_p$, la matriz $D_\mu$ es invertible; multiplicando
+por $D_\mu^{-1}$ y aislando el término $F\,\delta_x$ tenemos que
+$F\,\delta_x = -D_\mu^{-1} D_z\,\delta_\mu$. Transponiendo y multiplicando por
+$\delta_\mu$ por la derecha,
+\[
+(F\,\delta_x)^T \delta_\mu = -\,\delta_\mu^T D_z D_\mu^{-1}\,\delta_\mu ,
+\]
+recordando que las matrices diagonales son conmutativas en el producto de matrices.
+
+Sustituyendo lo inmediato anterior en \eqref{eq:K_escalar}, el segundo término desaparece y el tercero se
+convierte en el anterior, de modo que
+\begin{equation}
+\delta_x^T Q\,\delta_x \;+\; \underbrace{\delta_\mu^T D_z D_\mu^{-1}\,\delta_\mu}_{=\,-(F\,\delta_x)^T \delta_\mu} \;=\; 0 .
+\label{eq:K_energia}
+\end{equation}
+Ahora bien, ambos sumandos son no negativos: el primero porque $Q \succ 0$, y el segundo
+porque $D_z D_\mu^{-1} = \operatorname{diag}\!\left(\frac{z_i}{\mu_i}\right)$ tiene todas
+sus entradas positivas al ser $\mu > \mathbf{0}_p$ y $z > \mathbf{0}_p$. Una suma de dos
+cantidades no negativas sólo es cero si ambas lo son, de modo que
+$\delta_x^T Q\,\delta_x = 0$ y $\delta_\mu^T D_z D_\mu^{-1}\,\delta_\mu = 0$; y como ambas
+matrices son definidas positivas, concluimos que $\delta_x = \mathbf{0}_n$ y
+$\delta_\mu = \mathbf{0}_p$.
+
+Por último, esto nos permite reducir \eqref{eq:K1} a $A^T \delta_\lambda = \mathbf{0}_n$. Puesto que
+$\operatorname{rank}(A) = m$, las columnas de $A^T$ son linealmente independientes, así
+que $\delta_\lambda = \mathbf{0}_m$. Por lo tanto la única solución del sistema homogéneo
+es la trivial y $K$ es no singular.
+\end{proof}
+
+\emph{\textbf{Observación (el caso $z_i = 0$).}}
+Supongamos que $z_i = 0$ para un único índice $i$, con $\mu_i > 0$ y el resto de las
+componentes de $z$ positivas. La demostración anterior se adapta así. El coeficiente
+$\frac{z_i}{\mu_i}$ que acompaña a $\delta_{\mu,i}^2$ en \eqref{eq:K_energia} se anula,
+de modo que dicha ecuación ya no obliga a que $\delta_{\mu,i} = 0$; sí sigue dando
+$\delta_x = \mathbf{0}_n$ y $\delta_{\mu,j} = 0$ para todo $j \neq i$. Con esto,
+\eqref{eq:K1} se reduce a
+\[
+A^T \delta_\lambda + F_i^T\,\delta_{\mu,i} = \mathbf{0}_n ,
+\]
+que sólo admite la solución trivial cuando las filas de $A$ junto con $F_i$ son
+linealmente independientes. Bajo esa hipótesis, $K$ con $z_i = 0$ es no singular.
+
+\phantomsection
+\section*{Definiciones auxiliares}\label{app:definiciones}
+
+Reproducimos la Definici\'on~1.3.2 de Stephen Abbott~\cite{Abbott2015}.
+
+\begin{definition}[Supremo]\label{def:supremo}
+Un número real $s$ es la \emph{mínima cota superior} de un conjunto
+$A \subseteq \mathbb{R}$ si cumple los dos criterios siguientes:
+\begin{enumerate}
+    \item[(i)] $s$ es una cota superior de $A$;
+    \item[(ii)] si $b$ es cualquier cota superior de $A$, entonces $s \le b$.
+\end{enumerate}
+La mínima cota superior recibe también, con frecuencia, el nombre de \emph{supremo} del
+conjunto $A$, y se escribe $s = \sup A$.
+\end{definition}
+
+ADD DEFINIDA POSITIVA
