@@ -15,6 +15,7 @@
 \definecolor{ResalteBg}{HTML}{F6DAD5}
 \newcommand{\resalta}[1]{{\setlength{\fboxsep}{1.6pt}\colorbox{ResalteBg}{$#1$}}}
 \definecolor{ResalteCruce}{HTML}{EDB3A7}
+\definecolor{Propuesta}{HTML}{1F4E9C}
 \newcommand{\cruce}[1]{{\setlength{\fboxsep}{1.6pt}\colorbox{ResalteCruce}{$#1$}}}
 \usepackage[
   colorlinks=false,
@@ -38,6 +39,8 @@
 %\usepackage{algorithmic}
 \usepackage{algcompatible}
 \usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{babel}
 \usepackage{comment}
 
 \theoremstyle{definition}
@@ -61,6 +64,7 @@
 \cfoot{\pagemark}                 % center footer empty
 \ofoot{}                   % outer footer empty
 
+\newcommand{\nuevo}[1]{\textcolor{blue}{#1}}
 \begin{document}
 \maketitle
 \vspace{-8em}
@@ -68,6 +72,28 @@
 ADD GLOSSARY HERE
 
 \section*{Intro}
+{\color{blue}
+\subsection*{Brecha en la literatura y contribución}
+
+Es bien sabido que el sistema lineal $K$ del método de puntos interiores primal-dual se degenera conforme el algoritmo converge: los productos $\mu_i z_i \to 0$ hacen que el bloque $-D_z D_\mu$ tienda a cero y, en las restricciones inactivas, donde $\mu_i \to 0$, se anulan además la fila y la columna correspondientes, deteriorando el número de condición de~$K$. Este problema ha sido abordado en la literatura de distintas formas:
+
+\begin{itemize}
+    \item \textbf{Precondicionadores} (e.g., Montiel~\cite{MontielGonzalez2023}, sobre problemas cuadráticos construidos a partir de la colección NETLIB): pueden mejorar la resolución numérica del sistema, pero $K$ conserva su estructura degenerada.
+    \item \textbf{Factorizaciones robustas} (e.g., $LDL^T$ regularizada en el método de puntos interiores Clarabel) atacan la estabilidad numérica del solve, pero no modifican la estructura del sistema.
+    % \item \textbf{Indicadores de Tapia} (El-Bakry, Tapia y Zhang, 1994): permiten detectar cuáles variables tienden a cero durante las iteraciones, pero fueron desarrollados para variables primales en programación lineal y no proponen una modificación estructural del sistema a partir de la detección.
+\end{itemize}
+
+En los casos anteriores, entre otros, el tratamiento ``ataca'' el \emph{síntoma} (la dificultad numérica al resolver $K\delta = -L$) sin eliminar la \emph{causa} (las filas y columnas de~$K$ que degeneran el sistema). La brecha que este trabajo aborda es precisamente esa conexión: desarrollar una heurística que, \emph{durante las iteraciones del IPM}, identifique cuáles restricciones tienen $\mu_i \to 0$, y usar esa información para eliminar las filas y columnas correspondientes de~$K$, obteniendo un sistema reducido~$\hat{K}$ que es más pequeño y está mejor condicionado. Los resultados experimentales muestran que:
+
+CONFIRM THIS AT THE END OF THE THESIS. SHOULD I INTRODUCE THE STRUCTURE OF THE THESIS?
+\begin{enumerate}
+    \item La heurística (5~criterios simultáneos) detecta correctamente las restricciones con $\mu_i \to 0$, con alta tasa de detección y cero falsos positivos.
+    \item La eliminación mejora el condicionamiento de~$K$ en varios órdenes de magnitud.
+    \item La eliminación no degrada la convergencia del método: el sistema reducido converge a la misma tasa por iteración que el completo, pero con menor costo computacional por iteración.
+    \item El enfoque es complementario a técnicas de precondicionamiento como la de Montiel: primero se elimina la causa de la degeneración, y después se puede precondicionar el sistema reducido.
+\end{enumerate}
+}
+
 Que sea una lectura agradable para el lector y que no tenga que sacar un lápiz para entender los pasos que se siguen y la motivación. Que sea AUTOCONTENIDA la tesis
 Las pocas personas que van a leer esto will probably read this will likely know all concepts, but for this you only need basic linear algebra and calculus to understand the ideas and issues we're attacking.
 
@@ -117,7 +143,7 @@ Para $x \in \Omega$ no vacío, el conjunto de restricciones activas de desiguald
 Es decir, son las restricciones de desigualdad que se cumplen con igualdad para algún punto factible. En un punto factible $x$, se dice que una restricción de desigualdad $j \in \{1,\ldots,p\}$ está \textit{activa} si $g_j(x) = 0$, 
 y está \textit{inactiva} si se cumple la desigualdad estricta $g_j(x) > 0$. \cite[Def.~12.1]{NocedalWright2006}
 
-Hasta ahora hemos hablado de \textit{minimizar} la función objetivo sin precisar qué significa exactamente. En lo SUECSIVO???, cuando hablemos de minimizar la función objetivo, nos referiremos precisamente a encontrar un punto que satisfaga la siguiente definición.
+Hasta ahora hemos hablado de \textit{minimizar} la función objetivo sin precisar qué significa exactamente. En lo que sigue de la tesis, cuando hablemos de minimizar la función objetivo, nos referiremos precisamente a encontrar un punto que satisfaga la siguiente definición.
 
 \begin{definition}[Mínimo local]
 Decimos que $x^* \in \mathbb{R}^{n}$ es un \textit{mínimo local} del problema \eqref{PO} si $x^* \in \Omega$ y existe una vecindad $\mathcal{N}$ de $x^*$ tal que
@@ -183,7 +209,6 @@ La regularidad es una \emph{condición de calificación de restricciones}: garan
 la linealización de las restricciones activas describe fielmente la geometría del
 conjunto factible alrededor de $x^*$, y es la hipótesis que permite establecer las
 condiciones necesarias de optimalidad de primer orden \cite[\S12.2]{NocedalWright2006}.
-DO I NEED TO EXPLAIN WHAT LINEALISAZIÓN MEANS?
 
 \section{Función de Lagrange y condiciones Karush-Kuhn-Tucker (KKT)}\label{sec:kkt}
 
@@ -317,7 +342,43 @@ Los iterados se aproximan a la frontera del conjunto factible sin alcanzarla, y 
 Aunque todos los IPM se basan en el seguimiento de una trayectoria de iterados, la variante primal-dual lo hace mediante una modificación de la condición de complementariedad del sistema KKT \eqref{KKT_P3_v}.
 Su idea principal es introducir un parámetro $\tau > 0$ que perturba la condición $\mu_j z_j = 0$ a $\mu_j z_j = \tau$ para todo $j \in \{1, \ldots, p\}$. El conjunto de soluciones del sistema KKT perturbado, parametrizado por $\tau$, define una curva en el espacio de variables conocida como la \emph{trayectoria central}.
 
-INSERT TIKZ PICTURE TO SHOW THIS VISUALLY
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.3]
+\clip (-0.3,-0.55) rectangle (5.1,3.35);
+
+% dos restricciones activas en x^*; la región factible es la cuña superior
+\fill[ResalteBg!55] (2.4,0.3) -- (0.05,3.35) -- (4.75,3.35) -- cycle;
+\draw[thick, gray!70] (2.4,0.3) -- (0.05,3.35);
+\draw[thick, gray!70] (2.4,0.3) -- (4.75,3.35);
+
+% etiqueta fuera de la región, debajo de la frontera izquierda
+\node[gray!80, rotate=-52.5] at (0.88,1.33) {\footnotesize frontera de la región factible};
+
+% trayectoria central: puntos unidos por una línea discontinua
+\draw[very thick, Resalte, dashed]
+  plot[smooth, tension=0.7] coordinates
+  {(1.75,3.05) (2.08,2.45) (1.92,1.85) (2.26,1.35) (2.27,0.92) (2.37,0.62) (2.4,0.3)};
+
+\foreach \P in {(1.75,3.05),(1.92,1.85),(2.27,0.92),(2.37,0.62)}
+  {\fill[Resalte] \P circle (1.7pt);}
+
+\node[Resalte, left] at (1.70,3.06) {\footnotesize $\tau_0$};
+\node[Resalte, left] at (1.87,1.86) {\footnotesize $\tau_1$};
+\node[Resalte, right] at (2.33,0.94) {\footnotesize $\tau_2$};
+\node[Resalte, right] at (2.43,0.62) {\footnotesize $\tau_3$};
+
+% solución
+\fill (2.4,0.3) circle (2.2pt);
+\node[below] at (2.4,0.22) {$x^*$};
+
+\end{tikzpicture}
+\caption{La trayectoria central cerca de la solución. Cada valor de $\tau>0$ determina un
+punto en el interior de la región factible; al hacer $\tau \to 0$ esos puntos se acercan
+a $x^*$, que se encuentra sobre la frontera y nunca se alcanza con $\tau$ estrictamente
+positivo.}
+\label{fig:trayectoria_central}
+\end{figure}
 
 Los puntos de la trayectoria central corresponden a soluciones del sistema perturbado para distintos valores de $\tau$ y, a medida que $\tau \to 0$, la trayectoria converge a un punto que satisface las condiciones KKT originales y que, por tanto, constituye un candidato a solución óptima \cite[\S16.6]{NocedalWright2006}.
 Las propiedades de existencia, unicidad y convergencia de la trayectoria central se establecen bajo hipótesis apropiadas en \cite[\S14.1]{NocedalWright2006}. CITE FROM WRIGHT'S BOOK.
@@ -420,7 +481,8 @@ donde $\delta = (\delta_x, \delta_\lambda, \delta_\mu, \delta_z)^T$ denota el ve
 
 El procedimiento anterior ---linealizar $N$ alrededor de un punto mediante el Teorema de Taylor y resolver la aproximación lineal resultante--- resultará familiar para algunos lectores: es precisamente el método de Newton (o Newton-Raphson) aplicado al sistema $N(x,\lambda,\mu,z)=\mathbf{0}$ \cite[\S11.1]{NocedalWright2006}.
 
-El Teorema de Taylor garantiza que dicha linealización deja un residuo de segundo orden, es decir, $R_2 = \mathcal{O}(\|\delta\|^2)$ \cite[Teorema~11.1]{NocedalWright2006}. En efecto, esto se observa directamente en \eqref{eq:taylor_vector_jacobian}: la única componente no nula de $R_2$ tiene entradas $\delta_{\mu_j}\delta_{z_j}$, productos de dos componentes de la dirección y por tanto de segundo orden, mientras que los términos conservados son de primer orden. Cuando $\|\delta\|$ es pequeña, una cantidad $\mathcal{O}(\|\delta\|^2)$ es mucho menor que una $\mathcal{O}(\|\delta\|)$.
+El Teorema de Taylor garantiza que dicha linealización deja un residuo de segundo orden, es decir, $R_2 = \mathcal{O}(\|\delta\|^2)$ \cite[Teorema~11.1]{NocedalWright2006}.
+En efecto, esto se observa directamente en \eqref{eq:taylor_vector_jacobian}: la única componente no nula de $R_2$ tiene entradas $\delta_{\mu_j}\delta_{z_j}$, productos de dos componentes de la dirección y por tanto de segundo orden, mientras que los términos conservados son de primer orden. Cuando $\|\delta\|$ es pequeña, una cantidad $\mathcal{O}(\|\delta\|^2)$ es mucho menor que una $\mathcal{O}(\|\delta\|)$.
 
 Igualando a cero dicha aproximación lineal, ya sin el residuo $R_2$, como en \eqref{eq:newton_target} obtenemos el sistema lineal que define la \emph{dirección de Newton}:
 \begin{equation}
@@ -595,7 +657,8 @@ Qx + c - A^T \lambda - F^T \mu \\[1mm]
 \]
 
 Ahora bien, la matriz del sistema aún no es simétrica. La simetría es relevante para nosotros ya que, por el teorema espectral, una matriz simétrica real posee espectro completamente real \cite[Teorema~8.1.1]{GolubVanLoan2013}.
-Esto será útil para nosotros para los conceptos introducidos en el capítulo SOMETHING.
+Esto nos será útil más adelante, al expresar el número de condición de $K$ en términos
+de su espectro (Lema~\ref{lem:espectral}).
 
 Como primer paso hacia una formulación simétrica, multiplicamos la tercera fila por $D_\mu$, eliminando así la inversa $D_\mu^{-1}$ que aparece en el bloque inferior derecho. De esta manera, el sistema queda expresado como
 
@@ -666,7 +729,7 @@ La demostración se encuentra en el \hyperref[app:demostraciones]{apéndice}.
 
 \section*{Pseudocódigo del Método de Puntos Interiores}
 
-El método reúne los elementos desarrollados en las secciones anteriores:
+El pseudocódigo del método de puntos interiores reúne los elementos desarrollados en las secciones anteriores:
 \begin{itemize}
     \item la construcción del sistema KKT a partir de los datos del problema (Sección~\ref{sec:kkt});
     \item la reducción del sistema de Newton a dimensión $n+m+p$ (Sección~\ref{sec:reduccion});
@@ -772,8 +835,14 @@ D_\mu(d - Fx) + \tau e
 \end{algorithmic}
 \end{algorithm}
 
+ADD A COMMENT ON THE 0.75 ALPHA THING AND THAT IT TAKES LONGER STEPS AND SO WE USE MORE OF THE NEWTON DIRECTION WHEN WE'RE GETTING CLOSER.
 
-\section*{NEW CHAPTER HERE WITH EVERYTHING ON CONDITION AND METHOD AND SHIT}
+\section*{Condicionamiento del sistema KKT y eliminación de filas y columnasT}
+
+Ahora que hemos introducido el método de puntos interiores, podemos describir el problema
+que afecta al sistema lineal que se resuelve en cada iteración; más adelante lo llamaremos
+problema de \emph{condicionamiento}. Antes de hablar de $K$ en concreto, veremos algunos
+ejemplos con sistemas más pequeños.
 
 Consideremos el sistema
 \begin{equation}
@@ -836,9 +905,9 @@ justamente las entradas en las que se cruzan dichas filas y columnas:
 Aplicando esta misma operación a la matriz de \eqref{eq:ejemplo_ceros} obtenemos
 justamente el sistema reducido que allí encontramos por inspección.
 
-En el fondo, todo esto no es más que una manera elegante de indicarle a una computadora
-qué filas y columnas debe eliminar, para que lo haga por nosotros. En Python, por ejemplo, basta con
-la función \texttt{delete} indicando los números de las filas o las columnas a eliminar. Sin embargo, lo anterior nos permitirá mostrar con más claridad qué filas
+En el fondo, todo esto no es más que una manera elegante de escribir con matrices lo que una
+computadora podría hacer con una sola instrucción.
+En Python, por ejemplo, basta con la función \texttt{delete} indicando los números de las filas o las columnas a eliminar. Sin embargo, lo anterior nos permitirá mostrar con más claridad qué filas
 y columnas se eliminan en cada paso, siguiendo la misma idea de borrar filas y columnas
 ``innecesarias'' como en el ejemplo numérico \eqref{eq:ejemplo_ceros} con el que abrimos
 esta sección.
@@ -954,6 +1023,7 @@ Q & -A^T & -\mu_1 F_1^T & \cdots & {\color{Resalte}\mathbf{0}} & \cdots & -\mu_p
 \]
 
 Esta matriz tiene una columna de ceros, por lo que su rango es menor que $n+m+p$ y se vuelve singular en el límite \cite[3.65 y 3.78]{Axler2024}.
+ADD A SMALL NOTE TO THE APPENDIX FOR THIS BASED ON THE PREVIOUS THING
 Que $K$ se acerque a ella tiene consecuencias tanto teóricas como numéricas; más adelante
 ahondaremos en ellas.
 
@@ -967,20 +1037,71 @@ sistema de dimensión $n+m+p$ pudiendo haber seguido reduciendo: en esta forma c
 restricción de desigualdad ocupa una fila y una columna propias, la $n+m+i$, de modo que
 podemos identificarlas fácilmente.
 
-¿Qué pasaría, entonces, si nos deshiciéramos de ellas?
+¿Qué pasaría si nos deshiciéramos de ellas?
 
 \phantomsection
 \subsection*{DELETING ALMOST-ZERO ROWS}\label{subsec:eliminacion_K}
 Acabamos de ver que, conforme $\mu_i \to 0$, la fila y la columna $n+m+i$ de la matriz
-$K$ de \eqref{eq:K_desglosada} tienden a cero. A diferencia de \eqref{eq:ejemplo_ceros}, sin embargo, nunca llegan a serlo: en
-cada iteración $\mu_i > 0$, de modo que esas filas y columnas son pequeñas, pero no
-nulas. Veamos primero cómo quedaría el sistema si, suponiendo que en el límite serán
-filas y columnas de ceros, las elimináramos de la misma manera, y después cómo llevarlo
-a cabo.
+$K$ de \eqref{eq:K_desglosada} tienden a cero.  Sin embargo, 
+en un método con iteraciones finitas, nunca llegarán a serlo. En
+cada iteración del método de puntos interiores, se asegura que $\mu_i > 0$, 
+de modo que esas filas y columnas son pequeñas, pero no
+nulas. Supongamos, pues, que en el límite serán filas y columnas de ceros, y eliminémoslas de la
+misma manera. Veamos primero cómo quedaría el sistema y después cómo llevarlo a cabo.
 
-Supongamos entonces que queremos eliminar de $K$ la fila y la columna $n+m+i$, es decir,
-las asociadas a $\mu_i$: gráficamente, se trata de borrar las franjas resaltadas en
-\eqref{eq:K_desglosada}. De la misma manera que antes, la matriz que llevará a cabo esa eliminación se construye a partir de la
+Vamos a eliminar tanto la la fila como la columna $n+m+i$ de $K$, es decir,
+las asociadas a $\mu_i$. Ahora recordémosla dentro del sistema que aparece en el método de puntos interiores.
+Aquí tenemos el sistema $K\,\delta = -L$ desglosando, como antes, el tercer bloque, y resaltando la fila y la
+columna $n+m+i$ que vamos a elminar: 
+\eqref{eq:K_desglosada}.
+\[
+\left(
+\setlength{\arraycolsep}{3.5pt}\renewcommand{\arraystretch}{1.25}
+\begin{array}{c|c|ccc}
+Q & -A^T & \cdots & \cellcolor{ResalteBg}-\mu_i F_i^T & \cdots \\
+\hline
+\rule{0pt}{4.5mm}
+-A & \mathbf{0} & \cdots & \cellcolor{ResalteBg}\mathbf{0} & \cdots \\
+\hline
+\rule{0pt}{4.5mm}
+\vdots & \vdots & \ddots & \cellcolor{ResalteBg}\vdots & \\
+\cellcolor{ResalteBg}-\mu_i F_i & \cellcolor{ResalteBg}\mathbf{0} & \cellcolor{ResalteBg}\cdots & \cellcolor{ResalteCruce}-\mu_i z_i & \cellcolor{ResalteBg}\cdots \\
+\vdots & \vdots & & \cellcolor{ResalteBg}\vdots & \ddots
+\end{array}
+\right)
+\left(
+\renewcommand{\arraystretch}{1.25}
+\begin{array}{c}
+\delta_x \\
+\hline
+\rule{0pt}{4.5mm}\delta_\lambda \\
+\hline
+\rule{0pt}{4.5mm}\vdots \\
+\cellcolor{ResalteBg}(D_\mu^{-1}\delta_\mu)_i \\
+\vdots
+\end{array}
+\right)
+= -
+\left(
+\renewcommand{\arraystretch}{1.25}
+\begin{array}{c}
+r_x \\
+\hline
+\rule{0pt}{4.5mm}r_\lambda \\
+\hline
+\rule{0pt}{4.5mm}\vdots \\
+\cellcolor{ResalteBg}(r_\mu)_i \\
+\vdots
+\end{array}
+\right)
+\]
+
+La columna resaltada corresponde a la incógnita $(D_\mu^{-1}\delta_\mu)_i$ y la fila
+resaltada, a una de las ecuaciones del sistema. Eliminar ambas significa entonces dos cosas a la vez: descartar esa ecuación y fijar en
+cero la componente $\delta_{\mu_i}$ de la dirección, es decir, no mover $\mu_i$ en esta
+iteración.
+
+De la misma manera que antes, la matriz que llevará a cabo esa eliminación se construye a partir de la
 identidad $I_{n+m+p}$ quitándole la fila $n+m+i$. Llamémosla $S$, de tamaño
 $(n+m+p-1) \times (n+m+p)$. Nótese que sólo quitamos una fila del tercer bloque, el
 asociado a los índices $\mu_i$; los dos primeros se conservan enteros.
@@ -995,8 +1116,8 @@ que es $K$ sin la fila ni la columna $n+m+i$, de tamaño
 $(n+m+p-1) \times (n+m+p-1)$: una fila y una columna menos. Si hay varios índices que
 eliminar, se quitan de la identidad todas esas filas a la vez.
 
-Ahora bien, hasta aquí hemos hablado de la matriz $K$, pero debemos contextualizarla dentro del sistema en el que aparece.
-Para recordarlo, escribamos el sistema $K\,\delta = -L$ desglosando, como antes, el tercer bloque, y resaltando la fila y la
+Ahora bien, hasta aquí hemos hablado de la matriz $K$ por sí sola, pero debemos contextualizarla dentro del sistema en el que aparece.
+Escribamos el sistema $K\,\delta = -L$ desglosando, como antes, el tercer bloque, y resaltando la fila y la
 columna $n+m+i$:
 \[
 \left(
@@ -1049,9 +1170,7 @@ valga \emph{exactamente} cero. Justificarlo es una tarea que dejaremos
 para más adelante; por ahora, seguimos revisando cómo esto cambiaría la estructura del sistema.
 
 Queremos llegar a un sistema con una ecuación menos y una incógnita menos. Lo haremos en
-dos pasos, uno para cada cosa.
-
-Primero, para descartar la ecuación resaltada (la fila $n+m+i$), vamos a
+dos pasos, uno para cada cosa.Primero, para descartar la ecuación resaltada (la fila $n+m+i$), vamos a
 multiplicar ambos lados por la izquierda por $S$:
 \[
 S K\, \delta = -\,S L .
@@ -1095,30 +1214,31 @@ dirección completa se recupera leyendo $\delta = S^T \widehat{\delta}$ de izqui
 derecha: volvemos a la dimensión original colocando los ceros que ya habíamos supuesto.
 
 Es importante recordar que acabamos de borrar una ecuación y una incógnita apoyándonos en una suposición que todavía
-no hemos justificado; que $\mu_i$ no sólo es pequeño en esta iteración, sino que
-tiende a cero, y que por tanto podemos tratarlo como si ya lo fuera.
-Proponer un criterio para decidir cuándo ese paso es razonable es precisamente el objeto de esta tesis.
+no hemos justificado; que $\mu_i$ no sólo es pequeño en esta iteración, 
+sino que tiende a cero, y que por tanto podemos tratarlo como si ya hubiera alcanzado ese límite.
+Proponer un criterio para decidir cuándo ese paso es razonable es precisamente el objeto
+de esta tesis, y lo desarrollamos en la METODOLOGÍA~[CITEEE], donde se identifican los
+índices con $\mu_i \to 0$.
 
 Adicionalmente, queda una pregunta todavía más básica por responder: ¿cuál sería la ganancia? Si en un número finito de
 iteraciones $\mu_i$ nunca llega a valer cero, $K$ sigue sin ser singular y
 el sistema sigue teniendo solución única.
-Porque ser invertible y poder resolverse con precisión no son lo mismo, y conviene
-separar las dos razones.
+%La respuesta es que ser invertible y poder resolverse con precisión no son lo mismo, y conviene separar las dos razones.
 
 La primera respuesta es teórica: cuanto más cerca está $K$ de
 ser singular, más sensible es la solución a cualquier perturbación de los datos, de modo
 que un cambio diminuto en $L$ puede producir un cambio grande en $\delta$. La segunda es
 de cómputo: al resolver el sistema en una computadora esa perturbación ocurre siempre,
-porque los números no se representan de forma exacta. La primera dice cuánto se
-amplifica; la segunda, que siempre hay algo que amplificar.
+porque los números no se representan de forma exacta. %La primera dice cuánto se amplifica; la segunda, que siempre hay algo que amplificar.
 
-La herramienta que nos permite cuantificar ambas es el \emph{número de condición}
+La herramienta que nos permite cuantificar ambos aspectos es el \emph{número de condición}
 $\kappa(K)$, y lo que mostraremos más adelante es que
 \[
-\kappa(K) \longrightarrow \infty \qquad \text{conforme } \mu_i z_i \to 0 .
+\kappa(K) \longrightarrow \infty \qquad \text{conforme } \mu_i \to 0
+\text{ para alguna restricción inactiva.}
 \]
 Su definición descansa sobre la noción de normas vectoriales y matriciales, las cuales
-definiremos a continuación.
+definimos a continuación.
 
 \subsection*{Normas matriciales}
 
@@ -1149,6 +1269,36 @@ $\mathbb{R}^{m \times n}$ ya que satisface las tres propiedades de la
 Definición~\ref{def:norma_vectorial}, y cada una de ellas se hereda directamente de la
 propiedad correspondiente de la norma vectorial que la induce.
 
+A lo largo de esta sección trabajaremos con tres normas vectoriales:
+\[
+\|x\|_1 = \sum_{i=1}^{n} |x_i|, \qquad
+\|x\|_2 = \sqrt{\sum_{i=1}^{n} x_i^2}, \qquad
+\|x\|_\infty = \max_{1 \le i \le n} |x_i| .
+\]
+Notemos que cada una de ellas induce su respectiva
+norma matricial. Si denotamos por $a_{ij}$ la entrada de $A$ situada en la fila $i$ y la
+columna $j$, dos de esas normas inducidas admiten una expresión sencilla en términos de
+las entradas de la matriz:
+\[
+\|A\|_1 = \max_{j} \sum_{i} |a_{ij}|, \qquad\qquad
+\|A\|_\infty = \max_{i} \sum_{j} |a_{ij}| ,
+\]
+es decir, la mayor suma por columna y la mayor suma por fila, respectivamente
+\cite[\S2.3]{GolubVanLoan2013}. La norma inducida por $\|\cdot\|_2$, en cambio, no admite
+una fórmula análoga, pero se caracteriza utilizando los valores singulares.
+
+Para una matriz $A \in \mathbb{R}^{N \times N}$, sus valores singulares
+$\sigma_1 \ge \cdots \ge \sigma_N \ge 0$ son las raíces cuadradas de los valores propios
+de $A^T A$ \cite[7.65]{Axler2024}. Para obtener la norma matricial inducida por
+$\|\cdot\|_2$, aprovechamos que $\|Ax\|_2^2 = x^T A^T A\, x$: maximizar $\|Ax\|_2$ sobre
+los vectores unitarios equivale entonces a buscar el mayor valor propio de $A^T A$, de
+modo que $\|A\|_2 = \sigma_{\max}(A)$ \cite[Corolario~2.4.3]{GolubVanLoan2013}. Y como
+los valores singulares de $A^{-1}$ son los recíprocos de los de $A$
+\cite[7.75]{Axler2024}, se tiene $\|A^{-1}\|_2 = \frac{1}{\sigma_{\min}(A)}$.
+
+Por último, antes de pasar a la siguiente sección, introducimos una última propiedad de las normas
+matriciales que nos hará falta más adelante.
+
 \begin{definition}[Consistencia]\label{def:consistente}
 Una norma matricial $\|\cdot\|$ es \emph{consistente} si
 \[
@@ -1169,26 +1319,13 @@ Puesto que $\|AB\|$ es la menor constante $C$ que cumple $\|ABx\| \le C\,\|x\|$ 
 $x$, concluimos que $\|AB\| \le \|A\|\,\|B\|$. Observemos también que $\|I\| = 1$ para
 cualquier norma inducida, ya que $\|Ix\| = \|x\|$.
 
-A lo largo de esta sección trabajaremos con tres normas vectoriales:
-\[
-\|x\|_1 = \sum_{i=1}^{n} |x_i|, \qquad
-\|x\|_2 = \sqrt{\sum_{i=1}^{n} x_i^2}, \qquad
-\|x\|_\infty = \max_{1 \le i \le n} |x_i| .
-\]
-Notemos que cada una de ellas induce su respectiva
-norma matricial. Si denotamos por $a_{ij}$ la entrada de $A$ situada en la fila $i$ y la
-columna $j$, dos de esas normas inducidas admiten una expresión sencilla en términos de
-las entradas de la matriz:
-\[
-\|A\|_1 = \max_{j} \sum_{i} |a_{ij}|, \qquad\qquad
-\|A\|_\infty = \max_{i} \sum_{j} |a_{ij}| ,
-\]
-es decir, la mayor suma por columna y la mayor suma por fila, respectivamente
-\cite[\S2.3]{GolubVanLoan2013}. La norma inducida por $\|\cdot\|_2$, en cambio, no admite
-una fórmula análoga, pues su caracterización requiere de los valores singulares, de los
-que nos ocuparemos \hyperref[subsec:espectro]{más adelante}.
+\subsection*{El número de condición}
 
-\subsection*{Sensibilidad y número de condición}
+Con las normas definidas, ya podemos continuar la idea que dejamos pendiente
+\hyperref[subsec:eliminacion_K]{al eliminar filas y columnas de $K$}: cuánto amplifica un
+sistema lineal las perturbaciones de sus datos. Los dos resultados siguientes lo
+cuantifican, primero cuando se perturba el lado derecho del sistema y después cuando se
+perturba la matriz.
 
 \begin{theorem}[Sensibilidad ante perturbaciones]\label{thm:sensibilidad}
 Sea $A \in \mathbb{R}^{N \times N}$ una matriz no singular y $b \in \mathbb{R}^{N}$,
@@ -1250,8 +1387,8 @@ matricial inducida. El \emph{número de condición} de $A$ respecto de dicha nor
 \kappa(A) = \|A\|\,\|A^{-1}\|.
 \label{eq:num_condicion}
 \end{equation}
-Si $A$ es singular se adopta la convención $\kappa(A) = \infty$. Escribiremos
-$\kappa_\infty$ o $\kappa_2$ cuando queramos indicar explícitamente la norma empleada. Nótese que el número de condición no se altera al escalar todos los elementos de
+Escribiremos $\kappa_1$, $\kappa_2$ o $\kappa_\infty$ para siempre indicar
+explícitamente la norma empleada. Nótese que el número de condición no se altera al escalar todos los elementos de
 $A$ por una constante distinta de cero.
 \end{definition}
 
@@ -1261,8 +1398,8 @@ consistente y $\|I\| = 1$,
 1 = \|I\| = \|A A^{-1}\| \le \|A\|\,\|A^{-1}\| = \kappa(A).
 \]
 
-El número de condición cobra su relevancia práctica al resolver el sistema en una
-computadora, donde los números reales no pueden manejarse de forma exacta. Al disponer de
+El número de condición cobra su relevancia numérica al resolver el sistema en una
+computadora, donde los números reales no pueden manejarse de forma exacta. FIX THIS WITH WHAT I STUDIED NOWAl disponer de
 una cantidad finita de memoria, una computadora sólo puede representar un subconjunto
 finito de $\mathbb{R}$: cada número se almacena en formato de \emph{punto flotante},
 mediante un signo, una mantisa y un exponente en base $2$, de manera análoga a la
@@ -1296,19 +1433,21 @@ carecer por completo de dígitos significativos.
 Para determinar si $\kappa(K)$ crece sin límite necesitamos una expresión del número de
 condición que podamos evaluar sobre $K$. La definición \eqref{eq:num_condicion} realmente no es muy útil en la práctica
 ya que exige conocer la inversa $K^{-1}$; algo que justamente
-quisiéramos evitar calcular. Recurrimos entonces al espectro de la
-matriz, y el (conveniente) puente entre el número de condición y los valores propios son
-los \emph{valores singulares}.
-I SAY I WILL ELABORATE ON THE K\_2 BUT THEN LIKE LITERALLY I DON'T ELABORATE
-Para una matriz $A \in \mathbb{R}^{N \times N}$, sus
-valores singulares $\sigma_1 \ge \cdots \ge \sigma_N \ge 0$ son las raíces cuadradas
-de los valores propios de $A^T A$. La norma euclidiana inducida es
-$\|A\|_2 = \sigma_{\max}(A)$ y, para $A$ no singular, $\|A^{-1}\|_2 = 1/\sigma_{\min}(A)$,
-de modo que $$\kappa_2(A) = \frac{\sigma_{\max}(A)}{\sigma_{\min}(A)}$$ \cite[ec.~(2.6.5)]{GolubVanLoan2013}. Queda así caracterizada la norma $\|\cdot\|_2$ que
-dejamos pendiente al presentar la familia de normas.
-Para una matriz simétrica, los valores singulares coinciden en magnitud con los
-valores propios, lo que expresa el número de condición directamente en términos del
-espectro.
+quisiéramos evitar calcular.
+
+Si tomamos norma $2$, sin embargo, ya tenemos todo lo necesario. Vimos anteriormente que
+$\|A\|_2 = \sigma_{\max}(A)$ y que $\|A^{-1}\|_2 = \frac{1}{\sigma_{\min}(A)}$, de manera
+que el número de condición queda expresado únicamente en términos de los valores
+singulares,
+\begin{equation}
+\kappa_2(A) = \frac{\sigma_{\max}(A)}{\sigma_{\min}(A)}
+\label{eq:kappa2_sigmas}
+\end{equation}
+\cite[ec.~(2.6.5)]{GolubVanLoan2013}, sin necesidad de invertir la matriz.
+
+Para una matriz simétrica hay un hecho todavía más útil para nosotros: los valores singulares coinciden
+en magnitud con los valores propios, lo que expresa el número de condición directamente
+en términos del espectro.
 
 \begin{lemma}[Condicionamiento espectral de una matriz simétrica]\label{lem:espectral}
 Sea $A \in \mathbb{R}^{N \times N}$ simétrica y no singular, con valores propios
@@ -1327,56 +1466,78 @@ $\lambda_1, \ldots, \lambda_N \in \mathbb{R}$. Entonces:
 \end{enumerate}
 \end{lemma}
 
-La demostración de lo anterior se encuentra en el \hyperref[app:demostraciones]{apéndice}.
+La demostración de lo anterior se encuentra en el \hyperref[app:demostraciones]{apéndice}. CITE THIS
 
-Lo anterior reparte el trabajo entre dos normas: analizamos con la norma $2$, que es la
-que conecta con el espectro, y reportamos los valores numéricos de los experimentos en
-norma $1$ o infinito. Notemos que dicho reparto no ACARREA ambigüedad alguna, pues
-$\kappa_\infty(A)$ y $\kappa_2(A)$ difieren a lo sumo por un factor de $N$, de modo que
-uno diverge si y sólo si el otro lo hace \cite[ec.~(2.6.8)]{GolubVanLoan2013}.
-AND WHY DOES ANDREAS SAY THE KKT NORM NEEDS TO BE NORMA 1??? (Or infinito)
+De ahora en adelante, utilizaremos distintas normas según el propósito. El análisis lo
+haremos en norma $2$, que es la que conecta con el espectro. Los números de condición que
+aparecen en los experimentos están calculados en norma $1$. Notemos que, como $K$ es
+simétrica, la mayor suma por fila y la mayor suma por columna coinciden, y lo mismo
+ocurre con $K^{-1}$, de modo que $\kappa_1(K) = \kappa_\infty(K)$ y la elección entre
+ambas es indiferente para nosotros. Los residuales del sistema KKT y los errores en la
+solución, en cambio, los medimos en norma infinito: por ser el máximo de las componentes,
+una tolerancia fija significa que \emph{cada} componente se satisface con esa precisión,
+independientemente del tamaño del problema.
 
-\subsection*{Aplicación a la matriz $K$}
+Notemos, por último, que el uso de normas distintas no conlleva ambigüedad, ya que
+$\kappa_1(A)$, $\kappa_2(A)$ y $\kappa_\infty(A)$ son equivalentes entre sí, difiriendo a
+lo más por factores de $N$ y $N^2$, de modo que uno diverge si y sólo si los otros lo
+hacen \cite[ec.~(2.6.8)]{GolubVanLoan2013}.
+
+\subsection*{La degeneración de la condición de $K$}
 
 Regresemos ahora a nuestra matriz $K$. Como $K$ es simétrica, el Lema~\ref{lem:espectral} nos permite determinar su número de condición a partir del espectro,
 $$\kappa_2(K) = \frac{\max_i |\lambda_i(K)|}{\min_i |\lambda_i(K)|}.$$
-Al comienzo de esta sección observamos que $K$, definida en \eqref{eq:KKT_reduced}, se aproxima a una matriz singular conforme $\mu_i z_i \to 0$. Por dicho lema, esa cercanía equivale a que uno de sus valores propios tienda a cero. Mientras $\max_i |\lambda_i(K)|$ permanece acotado, $\min_i |\lambda_i(K)| \to 0$, de modo que $\kappa_2(K) \to \infty$: el sistema se vuelve mal condicionado al acercarse a la solución.
+Al comienzo de esta sección habíamos mencionado que $K$, definida en \eqref{eq:KKT_reduced}, se aproxima a una matriz singular conforme $\mu_i \to 0$ en alguna restricción inactiva. Por dicho lema, esa cercanía equivale a que uno de sus valores propios tienda a cero. Mientras $\max_i |\lambda_i(K)|$ permanece acotado, $\min_i |\lambda_i(K)| \to 0$, de modo que $\kappa_2(K) \to \infty$: el sistema se vuelve mal condicionado al acercarse a la solución.
 
-\subsection*{Reconstrucción de la dirección - MINE}
+Ahora bien, ¿cómo se refleja exactamente en el número de condición el hecho que esas filas y
+columnas se acerquen a cero? Escrito como un cociente de valores propios, todo se reduce
+a una sola pregunta: ¿qué tan pequeño llega a ser $\min_i |\lambda_i(K)|$? La respuesta
+es que se ve forzado a ser tan pequeño como $\mu_i$.
 
-Resolviendo $\widehat{K}\,(\delta_x, \delta_\lambda,
-D_{\mu_{\mathcal{J}}}^{-1}\delta_{\mu_{\mathcal{J}}})^\top = -\widehat{L}$ se
-obtienen $\delta_x$, $\delta_\lambda$ y $\delta_{\mu_{\mathcal{J}}}$. La dirección
-completa en $\mathbb{R}^p$ se recupera anulando las componentes eliminadas,
+%En el espíritu matemático de ser más precisos vamos a revisar cómo afecta exactamente que algún $\mu_i \to 0$ afecta al espectro, y por lo tanto, la condición. Por la parte (i) del Lema~\ref{lem:espectral}, el número de condición es el cociente entre el mayor y el menor valor propio en magnitud, de modo que la pregunta se reduce a una sola:
+
+Sea $B$ la matriz que resulta de tener una fila $n+m+i$ de $K$ y su columna correspondiente lleno de ceros.
+Naturalmente, $B$ es singular por lo mismo. Como $K$ y $B$ difieren
+únicamente en esa fila y esa columna, y todas sus entradas llevan el factor $\mu_i$,
 \[
-\delta_\mu = S^\top \delta_{\mu_{\mathcal{J}}}
-\quad\text{(es decir, } \delta_{\mu_i} = 0 \text{ para } i \in \mathcal{I}\text{)},
+\|K - B\|_2 = \mu_i\, c_i ,
+\qquad\text{con}\qquad
+c_i = \left\| \begin{pmatrix} F_i^T \\ \mathbf{0} \\ z_i \end{pmatrix} \right\|_2
 \]
-y $\delta_z$ se reconstruye como en \eqref{delta_z_from_3}. La elección del
-conjunto $\mathcal{I}$ se detalla en la sección [CRITERIO], donde se identifican
-los índices con $\mu_i \to 0$.
+una cantidad que no depende de $\mu_i$. La parte (ii) del mismo lema dice entonces que
+ningún valor propio de $K$ puede estar más lejos del origen que esa distancia:
+\begin{equation}
+\min_i |\lambda_i(K)| \;\le\; \mu_i\, c_i .
+\label{eq:lambda_min_mu}
+\end{equation}
 
-\noindent\textbf{Observación.}
-Como $S$ tiene filas ortonormales, $\widehat{K} = S K S^\top$
-es una \emph{submatriz principal} de $K$. Para matrices simétricas esto permite
-relacionar los valores propios de $\widehat{K}$ con los de $K$ mediante el
-teorema de entrelazamiento de Cauchy, lo que ofrece una vía para cuantificar el
-efecto de la eliminación sobre el condicionamiento.
+El otro extremo del espectro, en cambio, no se mueve: por la parte (i),
+$\max_i |\lambda_i(K)| = \|K\|_2$, y esa norma está dominada por el bloque $Q$, que no
+depende de $\mu_i$. Tenemos así un espectro en el que un valor propio colapsa hacia el
+origen mientras el mayor permanece acotado, y por tanto
+\[
+\kappa_2(K) = \frac{\max_i |\lambda_i(K)|}{\min_i |\lambda_i(K)|}
+\;\ge\; \frac{\|K\|_2}{c_i} \cdot \frac{1}{\mu_i} .
+\]
+El número de condición crece, entonces, al menos tan rápido como $1/\mu_i$ y cada orden de
+magnitud que pierde $\mu_i$ acerca un valor propio un orden de magnitud más al origen y
+cuesta, según la regla práctica de los dígitos, aproximadamente un dígito de precisión en
+la solución calculada.
 
--------
+Como mencionamos en la introducción, este trabajo no es el primer intento de reducir el
+efecto del condicionamiento sobre la convergencia del método. En particular, el trabajo
+de Montiel~\cite{MontielGonzalez2023} fue la motivación para retomar el problema, esta
+vez atacando la ``causa'' y no el ``síntoma''.
 
-This becomes a problem for us in many cases, and has been treated previously in many works. De hecho, la motivación para continuar con la investigación respecto al condicionamiento del sistema lineal a resolver en el método de puntos interiores surgió a partir de la tesis de Javier montiel (cite).
+Antes de continuar con la metodología, conviene señalar una diferencia con el trabajo de Montiel. Dicho autor resuelve cada sistema con
+MINRES, un método iterativo. La diferencia es que dentro de cada iteración del método de puntos interiores se
+construye la solución de $K\delta = -L$ mediante una sucesión de aproximaciones, y
+cuántas hagan falta depende del espectro de $K$. Esto tiene la consecuencia de que, cuando $K$ está mal condicionada, se
+necesitan más aproximaciones. Nosotros resolvemos cada sistema con un método directo, que lo factoriza y lo resuelve de
+una vez; su costo no depende del condicionamiento, pero su precisión sí, según
+\eqref{eq:error_maquina}. En ambos casos la causa es la misma, y es la que este trabajo busca eliminar.
 
-RELATIONSHIP BETWEEN EIGENVALUES AND SINGULAR VALUES
-
-El objetivo de dicho trabajo consistió en comparar la convergencia y condición de los tres precondicionadores para el sistema lineal del método de puntos interiores aplicados a una forma cuadrática de los problemas NETLIB. Al revisar los resultados de de la aplicación de los precondicionadores, en varios casos se observa un condicionamiento ``peor'' que detenía el algoritmo según los criterios de MATLAB.
-
-As mentioned earlier in the beginning of this chapter/section, we said the system can be reduced further. Javi's thesis uses this
-
-The efforts of improving the condition number for the matrix for this specific method is not new. So much so, the motivation in order to attack this again came from the results of the thesis of Javier.
-
-
-The one thing I'd add (not change): a sentence contrasting with the iterative case — "a direct backward-stable factorization is essential here; an iterative solver such as MINRES would inherit the conditioning through its convergence rate (cf. Javi), whereas the direct solve confines the error to range(\^A$^{\mathrm{T}}$)." That single contrast simultaneously justifies your solver choice, cites Javi's work, and shows you understand why the methods diverge. It's a strong move in a defense.
+%The one thing I'd add (not change): a sentence contrasting with the iterative case — "a direct backward-stable factorization is essential here; an iterative solver such as MINRES would inherit the conditioning through its convergence rate (cf. Javi), whereas the direct solve confines the error to range(\^A$^{\mathrm{T}}$)." That single contrast simultaneously justifies your solver choice, cites Javi's work, and shows you understand why the methods diverge. It's a strong move in a defense.
 
 \section*{Add like the jhustification and new pseudocode of what my experiment is doing}
 
