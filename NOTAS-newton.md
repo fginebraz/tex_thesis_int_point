@@ -528,3 +528,125 @@ El resto del punto inicial sí coincide con el texto: `run_ipm_refine.py:37-40` 
   sin definirlo; `main.tex` sólo trata el caso de un índice ($n+m+p-1$) y nunca nombra el
   conjunto eliminado. El glosario ya define $\mathcal{E}$ y apunta a
   `subsec:eliminacion_K`, donde todavía no aparece.
+
+---
+
+## 8. El archivo de metodología: deshecha la unión (2026-11-10)
+
+`metodologia.tex` era una copia de
+`thesis_int_point/benchmark/benchmark_tables.tex`, hecha para que `main.tex` pudiera
+hacerle `\input` y producir un solo PDF (no se puede hacer `\input` a un archivo de otro
+repositorio, y en Overleaf menos).
+
+Las dos copias se separaron el mismo día: en `benchmark_tables.tex` se llenaron la tabla de
+NETLIB con los 20 problemas, la tabla de comparación con Montiel y los cuatro párrafos de
+análisis, mientras la copia sólo tenía marcadores `[RESULTADOS PENDIENTES]`. Las
+correcciones de notación, en cambio, se habían aplicado sólo a la copia.
+
+Decisión: deshacer la unión hasta que los resultados estén cerrados.
+`\input{metodologia}` quedó comentado en `main.tex:1720` y `metodologia.tex` se borró del
+repo. Sigue recuperable del commit `f8fce19`. `main.tex` vuelve a 39 páginas y compila sin
+referencias indefinidas.
+
+El único enlace que iba de `main.tex` a ese archivo era la referencia a
+`tab:detection_criteria` en el glosario. Quedó como texto plano, con un comentario al lado
+que dice qué restaurar al volver a unir.
+
+### Al volver a unir: las correcciones de notación que hay que reaplicar
+
+`benchmark_tables.tex` **no las tiene**. Desde `thesis_int_point/benchmark/`:
+
+```sh
+perl -pi -e 's/\\hat\{/\\widehat{/g' benchmark_tables.tex
+perl -pi -e 's/\$\\varepsilon_\{\\text\{mach\}\} \\approx 2\.2 \\times 10\^\{-16\}\$/\$\\varepsilon_{\\text{maq}} = 2^{-53} \\approx 1.1 \\times 10^{-16}\$/' benchmark_tables.tex
+perl -pi -e 's/\\sum_\{j=k-w\}\^\{k-1\} c_i\^\{\(j\)\}/\\sum_{t=k-w}^{k-1} c_i^{(t)}/' benchmark_tables.tex
+perl -pi -e 's/cada fila de~\$F\$ es \$\\pm e_j\$/cada fila de~\$F\$ es \$\\pm\$ un vector canónico/' benchmark_tables.tex
+perl -pi -e 's/\$\\sigma_\{\\min\}\(K\) < \\varepsilon\\,\\sigma_\{\\max\}\(K\)\$/\$\\sigma_{\\min}(K) < 2n\\,\\varepsilon_{\\text{maq}}\\,\\sigma_{\\max}(K)\$/g' benchmark_tables.tex
+```
+
+Y a mano, porque dependen de cómo quede el archivo:
+
+1. Borrar la primera línea, `% !TEX root = benchmark_tables_standalone.tex`.
+2. Comentar `\newcommand{\nuevo}[1]{...}`, que ya está definido en `main.tex`.
+3. Añadir el marcador que recuerda que los resultados no vuelven a hablar de la precisión
+   de máquina ni de `eq:error_maquina`:
+   `\falta{RECORDATORIO: en los resultados no se vuelve a hablar de la precisión de máquina ni de \eqref{eq:error_maquina}, aunque la sección de condicionamiento la introduce. Decidir si se conecta.}`
+4. Restaurar en el glosario de `main.tex` la referencia `(Tabla~\ref{tab:detection_criteria})`.
+
+### Y una cosa que hay que arreglar en ese archivo de todos modos
+
+Hay 11 `---` en el archivo, pero sólo **uno** es puntuación de verdad, en la línea 639:
+"en problemas más grandes o peor condicionados --- como los que motivaron el trabajo de
+precondicionamiento de Montiel --- el condicionamiento de~$K$ supera la precisión de
+máquina". Va contra la norma del documento: ahí sirven comas o paréntesis.
+
+Los otros diez están bien y no hay que tocarlos: cinco en comentarios de LaTeX (líneas 5,
+14, 22, 55, 113) y tres como marca de "no aplica" en celdas de tabla (433, 436, 528). Para
+esos tres, si se quiere ser tipográficamente estricto, lo habitual es `--` (raya corta) en
+lugar de `---`.
+
+---
+
+## 9. Citas verificadas contra `Trefethen-Bau.pdf` (2026-11-10)
+
+El PDF del repo es un escaneo cuya capa de texto está codificada con una fuente sin
+mapa Unicode, de modo que `pypdf` devuelve basura. Se verificó **renderizando las
+páginas a imagen con PyMuPDF** y leyéndolas. El desfase es **página del PDF = página
+del libro + 9** (la página 100 del PDF es la 91 del libro).
+
+Receta para repetirlo:
+
+```python
+import fitz
+doc = fitz.open("Trefethen-Bau.pdf")
+doc[104].get_pixmap(dpi=120).save("/tmp/p104.png")   # = página 95 del libro
+```
+
+### 9.1 `\cite[Teorema~12.2]{TrefethenBau1997}` (main.tex:1545) — CORRECTA
+
+Libro p. 95, Lección 12, textual:
+
+> **Theorem 12.2.** *Let $b$ be fixed and consider the problem of computing $x = A^{-1}b$,
+> where $A$ is square and nonsingular. The condition number of this problem with respect
+> to perturbations in $A$ is $\kappa = \|A\|\|A^{-1}\| = \kappa(A)$.* (12.18)
+
+Es exactamente nuestro `thm:sensibilidad_A`. Además, la deducción que precede al teorema
+en esa misma página coincide paso por paso con nuestra demostración: parte de
+$(A + \delta A)(x + \delta x) = b$, descarta $(\delta A)(\delta x)$, obtiene
+$\delta x = -A^{-1}(\delta A)x$ y concluye $\|\delta x\| \le \|A^{-1}\|\|\delta A\|\|x\|$.
+
+**Dato útil para el recorte de la consistencia:** Trefethen da ese último paso diciendo
+solo *"This equation implies $\|\delta x\| \le \|A^{-1}\|\|\delta A\|\|x\|$"*, sin nombrar
+la submultiplicatividad. Es decir, basta con la desigualdad $\|Mx\| \le \|M\|\|x\|$ que ya
+se sigue de la definición de norma inducida (main.tex:1434). Por tanto se puede eliminar
+la Definición de consistencia sin dejar hueco en esa demostración.
+
+### 9.2 `\cite[Lecture~12]{TrefethenBau1997}` para la regla de los dígitos (main.tex:1610) — CORRECTA
+
+Libro p. 95, al final de la misma página, textual:
+
+> *Theorems 12.1 and 12.2 are of fundamental importance in numerical linear algebra, for
+> they determine how accurately one can solve systems of equations. If a problem $Ax = b$
+> contains an ill-conditioned matrix $A$, one must always expect to "lose
+> $\log_{10}\kappa(A)$ digits" in computing the solution, except under very special
+> circumstances.*
+
+Si se quiere afinar, se puede citar `[p.~95]` en lugar de `[Lecture~12]`; ambas valen, y
+nótese que las dos citas de la tesis (Teorema 12.2 y la regla de los dígitos) caen en esa
+misma página.
+
+### 9.3 `\cite[Lecture~13]{TrefethenBau1997}` para $\varepsilon_{\text{maq}} = 2^{-53}$ (main.tex:1607) — CORRECTA
+
+Queda cerrado el pendiente de la sección 7.4 ("verificar en papel"). Libro p. 98, ec. (13.3):
+
+> $\epsilon_{\text{machine}} = \tfrac{1}{2}\beta^{1-t}$ (13.3)
+> *This number is half the distance between 1 and the next larger floating point number.*
+
+Con $\beta = 2$ y $t = 53$ (la propia página dice *"24 and 53 for IEEE single and double
+precision"*) queda $\varepsilon_{\text{maq}} = \tfrac{1}{2}\cdot 2^{-52} = 2^{-53}
+\approx 1.11\times 10^{-16}$. El valor y la cita de la tesis son correctos.
+
+Nota al margen, por si vuelve la confusión de la sección 7.4: en esa misma p. 98 Trefethen
+dice que *"the gaps between adjacent numbers are in a relative sense never larger than
+$2^{-52} \approx 2.22\times 10^{-16}$"*. Ese $2^{-52}$ es el **hueco**, no la cota del
+error de representación; la cota es la mitad, y es la que usamos.
