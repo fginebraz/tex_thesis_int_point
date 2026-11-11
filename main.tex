@@ -171,7 +171,8 @@ $\varepsilon_{\text{maq}}$ & Precisión de máquina; en doble precisión, $\vare
 
 \medskip
 
-\textbf{Criterios de detección de $\mu_i \to 0$} (Tabla~\ref{tab:detection_criteria})
+\textbf{Criterios de detección de $\mu_i \to 0$} (sección de metodología)
+% Al volver a unir metodologia.tex, restaurar: (Tabla~\ref{tab:detection_criteria})
 
 \begin{tabular}{@{}l@{\hspace{1.5em}}p{11.2cm}@{}}
 \toprule
@@ -1717,7 +1718,8 @@ una vez; su costo no depende del condicionamiento, pero su precisión sí, segú
 
 %The one thing I'd add (not change): a sentence contrasting with the iterative case — "a direct backward-stable factorization is essential here; an iterative solver such as MINRES would inherit the conditioning through its convergence rate (cf. Javi), whereas the direct solve confines the error to range(\^A$^{\mathrm{T}}$)." That single contrast simultaneously justifies your solver choice, cites Javi's work, and shows you understand why the methods diverge. It's a strong move in a defense.
 
-\input{metodologia}
+% \input{metodologia}   % unido temporalmente; el archivo vivo es
+                        % thesis_int_point/benchmark/benchmark_tables.tex
 
 \input{apendices}
 
