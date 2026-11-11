@@ -16,6 +16,7 @@
 \newcommand{\resalta}[1]{{\setlength{\fboxsep}{1.6pt}\colorbox{ResalteBg}{$#1$}}}
 \definecolor{ResalteCruce}{HTML}{EDB3A7}
 \definecolor{Propuesta}{HTML}{1F4E9C}
+\definecolor{Iterado}{HTML}{2E7D4F}
 \newcommand{\cruce}[1]{{\setlength{\fboxsep}{1.6pt}\colorbox{ResalteCruce}{$#1$}}}
 \usepackage[
   colorlinks=false,
@@ -39,6 +40,9 @@
 %\usepackage{algorithmic}
 \usepackage{algcompatible}
 \usepackage{float}
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{skip=8pt}
 \usepackage{tikz}
 \usetikzlibrary{babel}
 \usepackage{comment}
@@ -69,11 +73,148 @@
 \maketitle
 \vspace{-8em}
 % Put in email: Te comparto un resumen/recordatorio de lo que intento resolver en mi tesis para poder revisar resultados, determinar si son valiosos para terminar la tesis, o si debemos tomar otra dirección.
-ADD GLOSSARY HERE
+\section*{Glosario de notación}
+
+Reunimos aquí los símbolos que se usan a lo largo del trabajo, en el orden en que
+aparecen. Cada entrada remite a la sección donde se introduce.
+
+\textbf{Datos y estructura del problema} (Sección~\ref{sec:kkt}, problema \eqref{P1})
+
+\begin{tabular}{@{}l@{\hspace{1.5em}}p{11.2cm}@{}}
+\toprule
+$n, m, p$ & Número de variables, de restricciones de igualdad y de restricciones de desigualdad, respectivamente, con $m \le n$. \\
+$Q, c$ & Matriz $Q \in \mathbb{R}^{n \times n}$ simétrica y definida positiva ($Q \succ 0$, Definición~\ref{def:definida_positiva}) y vector $c \in \mathbb{R}^n$ de la función objetivo $f(x) = \frac{1}{2}x^T Q x + c^T x$. \\
+$A, b$ & Datos de las restricciones de igualdad $Ax - b = \mathbf{0}_m$, con $\operatorname{rank}(A) = m$. \\
+$F, d$ & Datos de las restricciones de desigualdad $Fx - d \ge \mathbf{0}_p$. \\
+$f, g, h$ & Función objetivo y restricciones, $g(x) = Fx - d$ y $h(x) = Ax - b$. \\
+$\Omega$ & Conjunto factible. \\
+$\mathcal{A}(x)$ & Conjunto de restricciones de desigualdad activas en $x$: aquellas con $g_i(x) = 0$. Una restricción es \emph{inactiva} si $g_i(x) > 0$. \\
+$\mathbf{0}_n$, $e$ & Vector de ceros en $\mathbb{R}^n$ y vector de unos $e = (1,\dots,1)^T \in \mathbb{R}^p$. \\
+\bottomrule
+\end{tabular}
+
+\medskip
+
+\textbf{Variables del sistema KKT} (Sección~\ref{sec:kkt})
+
+\begin{tabular}{@{}l@{\hspace{1.5em}}p{11.2cm}@{}}
+\toprule
+$x$ & Variable primal, $x \in \mathbb{R}^n$. \\
+$\lambda$ & Multiplicadores de las restricciones de igualdad, $\lambda \in \mathbb{R}^m$. \\
+$\mu$ & Multiplicadores de las restricciones de desigualdad, $\mu \in \mathbb{R}^p$, con $\mu \ge \mathbf{0}_p$. \\
+$z$ & Variables de holgura, $z = Fx - d \in \mathbb{R}^p$, con $z \ge \mathbf{0}_p$. \\
+$D_\mu, D_z$ & Matrices diagonales $D_\mu = \operatorname{diag}(\mu)$ y $D_z = \operatorname{diag}(z)$, en $\mathbb{R}^{p \times p}$. \\
+$\mu_i z_i$ & Producto de complementariedad de la restricción $i$. La condición KKT exige $\mu_i z_i = 0$ para todo $i$. \\
+$x^*, \mu_i^*, z_i^*$ & Valores en la solución. \\
+\bottomrule
+\end{tabular}
+
+\medskip
+
+\textbf{Método de puntos interiores} (Sección~\ref{sec:ipm} y Algoritmo~\ref{alg:primal_dual})
+
+\begin{tabular}{@{}l@{\hspace{1.5em}}p{11.2cm}@{}}
+\toprule
+$\tau$ & Parámetro de perturbación: sustituye la complementariedad $\mu_i z_i = 0$ por $\mu_i z_i = \tau$, con $\tau > 0$. \\
+$M_c$ & Medida de complementariedad, $M_c = \frac{\mu^T z}{p}$. \\
+$\sigma$ & Parámetro de centrado, $\sigma \in (0,1)$, con $\tau = \sigma M_c$. \\
+$N$ & Sistema KKT perturbado, $N(x,\lambda,\mu,z) = \mathbf{0}$, cuya raíz persigue el método de Newton \eqref{eq:newton_system}. \\
+$J_N$ & Matriz Jacobiana de $N$. \\
+$\delta$ & Dirección de Newton, $\delta = (\delta_x, \delta_\lambda, \delta_\mu, \delta_z)$. Escribimos $\delta_{z_i}$ para la componente $i$ de $\delta_z$. \\
+$\alpha$ & Longitud de paso, $\alpha \in (0,1]$, con $\alpha = \min\{\alpha_\mu, \alpha_z\}$ (Sección~\ref{sec:paso}). \\
+$\varepsilon$ & Margen de separación de la frontera en el cálculo de $\alpha$; en la implementación, $\varepsilon = 0.01$. \\
+$k$, $k_{\max}$ & Contador de iteraciones y número máximo de iteraciones. \\
+$\varepsilon_{\text{tol}}$ & Tolerancia de paro, $\|N(x,\lambda,\mu,z)\|_\infty < \varepsilon_{\text{tol}}$. Vale $10^{-7}$ en los experimentos sobre la colección Maros-Meszaros y $10^{-6}$ en la comparación con Montiel, donde se iguala la suya. \\
+$v$ & En la Sección~\ref{sec:paso}, denota indistintamente a $\mu$ o a $z$ al deducir la cota sobre $\alpha$. \\
+$(k)$ & Superíndice que indica el valor de una cantidad en la iteración $k$, como en $\mu_i^{(k)}$. Cuando no hay ambigüedad lo omitimos, y escribimos $^+$ para el iterado siguiente, como en $\mu^+$. \\
+\bottomrule
+\end{tabular}
+
+\medskip
+
+\textbf{Sistema lineal reducido} (Sección~\ref{sec:reduccion})
+
+\begin{tabular}{@{}l@{\hspace{1.5em}}p{11.2cm}@{}}
+\toprule
+$K$ & Matriz del sistema KKT reducido \eqref{eq:KKT_reduced}, de dimensión $n+m+p$, simétrica e indefinida. Es no singular en todo iterado estrictamente factible (Lema~\ref{lem:K_nonsingular}). \\
+$L$ & Lado derecho de residuales del mismo sistema, de modo que cada iteración resuelve $K\delta = -L$. \\
+\bottomrule
+\end{tabular}
+
+\medskip
+
+\textbf{Eliminación de filas y columnas} (Sección~\ref{subsec:eliminacion_K})
+
+\begin{tabular}{@{}l@{\hspace{1.5em}}p{11.2cm}@{}}
+\toprule
+$e_i$ & $i$-ésimo vector canónico. \\
+$S$ & Matriz de selección: la identidad $I_{n+m+p}$ sin las filas correspondientes a las restricciones eliminadas. \\
+$\widehat{K}, \widehat{L}$ & Sistema reducido, $\widehat{K} = S K S^T$ y $\widehat{L} = S L$. \\
+$\widehat{\delta}$ & Solución de $\widehat{K}\widehat{\delta} = -\widehat{L}$. La dirección completa se recupera como $\delta = S^T \widehat{\delta}$, que coloca un cero en las componentes eliminadas. \\
+$\mathcal{E}$ & Conjunto de índices $i \in \{1,\dots,p\}$ cuyas filas y columnas se eliminan de $K$. \\
+\bottomrule
+\end{tabular}
+
+\medskip
+
+\textbf{Normas y condicionamiento} (Sección~\ref{subsec:espectro})
+
+\begin{tabular}{@{}l@{\hspace{1.5em}}p{11.2cm}@{}}
+\toprule
+$\|\cdot\|$ & Norma vectorial o, para matrices, la norma inducida correspondiente. Los subíndices $1$, $2$ e $\infty$ indican la norma concreta. \\
+$\kappa(A)$ & Número de condición, $\kappa(A) = \|A\|\,\|A^{-1}\| \ge 1$ (Definición~\ref{def:num_condicion}). Escribimos $\kappa_1$, $\kappa_2$ o $\kappa_\infty$ según la norma. \\
+$\sigma_{\max}, \sigma_{\min}$ & Valor singular mayor y menor, de modo que $\kappa_2(A) = \frac{\sigma_{\max}(A)}{\sigma_{\min}(A)}$. No deben confundirse con el parámetro de centrado $\sigma$. \\
+$\lambda_l(A)$ & $l$-ésimo valor propio de $A$. Para $A$ simétrica, $\kappa_2(A) = \frac{\max_l |\lambda_l(A)|}{\min_l |\lambda_l(A)|}$ (Lema~\ref{lem:espectral}). \\
+$\varepsilon_{\text{maq}}$ & Precisión de máquina; en doble precisión, $\varepsilon_{\text{maq}} = 2^{-53} \approx 1.1 \times 10^{-16}$. \\
+\bottomrule
+\end{tabular}
+
+\medskip
+
+\textbf{Criterios de detección de $\mu_i \to 0$} (Tabla~\ref{tab:detection_criteria})
+
+\begin{tabular}{@{}l@{\hspace{1.5em}}p{11.2cm}@{}}
+\toprule
+$\frac{\Delta z_i}{z_i}$ & \emph{Cambio porcentual} de la holgura $z_i$ entre dos iterados consecutivos; se define abajo. \\
+$T_i^{(k)}$ & Indicador de Tapia, $T_i^{(k)} = \frac{\mu_i^{(k)}}{\mu_i^{(k-1)}}$ \cite{elbakry1994}. \\
+$w, w_{\min}$ & Ventana de estabilidad: una restricción se elimina solo si cumplió los cinco criterios en al menos $w_{\min}$ de las últimas $w$ iteraciones. En la implementación, $(w, w_{\min}) = (4,2)$. \\
+$r_{\max}$ & Número máximo de iteraciones adicionales con $\widehat{K}$ tras la convergencia con $K$. \\
+\bottomrule
+\end{tabular}
+
+\medskip
+
+El \emph{cambio porcentual} de $z_i$ merece una aclaración, pues es el criterio central de
+la heurística. Dado que el iterado se actualiza como $z^{(k)} = z^{(k-1)} + \alpha\, \delta_z$,
+definimos
+\begin{equation}
+\frac{\Delta z_i}{z_i}
+\;:=\;
+\frac{z_i^{(k)} - z_i^{(k-1)}}{z_i^{(k-1)}}
+\;=\;
+\frac{\alpha\, \delta_{z_i}}{z_i^{(k-1)}},
+\label{eq:cambio_porcentual_z}
+\end{equation}
+donde $\alpha$ y $\delta_{z_i}$ son la longitud de paso y la componente $i$ de la dirección
+de Newton de la iteración que llevó de $z^{(k-1)}$ a $z^{(k)}$.
+
+Conviene subrayar dos cosas. Primero, el numerador es el desplazamiento \emph{efectivo}
+$\alpha\, \delta_{z_i}$, no la componente $\delta_{z_i}$ de la dirección de Newton: como
+$\alpha \le 1$, confundir ambos sobreestima el cambio. Segundo, el denominador es el valor
+\emph{anterior} $z_i^{(k-1)}$, de modo que \eqref{eq:cambio_porcentual_z} es una cantidad
+relativa y adimensional, comparable entre restricciones con holguras de magnitudes muy
+distintas. El criterio~3 exige $\frac{\Delta z_i}{z_i} > -0.03$, es decir, que $z_i$ no haya
+caído más de un $3\%$ en el último paso.
+
+La cantidad análoga para $\mu$, con $\mu_i^{(k-1)}$ en el denominador, aparece en los
+registros de la implementación, pero no interviene en ninguno de los cinco criterios: el
+comportamiento de $\mu_i$ se vigila mediante el indicador de Tapia $T_i^{(k)}$, que es el
+cociente de iterados consecutivos en lugar de su variación relativa.
 
 \section*{Intro}
 {\color{blue}
 \subsection*{Brecha en la literatura y contribución}
+The IPM is bla bla, compared to like active set method and stuff
 
 Es bien sabido que el sistema lineal $K$ del método de puntos interiores primal-dual se degenera conforme el algoritmo converge: los productos $\mu_i z_i \to 0$ hacen que el bloque $-D_z D_\mu$ tienda a cero y, en las restricciones inactivas, donde $\mu_i \to 0$, se anulan además la fila y la columna correspondientes, deteriorando el número de condición de~$K$. Este problema ha sido abordado en la literatura de distintas formas:
 
@@ -83,7 +224,9 @@ Es bien sabido que el sistema lineal $K$ del método de puntos interiores primal
     % \item \textbf{Indicadores de Tapia} (El-Bakry, Tapia y Zhang, 1994): permiten detectar cuáles variables tienden a cero durante las iteraciones, pero fueron desarrollados para variables primales en programación lineal y no proponen una modificación estructural del sistema a partir de la detección.
 \end{itemize}
 
-En los casos anteriores, entre otros, el tratamiento ``ataca'' el \emph{síntoma} (la dificultad numérica al resolver $K\delta = -L$) sin eliminar la \emph{causa} (las filas y columnas de~$K$ que degeneran el sistema). La brecha que este trabajo aborda es precisamente esa conexión: desarrollar una heurística que, \emph{durante las iteraciones del IPM}, identifique cuáles restricciones tienen $\mu_i \to 0$, y usar esa información para eliminar las filas y columnas correspondientes de~$K$, obteniendo un sistema reducido~$\hat{K}$ que es más pequeño y está mejor condicionado. Los resultados experimentales muestran que:
+{\color{red}\textbf{TO-DO:} presentar el enfoque como \emph{complementario} al de Montiel, no como ``atacar la causa'' en vez del ``síntoma''. Montiel trata la degeneración por restricciones activas ($z_i \to 0$, $\mu_i/z_i$ crece en $\widehat{G}$); nosotros, la de inactivas ($\mu_i \to 0$, filas y columnas de~$K$ se anulan). Revisar también el ítem de ``complementario'' más abajo y el final de la tesis (``atacando la causa y no el síntoma'').}
+
+En los casos anteriores, entre otros, el tratamiento ``ataca'' el \emph{síntoma} (la dificultad numérica al resolver $K\delta = -L$) sin eliminar la \emph{causa} (las filas y columnas de~$K$ que degeneran el sistema). La brecha que este trabajo aborda es precisamente esa conexión: desarrollar una heurística que, \emph{durante las iteraciones del IPM}, identifique cuáles restricciones tienen $\mu_i \to 0$, y usar esa información para eliminar las filas y columnas correspondientes de~$K$, obteniendo un sistema reducido~$\widehat{K}$ que es más pequeño y está mejor condicionado. Los resultados experimentales muestran que:
 
 CONFIRM THIS AT THE END OF THE THESIS. SHOULD I INTRODUCE THE STRUCTURE OF THE THESIS?
 \begin{enumerate}
@@ -137,11 +280,11 @@ Los puntos de $\Omega$ se denominan \textit{puntos factibles}. Cualquier $x \not
 \begin{definition}[Conjunto de restricciones activas]
 Para $x \in \Omega$ no vacío, el conjunto de restricciones activas de desigualdad para un punto $x$ dado es
 \[
-\mathcal{A}(x) = \{\, j \in \{1,\ldots,p\} \mid g_j(x) = 0 \,\}
+\mathcal{A}(x) = \{\, i \in \{1,\ldots,p\} \mid g_i(x) = 0 \,\}
 \]%donde $\Omega$ es cerrado y no vacío.
 \end{definition}
-Es decir, son las restricciones de desigualdad que se cumplen con igualdad para algún punto factible. En un punto factible $x$, se dice que una restricción de desigualdad $j \in \{1,\ldots,p\}$ está \textit{activa} si $g_j(x) = 0$, 
-y está \textit{inactiva} si se cumple la desigualdad estricta $g_j(x) > 0$. \cite[Def.~12.1]{NocedalWright2006}
+Es decir, son las restricciones de desigualdad que se cumplen con igualdad para algún punto factible. En un punto factible $x$, se dice que una restricción de desigualdad $i \in \{1,\ldots,p\}$ está \textit{activa} si $g_i(x) = 0$, 
+y está \textit{inactiva} si se cumple la desigualdad estricta $g_i(x) > 0$. \cite[Def.~12.1]{NocedalWright2006}
 
 Hasta ahora hemos hablado de \textit{minimizar} la función objetivo sin precisar qué significa exactamente. En lo que sigue de la tesis, cuando hablemos de minimizar la función objetivo, nos referiremos precisamente a encontrar un punto que satisfaga la siguiente definición.
 
@@ -166,7 +309,7 @@ donde $f(x) = \tfrac{1}{2} x^T Q x + c^T x$, $g(x)=Fx-d$ y $h(x)=Ax-b$, y adicio
 
 \[
 \begin{aligned}
-& Q \in \mathbb{R}^{n \times n}, \text{ simétrica y } Q \text{ es definida positiva, i.e. }  Q \succ 0, \quad c \in \mathbb{R}^{n}, \\[1mm]
+& Q \in \mathbb{R}^{n \times n}, \text{ simétrica y } Q \text{ es \hyperref[def:definida_positiva]{definida positiva}, i.e. }  Q \succ 0, \quad c \in \mathbb{R}^{n}, \\[1mm]
 & A \in \mathbb{R}^{m \times n}, \ \operatorname{rank}(A) = m, \quad b \in \mathbb{R}^{m}, \ m \le n, \\[1mm]
 & F \in \mathbb{R}^{p \times n}, \quad d \in \mathbb{R}^{p}
 \end{aligned}
@@ -192,15 +335,15 @@ Al tener una función objetivo cuadrática y restricciones lineales, este tipo d
 
 Nos enfocaremos ahora en las condiciones que caracterizan los mínimos del problema
 \eqref{P1}, así como en un algoritmo para resolverlo. Buscaremos, en particular,
-mínimos locales; no obstante, la convexidad estricta de $f$ ---garantizada por
-$Q \succ 0$--- implica que todo mínimo local de \eqref{P1} es, de hecho, su único
+mínimos locales; no obstante, la convexidad estricta de $f$, garantizada por
+$Q \succ 0$, implica que todo mínimo local de \eqref{P1} es, de hecho, su único
 mínimo global \cite[\S4.2.2]{BoydVandenberghe2004}.
 
 \begin{definition}[Punto regular]
 Decimos que $x \in \Omega$ es un \textit{punto regular} si los gradientes de las
 restricciones activas en $x$,
 \[
-\{ \nabla h_i(x) \mid i=1,\ldots,m \} \;\cup\; \{ \nabla g_j(x) \mid j \in \mathcal{A}(x) \},
+\{ \nabla h_j(x) \mid j=1,\ldots,m \} \;\cup\; \{ \nabla g_i(x) \mid i \in \mathcal{A}(x) \},
 \]
 son linealmente independientes \cite[Def.~12.4]{NocedalWright2006}.
 \end{definition}
@@ -216,7 +359,7 @@ Enunciamos primero la \textit{función de Lagrange} asociada al problema general
 \begin{equation}
 \begin{aligned}
 \mathcal{L}(x,\lambda,\mu) 
-&= f(x) - \sum_{i=1}^m \lambda_i \, h_i(x) - \sum_{j=1}^p \mu_j \, g_j(x) \\
+&= f(x) - \sum_{j=1}^m \lambda_j \, h_j(x) - \sum_{i=1}^p \mu_i \, g_i(x) \\
 &= f(x) - \lambda^T h(x) - \mu^T g(x).
 \end{aligned}
 \label{Lagrange_Sum}
@@ -226,19 +369,19 @@ donde $\lambda \in \mathbb{R}^m$ es el vector de multiplicadores de Lagrange aso
 En consecuencia, el gradiente de la función de Lagrange con respecto a $x$ es:
 \begin{equation}
 \nabla_x \mathcal{L}(x,\lambda,\mu) 
-= \nabla f(x) - \sum_{i=1}^m \lambda_i \nabla h_i(x) - \sum_{j=1}^p \mu_j \nabla g_j(x).
+= \nabla f(x) - \sum_{j=1}^m \lambda_j \nabla h_j(x) - \sum_{i=1}^p \mu_i \nabla g_i(x).
 \label{Lagrange_xderiv}
 \end{equation}
 
 \begin{theorem}[Condiciones de Karush-Kuhn-Tucker (KKT)]\label{thm:KKT}
-Sean $f, g_j \, (j=1,\ldots,p)$ y $h_i \, (i=1,\ldots,m)$ funciones continuamente diferenciables. Si $x^*$ es un mínimo local del problema \eqref{PO} y es un punto regular, entonces existen $\lambda^* \in \mathbb{R}^m$ y $\mu^* \in \mathbb{R}^p$ tales que:
+Sean $f, g_i \, (i=1,\ldots,p)$ y $h_j \, (j=1,\ldots,m)$ funciones continuamente diferenciables. Si $x^*$ es un mínimo local del problema \eqref{PO} y es un punto regular, entonces existen $\lambda^* \in \mathbb{R}^m$ y $\mu^* \in \mathbb{R}^p$ tales que:
 \begin{subequations}\label{eq:KKT}
 \begin{flalign}
-& \nabla f(x^*) - \sum_{i=1}^m \lambda_i^* \nabla h_i(x^*) - \sum_{j=1}^p \mu_j^* \nabla g_j(x^*) = \mathbf{0}_n && \text{(estacionariedad)} \label{KKT_i}\\
+& \nabla f(x^*) - \sum_{j=1}^m \lambda_j^* \nabla h_j(x^*) - \sum_{i=1}^p \mu_i^* \nabla g_i(x^*) = \mathbf{0}_n && \text{(estacionariedad)} \label{KKT_i}\\
 & h(x^*) = \mathbf{0}_m && \text{(factibilidad primal de igualdades)} \label{KKT_ii}\\
 & g(x^*) \geq \mathbf{0}_p && \text{(factibilidad primal de desigualdades)} \label{KKT_iii}\\
 & \mu^* \geq \mathbf{0}_p && \text{(factibilidad dual)} \label{KKT_iv}\\
-& \mu_j^* \, g_j(x^*) = 0, \quad j \in \{1, \ldots, p\} && \text{(complementariedad)} \label{KKT_v}
+& \mu_i^* \, g_i(x^*) = 0, \quad i \in \{1, \ldots, p\} && \text{(complementariedad)} \label{KKT_v}
 \end{flalign}
 \end{subequations}
 \end{theorem}
@@ -303,13 +446,13 @@ Por \eqref{KKT_iv}, la factibilidad dual nos da:
 \label{KKT_P3_iv}
 \end{equation}
 
-Recordando que $g_j(x) = (Fx - d)_j = z_j$, la complementariedad tiene la forma:
+Recordando que $g_i(x) = (Fx - d)_i = z_i$, la complementariedad tiene la forma:
 \begin{equation}
-\mu_j \, (Fx - d)_j = \mu_j \, z_j = 0, \quad \text{para todo } j \in \{1, \ldots, p\}.
+\mu_i \, (Fx - d)_i = \mu_i \, z_i = 0, \quad \text{para todo } i \in \{1, \ldots, p\}.
 \label{KKT_P3_v}
 \end{equation}
 
-Las $p$ ecuaciones escalares anteriores pueden agruparse en una sola ecuación vectorial introduciendo las matrices diagonales $D_\mu = \operatorname{diag}(\mu) \in \mathbb{R}^{p \times p}$ y $D_z = \operatorname{diag}(z) \in \mathbb{R}^{p \times p}$, construidas a partir de los vectores de variables duales y de holgura, respectivamente. El producto $D_\mu D_z$ es entonces una matriz diagonal cuyas entradas son precisamente los productos $\mu_j z_j$, por lo que la condición \eqref{KKT_P3_v} se reescribe en forma vectorial como:
+Las $p$ ecuaciones escalares anteriores pueden agruparse en una sola ecuación vectorial introduciendo las matrices diagonales $D_\mu = \operatorname{diag}(\mu) \in \mathbb{R}^{p \times p}$ y $D_z = \operatorname{diag}(z) \in \mathbb{R}^{p \times p}$, construidas a partir de los vectores de variables duales y de holgura, respectivamente. El producto $D_\mu D_z$ es entonces una matriz diagonal cuyas entradas son precisamente los productos $\mu_i z_i$, por lo que la condición \eqref{KKT_P3_v} se reescribe en forma vectorial como:
 \begin{equation}
 D_\mu D_z\, e = \mathbf{0}_p,
 \label{eq:complementariedad_vectorial}
@@ -340,45 +483,7 @@ En contraste con el método Simplex, que recorre la frontera de la región facti
 Los iterados se aproximan a la frontera del conjunto factible sin alcanzarla, y el algoritmo se detiene tras un número finito de iteraciones al satisfacerse un criterio de tolerancia \cite{NocedalWright2006}.
 
 Aunque todos los IPM se basan en el seguimiento de una trayectoria de iterados, la variante primal-dual lo hace mediante una modificación de la condición de complementariedad del sistema KKT \eqref{KKT_P3_v}.
-Su idea principal es introducir un parámetro $\tau > 0$ que perturba la condición $\mu_j z_j = 0$ a $\mu_j z_j = \tau$ para todo $j \in \{1, \ldots, p\}$. El conjunto de soluciones del sistema KKT perturbado, parametrizado por $\tau$, define una curva en el espacio de variables conocida como la \emph{trayectoria central}.
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[scale=1.3]
-\clip (-0.3,-0.55) rectangle (5.1,3.35);
-
-% dos restricciones activas en x^*; la región factible es la cuña superior
-\fill[ResalteBg!55] (2.4,0.3) -- (0.05,3.35) -- (4.75,3.35) -- cycle;
-\draw[thick, gray!70] (2.4,0.3) -- (0.05,3.35);
-\draw[thick, gray!70] (2.4,0.3) -- (4.75,3.35);
-
-% etiqueta fuera de la región, debajo de la frontera izquierda
-\node[gray!80, rotate=-52.5] at (0.88,1.33) {\footnotesize frontera de la región factible};
-
-% trayectoria central: puntos unidos por una línea discontinua
-\draw[very thick, Resalte, dashed]
-  plot[smooth, tension=0.7] coordinates
-  {(1.75,3.05) (2.08,2.45) (1.92,1.85) (2.26,1.35) (2.27,0.92) (2.37,0.62) (2.4,0.3)};
-
-\foreach \P in {(1.75,3.05),(1.92,1.85),(2.27,0.92),(2.37,0.62)}
-  {\fill[Resalte] \P circle (1.7pt);}
-
-\node[Resalte, left] at (1.70,3.06) {\footnotesize $\tau_0$};
-\node[Resalte, left] at (1.87,1.86) {\footnotesize $\tau_1$};
-\node[Resalte, right] at (2.33,0.94) {\footnotesize $\tau_2$};
-\node[Resalte, right] at (2.43,0.62) {\footnotesize $\tau_3$};
-
-% solución
-\fill (2.4,0.3) circle (2.2pt);
-\node[below] at (2.4,0.22) {$x^*$};
-
-\end{tikzpicture}
-\caption{La trayectoria central cerca de la solución. Cada valor de $\tau>0$ determina un
-punto en el interior de la región factible; al hacer $\tau \to 0$ esos puntos se acercan
-a $x^*$, que se encuentra sobre la frontera y nunca se alcanza con $\tau$ estrictamente
-positivo.}
-\label{fig:trayectoria_central}
-\end{figure}
+Su idea principal es introducir un parámetro $\tau > 0$ que perturba la condición $\mu_i z_i = 0$ a $\mu_i z_i = \tau$ para todo $i \in \{1, \ldots, p\}$. El conjunto de soluciones del sistema KKT perturbado, parametrizado por $\tau$, define una curva en el espacio de variables conocida como la \emph{trayectoria central}.
 
 Los puntos de la trayectoria central corresponden a soluciones del sistema perturbado para distintos valores de $\tau$ y, a medida que $\tau \to 0$, la trayectoria converge a un punto que satisface las condiciones KKT originales y que, por tanto, constituye un candidato a solución óptima \cite[\S16.6]{NocedalWright2006}.
 Las propiedades de existencia, unicidad y convergencia de la trayectoria central se establecen bajo hipótesis apropiadas en \cite[\S14.1]{NocedalWright2006}. CITE FROM WRIGHT'S BOOK.
@@ -392,6 +497,51 @@ M_c = \frac{\mu^T z}{p}, \qquad
 \end{equation}
 
 Una vez definido el sistema perturbado, cada iteración del método consiste en determinar una dirección de búsqueda y seleccionar una longitud de paso que preserve la positividad de las variables $\mu$ y $z$, de modo que los iterados aproximen la trayectoria central.
+Cada punto de la trayectoria es la solución exacta del sistema perturbado para un $\tau$ dado, y calcularla exigiría resolver ese sistema hasta convergencia.
+En lugar de esto damos un solo paso en su dirección e inmediatamente reducimos $\tau$, de manera que el "objetivo" se mueve antes de que lleguemos a él.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.3]
+\clip (-0.3,-0.55) rectangle (5.1,3.35);
+
+% dos restricciones activas en x^*; la región factible es la cuña superior
+\fill[ResalteBg!55] (2.4,0.3) -- (0.05,3.35) -- (4.75,3.35) -- cycle;
+\draw[thick, gray!70] (2.4,0.3) -- (0.05,3.35);
+\draw[thick, gray!70] (2.4,0.3) -- (4.75,3.35);
+\node[gray!80, rotate=-52.5] at (0.88,1.33) {\footnotesize frontera de la región factible};
+
+% trayectoria central
+\draw[very thick, Resalte, dashed]
+  plot[smooth, tension=0.7] coordinates
+  {(1.75,3.05) (2.08,2.45) (1.92,1.85) (2.26,1.35) (2.27,0.92) (2.37,0.62) (2.4,0.3)};
+\foreach \P in {(1.75,3.05),(1.92,1.85),(2.27,0.92),(2.37,0.62)}
+  {\fill[Resalte] \P circle (1.7pt);}
+\node[Resalte, left] at (1.70,3.06) {\footnotesize $\tau_0$};
+\node[Resalte, left] at (1.87,1.86) {\footnotesize $\tau_1$};
+\node[Resalte, left] at (2.22,0.94) {\footnotesize $\tau_2$};
+\node[Resalte, left] at (2.32,0.62) {\footnotesize $\tau_3$};
+
+% iterados del método: cerca de la trayectoria, sin caer sobre ella
+\draw[thick, Iterado]
+  plot[smooth, tension=0.6] coordinates
+  {(1.35,2.85) (2.45,2.12) (1.68,1.52) (2.58,1.08) (2.22,0.70) (2.40,0.30)};
+\foreach \P in {(1.35,2.85),(2.45,2.12),(1.68,1.52),(2.58,1.08),(2.22,0.70)}
+  {\fill[Iterado] \P circle (1.7pt);}
+\node[Iterado, right] at (2.52,2.14) {\footnotesize iterados};
+
+% solución
+\fill (2.4,0.3) circle (2.2pt);
+\node[below] at (2.4,0.22) {$x^*$};
+
+\end{tikzpicture}
+\caption{La trayectoria central (en rojo, discontinua) y los iterados del método (en
+verde). Cada valor de $\tau>0$ determina un punto de la trayectoria, pero el método no
+los calcula: avanza un solo paso en su dirección y enseguida reduce $\tau$, de modo que
+los iterados la siguen de cerca sin caer sobre ella. Al hacer $\tau \to 0$ ambos se
+acercan a $x^*$, que se encuentra sobre la frontera.}
+\label{fig:trayectoria_central}
+\end{figure}
 
 Retomando las condiciones KKT descritas en la sección anterior \eqref{KKT_vectorial}, la dirección de búsqueda se obtiene a partir del sistema KKT perturbado dado por:
 \begin{equation}
@@ -482,7 +632,7 @@ donde $\delta = (\delta_x, \delta_\lambda, \delta_\mu, \delta_z)^T$ denota el ve
 El procedimiento anterior ---linealizar $N$ alrededor de un punto mediante el Teorema de Taylor y resolver la aproximación lineal resultante--- resultará familiar para algunos lectores: es precisamente el método de Newton (o Newton-Raphson) aplicado al sistema $N(x,\lambda,\mu,z)=\mathbf{0}$ \cite[\S11.1]{NocedalWright2006}.
 
 El Teorema de Taylor garantiza que dicha linealización deja un residuo de segundo orden, es decir, $R_2 = \mathcal{O}(\|\delta\|^2)$ \cite[Teorema~11.1]{NocedalWright2006}.
-En efecto, esto se observa directamente en \eqref{eq:taylor_vector_jacobian}: la única componente no nula de $R_2$ tiene entradas $\delta_{\mu_j}\delta_{z_j}$, productos de dos componentes de la dirección y por tanto de segundo orden, mientras que los términos conservados son de primer orden. Cuando $\|\delta\|$ es pequeña, una cantidad $\mathcal{O}(\|\delta\|^2)$ es mucho menor que una $\mathcal{O}(\|\delta\|)$.
+En efecto, esto se observa directamente en \eqref{eq:taylor_vector_jacobian}: la única componente no nula de $R_2$ tiene entradas $\delta_{\mu_i}\delta_{z_i}$, productos de dos componentes de la dirección y por tanto de segundo orden, mientras que los términos conservados son de primer orden. Cuando $\|\delta\|$ es pequeña, una cantidad $\mathcal{O}(\|\delta\|^2)$ es mucho menor que una $\mathcal{O}(\|\delta\|)$.
 
 Igualando a cero dicha aproximación lineal, ya sin el residuo $R_2$, como en \eqref{eq:newton_target} obtenemos el sistema lineal que define la \emph{dirección de Newton}:
 \begin{equation}
@@ -514,7 +664,17 @@ con $J_N \in \mathbb{R}^{(n+m+2p)\times(n+m+2p)}$.
 
 Como $N$ no es lineal, el punto $(x + \delta_x,\, \lambda + \delta_\lambda,\, \mu + \delta_\mu,\, z + \delta_z)$ es solamente una aproximación a la raíz real, por lo que el paso se itera: en el nuevo punto se construye otra aproximación lineal, se resuelve un nuevo sistema de la forma \eqref{eq:newton_system}.
 
-La convergencia de este procedimiento queda garantizada por el Teorema~11.2 de \cite{NocedalWright2006}, cuyas hipótesis se cumplen en nuestro caso. En efecto, $N$ es continuamente diferenciable, por ser sus componentes polinomios en $(x,\lambda,\mu,z)$; y en todo iterado estrictamente factible ($\mu > \mathbf{0}_p$, $z > \mathbf{0}_p$), el Jacobiano $J_N$ es no singular gracias a $Q \succ 0$ y $\operatorname{rank}(A)=m$ (véase el Apéndice CITAR APENDICE). Por tanto, si el punto inicial es suficientemente cercano a la raíz, el método converge localmente a ella. Adicionalmente, como se demuestra en el CITAR APENDICE, la convergencia es de hecho \emph{Q-cuadrática}: el error en cada iteración se reduce proporcionalmente al cuadrado del anterior.
+La convergencia de este procedimiento queda garantizada por el Teorema~11.2 de \cite{NocedalWright2006}, cuyas hipótesis se cumplen en nuestro caso para un $\tau$ fijo. En efecto, $N$ es continuamente diferenciable, por ser sus componentes polinomios en $(x,\lambda,\mu,z)$; y en todo punto con $\mu > \mathbf{0}_p$ y $z > \mathbf{0}_p$, el Jacobiano $J_N$ es no singular gracias a $Q \succ 0$ y $\operatorname{rank}(A)=m$ (Lema~\ref{lem:JN_nonsingular}). Por tanto, si el punto inicial es suficientemente cercano a la raíz, el método converge localmente a ella. Adicionalmente, como se verifica en el \hyperref[app:convergencia]{apéndice} a partir de los Lemas~\ref{lem:JN_nonsingular} y~\ref{lem:JN_lipschitz}, la convergencia es de hecho \emph{Q-cuadrática}: el error en cada iteración se reduce proporcionalmente al cuadrado del anterior.
+
+Sin embargo, en la práctica no iteramos el método de Newton hasta converger a la raíz de $N$: damos un único paso en su dirección y a continuación reducimos $\tau$, de modo que la raíz que perseguimos cambia en cada iteración. La convergencia de la estrategia que seguimos está demostrada para programación lineal \cite[Alg.~14.2 y Teorema~14.3]{NocedalWright2006} y se conserva para programación cuadrática convexa \cite[\S14.3]{NocedalWright2006}.
+
+% PENDIENTE: factibilidad del punto inicial, decidir si entra.
+% Tampoco se exige que el punto inicial sea factible. Escribamos $r = (r_x, r_\lambda, r_\mu)$ para el residuo de las tres ecuaciones lineales de \eqref{eq:newton_system}. Al avanzar con longitud de paso $\alpha$, el nuevo residuo satisface
+% \begin{equation}
+% r^{+} = (1 - \alpha)\, r,
+% \label{eq:residuo_contraccion}
+% \end{equation}
+% pues esas tres componentes de $N$ son lineales en $(x,\lambda,\mu,z)$ y el paso completo de Newton las anula de forma exacta, de modo que al avanzar solo una fracción $\alpha$ queda el remanente $(1-\alpha)\,r$ \cite[\S14.2]{NocedalWright2006}. La infactibilidad se reduce entonces en la misma proporción que el paso y se anula en el límite, junto con $M_c$. De hecho, los algoritmos prácticos de programación cuadrática parten de un punto que solo exige $\mu > \mathbf{0}_p$ y $z > \mathbf{0}_p$, sin requerir factibilidad alguna \cite[Alg.~16.4]{NocedalWright2006}.
 
 \subsection{Longitud de paso y paso factible}\label{sec:paso}
 
@@ -740,7 +900,14 @@ El pseudocódigo del método de puntos interiores reúne los elementos desarroll
 
 El algoritmo recibe los datos del problema y se detiene cuando el residuo de las condiciones KKT satisface $\|N(x,\lambda,\mu,z)\|_\infty < \varepsilon_{\text{tol}}$, o al alcanzar un número máximo de iteraciones $k_{\max}$. La primera condición detecta la cercanía a un punto KKT; la segunda garantiza que el algoritmo termine aunque no se alcance la tolerancia.
 
-En nuestra implementación empleamos $\varepsilon_{\text{tol}} = 10^{-6}$, $k_{\max} = 100$ y $\varepsilon = 0.01$, y tomamos $\sigma = 0.5$ como valor inicial.
+En nuestra implementación empleamos $\varepsilon_{\text{tol}} = 10^{-7}$,
+$k_{\max} = 100$ y $\varepsilon = 0.01$, y tomamos $\sigma = 0.5$ como valor inicial. En
+lugar de mantenerlo fijo, ajustamos $\sigma$ en cada iteración según la longitud de paso
+$\alpha$ obtenida: si $\alpha \ge 0.9$, es decir, si la dirección de Newton admite un
+paso casi completo, dividimos $\sigma$ entre cuatro para apuntar más cerca de la
+solución; si $\alpha \le 0.75$, lo multiplicamos por cuatro para regresar hacia la
+trayectoria central, donde los pasos vuelven a ser largos. En todo momento mantenemos
+$\sigma \in [10^{-4},\, 0.5]$.
 
 \begin{algorithm}[H]
 \caption{Método de puntos interiores primal-dual}
@@ -835,9 +1002,7 @@ D_\mu(d - Fx) + \tau e
 \end{algorithmic}
 \end{algorithm}
 
-ADD A COMMENT ON THE 0.75 ALPHA THING AND THAT IT TAKES LONGER STEPS AND SO WE USE MORE OF THE NEWTON DIRECTION WHEN WE'RE GETTING CLOSER.
-
-\section*{Condicionamiento del sistema KKT y eliminación de filas y columnasT}
+\section*{Condicionamiento del sistema KKT y eliminación de filas y columnas}
 
 Ahora que hemos introducido el método de puntos interiores, podemos describir el problema
 que afecta al sistema lineal que se resuelve en cada iteración; más adelante lo llamaremos
@@ -912,7 +1077,8 @@ y columnas se eliminan en cada paso, siguiendo la misma idea de borrar filas y c
 ``innecesarias'' como en el ejemplo numérico \eqref{eq:ejemplo_ceros} con el que abrimos
 esta sección.
 
-\subsection*{MATRIX CONDITION - AND LINEAR DEPENDENCE}
+\phantomsection
+\subsection*{MATRIX CONDITION - AND LINEAR DEPENDENCE}\label{subsec:casos_mu_z}
 
 El Lema~\ref{lem:K_nonsingular} de la Sección~\ref{sec:reduccion} garantiza que $K$ es
 no singular en cada iteración, pero no dice nada sobre nuestra cercanía a la
@@ -993,8 +1159,8 @@ Q & -A^T & -\mu_1 F_1^T & \cdots & {\color{Resalte}-\mu_i F_i^T} & \cdots & -\mu
 \right).
 \]
 
-La matriz que se obtiene al suponer $z_i = 0$ no tiene de filas de ceros. De hecho, sigue siendo no singular siempre que las filas de $A$ y $F_i$ sean
-linealmente independientes. Este detalle también está expuesto en la demostración de ~\ref{lem:K_nonsingular} en el \hyperref[app:demostraciones]{apéndice}.
+La matriz que se obtiene al suponer $z_i = 0$ no tiene filas de ceros. De hecho, sigue siendo no singular siempre que las filas de $A$ y $F_i$ sean
+linealmente independientes. Este detalle también está expuesto en la demostración del Lema~\ref{lem:K_nonsingular} en el \hyperref[app:demostraciones]{apéndice}.
 Concluimos entonces que $K$ se mantiene no singular.
 Veamos ahora el caso en el que $\mu_i \to 0$.
 
@@ -1023,7 +1189,6 @@ Q & -A^T & -\mu_1 F_1^T & \cdots & {\color{Resalte}\mathbf{0}} & \cdots & -\mu_p
 \]
 
 Esta matriz tiene una columna de ceros, por lo que su rango es menor que $n+m+p$ y se vuelve singular en el límite \cite[3.65 y 3.78]{Axler2024}.
-ADD A SMALL NOTE TO THE APPENDIX FOR THIS BASED ON THE PREVIOUS THING
 Que $K$ se acerque a ella tiene consecuencias tanto teóricas como numéricas; más adelante
 ahondaremos en ellas.
 
@@ -1170,7 +1335,7 @@ valga \emph{exactamente} cero. Justificarlo es una tarea que dejaremos
 para más adelante; por ahora, seguimos revisando cómo esto cambiaría la estructura del sistema.
 
 Queremos llegar a un sistema con una ecuación menos y una incógnita menos. Lo haremos en
-dos pasos, uno para cada cosa.Primero, para descartar la ecuación resaltada (la fila $n+m+i$), vamos a
+dos pasos, uno para cada cosa. Primero, para descartar la ecuación resaltada (la fila $n+m+i$), vamos a
 multiplicar ambos lados por la izquierda por $S$:
 \[
 S K\, \delta = -\,S L .
@@ -1399,7 +1564,7 @@ consistente y $\|I\| = 1$,
 \]
 
 El número de condición cobra su relevancia numérica al resolver el sistema en una
-computadora, donde los números reales no pueden manejarse de forma exacta. FIX THIS WITH WHAT I STUDIED NOWAl disponer de
+computadora, donde los números reales no pueden manejarse de forma exacta. Al disponer de
 una cantidad finita de memoria, una computadora sólo puede representar un subconjunto
 finito de $\mathbb{R}$: cada número se almacena en formato de \emph{punto flotante},
 mediante un signo, una mantisa y un exponente en base $2$, de manera análoga a la
@@ -1407,24 +1572,38 @@ notación científica pero en binario. Un número distinto de cero se escribe as
 $\pm(1.b_1 b_2 \cdots b_t)_2 \times 2^{e}$, con un número fijo $t$ de bits para la
 mantisa. Como sólo existen finitos números representables, un real arbitrario se
 aproxima por el flotante más cercano, incurriendo en un error de redondeo: el error
-relativo de esa representación está acotado por una constante $\epsilon_{\text{maq}}$,
+relativo de esa representación está acotado por una constante $\varepsilon_{\text{maq}}$,
 el \emph{epsilon de la máquina}, que en doble precisión vale
-$\epsilon_{\text{maq}} = 2^{-53} \approx 1.1 \times 10^{-16}$
+$\varepsilon_{\text{maq}} = 2^{-53} \approx 1.1 \times 10^{-16}$
 \cite[Lecture~13]{TrefethenBau1997}.
+
+% NO SE IMPRIME. Nota sobre la notación, guardada por si acaso.
+% La terminología no es uniforme entre los libros que cita la tesis:
+%   - Trefethen y Bau, Lecture 13: llaman \epsilon_{machine} a 2^{-53} \approx 1.1e-16.
+%     Es la convención que seguimos aquí.
+%   - Golub y Van Loan 4a ed., \S2.7.3 ec. (2.7.5), p. 96: llaman a esa misma constante
+%     *unit roundoff* y la denotan u.
+%   - Golub y Van Loan 4a ed., \S2.7.2, p. 95: reservan el nombre *machine epsilon* para
+%     la distancia entre 1 y el siguiente flotante representable, que es el doble, 2^{-52}.
+%   - Nocedal y Wright 2a ed., Ap. A, p. 614: tambien usan u para 2^{-53}.
+%   - np.finfo(float).eps devuelve 2^{-52}, y es el EPS que usa el codigo en el umbral de
+%     singularidad numerica de la tabla de condicionamiento (metodologia.tex).
+% Lo que interviene en \eqref{eq:error_maquina} es la cota del error relativo de
+% representacion, que es la que denotamos \varepsilon_{maq}.
 
 En consecuencia, al resolver $Ax = b$ en una computadora los datos del problema no se
 representan de manera exacta, sino perturbados por un error relativo del orden de
-$\epsilon_{\text{maq}}$. Por el Teorema~\ref{thm:sensibilidad_A}, el error relativo de
+$\varepsilon_{\text{maq}}$. Por el Teorema~\ref{thm:sensibilidad_A}, el error relativo de
 la solución calculada queda acotado, a primer orden, por
 \begin{equation}
-\frac{\|\delta_x\|}{\|x\|} \;=\; \mathcal{O}\!\left(\kappa(A)\,\epsilon_{\text{maq}}\right).
+\frac{\|\delta_x\|}{\|x\|} \;=\; \mathcal{O}\!\left(\kappa(A)\,\varepsilon_{\text{maq}}\right).
 \label{eq:error_maquina}
 \end{equation}
 Como regla práctica, al resolver un sistema cuya matriz tiene número de condición
 $\kappa(A)$ se deben esperar perder alrededor de $\log_{10}\kappa(A)$ dígitos de
 precisión \cite[Lecture~12]{TrefethenBau1997}. En doble precisión, con
-$\epsilon_{\text{maq}} \approx 10^{-16}$, esto significa que cuando $\kappa(A)$ se
-aproxima a $1/\epsilon_{\text{maq}} \approx 10^{16}$ la solución calculada puede
+$\varepsilon_{\text{maq}} \approx 10^{-16}$, esto significa que cuando $\kappa(A)$ se
+aproxima a $1/\varepsilon_{\text{maq}} \approx 10^{16}$ la solución calculada puede
 carecer por completo de dígitos significativos.
 
 \phantomsection
@@ -1449,13 +1628,13 @@ Para una matriz simétrica hay un hecho todavía más útil para nosotros: los v
 en magnitud con los valores propios, lo que expresa el número de condición directamente
 en términos del espectro.
 
-\begin{lemma}[Condicionamiento espectral de una matriz simétrica]\label{lem:espectral}
+\begin{lemma}[Condicionamiento espectral de una matriz simétrica, {\cite[\S2.4]{GolubVanLoan2013}}]\label{lem:espectral}
 Sea $A \in \mathbb{R}^{N \times N}$ simétrica y no singular, con valores propios
 $\lambda_1, \ldots, \lambda_N \in \mathbb{R}$. Entonces:
 \begin{enumerate}
-    \item $\sigma_i(A) = |\lambda_i|$ para todo $i$, de modo que
+    \item $\sigma_l(A) = |\lambda_l|$ para todo $l$, de modo que
     \[
-    \kappa_2(A) = \frac{\max_i |\lambda_i|}{\min_i |\lambda_i|}.
+    \kappa_2(A) = \frac{\max_l |\lambda_l|}{\min_l |\lambda_l|}.
     \]
     \item $1/\kappa_2(A)$ es la distancia relativa de $A$ a la matriz singular más
     cercana, medida en norma $2$:
@@ -1466,12 +1645,11 @@ $\lambda_1, \ldots, \lambda_N \in \mathbb{R}$. Entonces:
 \end{enumerate}
 \end{lemma}
 
-La demostración de lo anterior se encuentra en el \hyperref[app:demostraciones]{apéndice}. CITE THIS
 
 De ahora en adelante, utilizaremos distintas normas según el propósito. El análisis lo
-haremos en norma $2$, que es la que conecta con el espectro. Los números de condición que
+haremos en norma $2$, que es la que tiene una relación directa con el espectro. Los números de condición que
 aparecen en los experimentos están calculados en norma $1$. Notemos que, como $K$ es
-simétrica, la mayor suma por fila y la mayor suma por columna coinciden, y lo mismo
+simétrica, la suma máxima por fila y la suma máxima por columna coinciden, y lo mismo
 ocurre con $K^{-1}$, de modo que $\kappa_1(K) = \kappa_\infty(K)$ y la elección entre
 ambas es indiferente para nosotros. Los residuales del sistema KKT y los errores en la
 solución, en cambio, los medimos en norma infinito: por ser el máximo de las componentes,
@@ -1486,12 +1664,12 @@ hacen \cite[ec.~(2.6.8)]{GolubVanLoan2013}.
 \subsection*{La degeneración de la condición de $K$}
 
 Regresemos ahora a nuestra matriz $K$. Como $K$ es simétrica, el Lema~\ref{lem:espectral} nos permite determinar su número de condición a partir del espectro,
-$$\kappa_2(K) = \frac{\max_i |\lambda_i(K)|}{\min_i |\lambda_i(K)|}.$$
-Al comienzo de esta sección habíamos mencionado que $K$, definida en \eqref{eq:KKT_reduced}, se aproxima a una matriz singular conforme $\mu_i \to 0$ en alguna restricción inactiva. Por dicho lema, esa cercanía equivale a que uno de sus valores propios tienda a cero. Mientras $\max_i |\lambda_i(K)|$ permanece acotado, $\min_i |\lambda_i(K)| \to 0$, de modo que $\kappa_2(K) \to \infty$: el sistema se vuelve mal condicionado al acercarse a la solución.
+$$\kappa_2(K) = \frac{\max_l |\lambda_l(K)|}{\min_l |\lambda_l(K)|}.$$
+Al comienzo de esta sección habíamos mencionado que $K$, definida en \eqref{eq:KKT_reduced}, se aproxima a una matriz singular conforme $\mu_i \to 0$ en alguna restricción inactiva. Por dicho lema, esa cercanía equivale a que uno de sus valores propios tienda a cero. Mientras $\max_l |\lambda_l(K)|$ permanece acotado, $\min_l |\lambda_l(K)| \to 0$, de modo que $\kappa_2(K) \to \infty$: el sistema se vuelve mal condicionado al acercarse a la solución.
 
 Ahora bien, ¿cómo se refleja exactamente en el número de condición el hecho que esas filas y
 columnas se acerquen a cero? Escrito como un cociente de valores propios, todo se reduce
-a una sola pregunta: ¿qué tan pequeño llega a ser $\min_i |\lambda_i(K)|$? La respuesta
+a una sola pregunta: ¿qué tan pequeño llega a ser $\min_l |\lambda_l(K)|$? La respuesta
 es que se ve forzado a ser tan pequeño como $\mu_i$.
 
 %En el espíritu matemático de ser más precisos vamos a revisar cómo afecta exactamente que algún $\mu_i \to 0$ afecta al espectro, y por lo tanto, la condición. Por la parte (i) del Lema~\ref{lem:espectral}, el número de condición es el cociente entre el mayor y el menor valor propio en magnitud, de modo que la pregunta se reduce a una sola:
@@ -1507,16 +1685,16 @@ c_i = \left\| \begin{pmatrix} F_i^T \\ \mathbf{0} \\ z_i \end{pmatrix} \right\|_
 una cantidad que no depende de $\mu_i$. La parte (ii) del mismo lema dice entonces que
 ningún valor propio de $K$ puede estar más lejos del origen que esa distancia:
 \begin{equation}
-\min_i |\lambda_i(K)| \;\le\; \mu_i\, c_i .
+\min_l |\lambda_l(K)| \;\le\; \mu_i\, c_i .
 \label{eq:lambda_min_mu}
 \end{equation}
 
 El otro extremo del espectro, en cambio, no se mueve: por la parte (i),
-$\max_i |\lambda_i(K)| = \|K\|_2$, y esa norma está dominada por el bloque $Q$, que no
+$\max_l |\lambda_l(K)| = \|K\|_2$, y esa norma está dominada por el bloque $Q$, que no
 depende de $\mu_i$. Tenemos así un espectro en el que un valor propio colapsa hacia el
 origen mientras el mayor permanece acotado, y por tanto
 \[
-\kappa_2(K) = \frac{\max_i |\lambda_i(K)|}{\min_i |\lambda_i(K)|}
+\kappa_2(K) = \frac{\max_l |\lambda_l(K)|}{\min_l |\lambda_l(K)|}
 \;\ge\; \frac{\|K\|_2}{c_i} \cdot \frac{1}{\mu_i} .
 \]
 El número de condición crece, entonces, al menos tan rápido como $1/\mu_i$ y cada orden de
@@ -1539,14 +1717,9 @@ una vez; su costo no depende del condicionamiento, pero su precisión sí, segú
 
 %The one thing I'd add (not change): a sentence contrasting with the iterative case — "a direct backward-stable factorization is essential here; an iterative solver such as MINRES would inherit the conditioning through its convergence rate (cf. Javi), whereas the direct solve confines the error to range(\^A$^{\mathrm{T}}$)." That single contrast simultaneously justifies your solver choice, cites Javi's work, and shows you understand why the methods diverge. It's a strong move in a defense.
 
-\section*{Add like the jhustification and new pseudocode of what my experiment is doing}
+\input{metodologia}
 
-\section*{Resultados preliminares (hasta ahora)}
-
-\section*{DISCUSIÓN}
-add later...
-
-%\input{apendices}
+\input{apendices}
 
 \bibliographystyle{plain}
 \bibliography{bibliography}

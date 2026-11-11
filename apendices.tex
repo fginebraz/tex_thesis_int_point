@@ -37,7 +37,7 @@ D_\mu D_z\, e - \tau\, e
 Examinemos las componentes de $N$ una por una. Las de los tres primeros bloques son
 funciones afines de $(x,\lambda,\mu,z)$, pues sólo involucran productos por las matrices
 constantes $Q$, $A$, $F$ y sumas de vectores constantes; en particular son polinomios de
-grado $1$. Las del cuarto bloque son $\mu_j z_j - \tau$ para $j = 1,\dots,p$: polinomios
+grado $1$. Las del cuarto bloque son $\mu_i z_i - \tau$ para $i = 1,\dots,p$: polinomios
 de grado $2$. Toda componente de $N$ es, por tanto, un polinomio en las variables
 $(x,\lambda,\mu,z)$, y los polinomios son infinitamente diferenciables. Concluimos que
 $N \in \mathcal{C}^{\infty}(\mathbb{R}^{s})$, lo cual implica en particular la
@@ -47,7 +47,7 @@ abierto convexo.
 \emph{\textbf{(ii) No degeneración de la raíz.}}
 Por el Lema~\ref{lem:JN_nonsingular}, $J_N(u)$ es no singular en todo punto con
 $\mu > \mathbf{0}_p$ y $z > \mathbf{0}_p$. El sistema perturbado se plantea sobre esa
-región, y su raíz $u^*$ satisface $\mu_j^* z_j^* = \tau > 0$ para cada $j$; en
+región, y su raíz $u^*$ satisface $\mu_i^* z_i^* = \tau > 0$ para cada $i$; en
 particular ninguna componente de $\mu^*$ ni de $z^*$ se anula, y ambas permanecen
 positivas. En consecuencia $J_N(u^*)$ es no singular y $u^*$ es una solución no
 degenerada.
@@ -63,7 +63,13 @@ Q-cuadráticamente a $u^*$ siempre que el punto inicial esté suficientemente ce
 \phantomsection
 \section*{Demostraciones}\label{app:demostraciones}
 
-\begin{proof}[Demostración del Lema~\ref{lem:JN_nonsingular}]
+\begin{lemma}[No singularidad de $J_N$]\label{lem:JN_nonsingular}
+Supongamos $Q \succ 0$ y $\operatorname{rank}(A) = m$. Entonces, en todo punto
+$u = (x,\lambda,\mu,z)$ con $\mu > \mathbf{0}_p$ y $z > \mathbf{0}_p$, la matriz
+$J_N(u)$ definida en \eqref{eq:newton_system} es no singular.
+\end{lemma}
+
+\begin{proof}
 Basta probar que $J_N\,w = \mathbf{0}$ implica $w = \mathbf{0}$, donde
 $w = (\delta_x, \delta_\lambda, \delta_\mu, \delta_z)$. Expandiendo por bloques según
 \eqref{eq:newton_system}, el sistema homogéneo es
@@ -101,7 +107,14 @@ las columnas de $A^T$ son linealmente independientes y $\delta_\lambda = \mathbf
 Por tanto $w = \mathbf{0}$ y $J_N$ es no singular.
 \end{proof}
 
-\begin{proof}[Demostración del Lema~\ref{lem:JN_lipschitz}]
+\begin{lemma}[Continuidad Lipschitz de $J_N$]\label{lem:JN_lipschitz}
+La aplicación $u \mapsto J_N(u)$ es Lipschitz continua en todo $\mathbb{R}^{s}$,
+$s = n+m+2p$. En concreto,
+$\|J_N(u) - J_N(u')\|_\infty \le 2\,\|u - u'\|_\infty$ para todos
+$u, u' \in \mathbb{R}^{s}$.
+\end{lemma}
+
+\begin{proof}
 Sean $u = (x,\lambda,\mu,z)$ y $u' = (x',\lambda',\mu',z')$ dos puntos cualesquiera de
 $\mathbb{R}^{s}$. En lo que sigue $\|\cdot\|_\infty$ denota tanto la norma vectorial
 $\|v\|_\infty = \max_i |v_i|$ como la norma matricial inducida por ella, es decir, el
@@ -126,12 +139,12 @@ J_N(u) - J_N(u') =
 donde $D_{z-z'} = \operatorname{diag}(z - z')$ y $D_{\mu-\mu'} = \operatorname{diag}(\mu - \mu')$.
 
 Los tres primeros bloques de filas son nulos, de modo que sus sumas por fila valen cero.
-En el último bloque, la fila $j$ tiene exactamente dos entradas no nulas, $z_j - z_j'$ y
-$\mu_j - \mu_j'$, y su suma de valores absolutos es $|z_j - z_j'| + |\mu_j - \mu_j'|$. El
+En el último bloque, la fila $i$ tiene exactamente dos entradas no nulas, $z_i - z_i'$ y
+$\mu_i - \mu_i'$, y su suma de valores absolutos es $|z_i - z_i'| + |\mu_i - \mu_i'|$. El
 máximo sobre todas las filas se alcanza entonces en estas $p$ últimas:
 \[
 \|J_N(u) - J_N(u')\|_\infty
-= \max_j \left( |z_j - z_j'| + |\mu_j - \mu_j'| \right).
+= \max_i \left( |z_i - z_i'| + |\mu_i - \mu_i'| \right).
 \]
 Ahora bien, cada uno de los dos sumandos está acotado por $\|u - u'\|_\infty$, pues este
 último es el máximo sobre \emph{todas} las componentes de $u - u'$, entre las cuales
@@ -149,14 +162,30 @@ implica la continuidad Lipschitz respecto de cualquier otra norma, con una const
 posiblemente distinta.
 \end{proof}
 
-\begin{proof}[Demostración del Lema~\ref{lem:espectral}]
-(i) Como $A$ es simétrica, admite la descomposición espectral $A = Q\Lambda Q^T$ con
-$Q$ ortogonal, de donde $A^T A = Q\Lambda^2 Q^T$; por tanto
-$\sigma_i = \sqrt{\lambda_i^2} = |\lambda_i|$, y la expresión de $\kappa_2$ resulta de
-$\kappa_2(A) = \sigma_{\max}/\sigma_{\min}$. (ii) Por el teorema de Eckart--Young, la
-matriz singular más cercana a $A$ en norma $2$ se encuentra a distancia
-$\sigma_{\min}(A)$ \cite[\S2.5]{GolubVanLoan2013}.
-\end{proof}
+% ---------------------------------------------------------------------------
+% NO SE IMPRIME. Demostración del Lema~\ref{lem:espectral}, guardada por si acaso.
+% El lema se cita a Golub--Van Loan \S2.4 en su propio enunciado (main.tex).
+%
+% \begin{proof}[Demostración del Lema~\ref{lem:espectral}]
+% (i) Como $A$ es simétrica, admite la descomposición espectral $A = Q\Lambda Q^T$ con
+% $Q$ ortogonal, de donde $A^T A = Q\Lambda^2 Q^T$; por tanto
+% $\sigma_l = \sqrt{\lambda_l^2} = |\lambda_l|$, y la expresión de $\kappa_2$ resulta de
+% $\kappa_2(A) = \sigma_{\max}/\sigma_{\min}$. (ii) Por el teorema de Eckart--Young, la
+% matriz singular más cercana a $A$ en norma $2$ se encuentra a distancia
+% $\sigma_{\min}(A)$ \cite[Teorema~2.4.8]{GolubVanLoan2013}.
+% \end{proof}
+%
+% (ii) con demostración completa, por si se decide incluirla:
+%   ($\le$) Sea $B = A - \sigma_N u_N v_N^T$. Entonces $B v_N = A v_N - \sigma_N u_N
+%   = \sigma_N u_N - \sigma_N u_N = \mathbf{0}$, de modo que $B$ es singular, y
+%   $\|A - B\|_2 = \sigma_N = \sigma_{\min}(A)$.
+%   ($\ge$) Sea $B$ singular cualquiera y $x \neq 0$ con $Bx = \mathbf{0}$,
+%   $\|x\|_2 = 1$. Entonces
+%     $\|A-B\|_2 \ge \|(A-B)x\|_2 = \|Ax\|_2 \ge \sigma_{\min}(A)$,
+%   donde la última desigualdad sale de $A = U\Sigma V^T$:
+%     $\|Ax\|_2 = \|\Sigma V^T x\|_2 \ge \sigma_{\min}\|V^T x\|_2 = \sigma_{\min}\|x\|_2$.
+%   Dividiendo entre $\|A\|_2 = \sigma_{\max}(A)$ se obtiene (ii).
+% ---------------------------------------------------------------------------
 
 \begin{proof}[Demostración del Lema~\ref{lem:K_nonsingular} (Sección~\ref{sec:reduccion})]
 Basta probar que el sistema homogéneo $K\,(\delta_x,\delta_\lambda,\,D_\mu^{-1}\delta_\mu)^T = \mathbf{0}$
@@ -225,6 +254,16 @@ A^T \delta_\lambda + F_i^T\,\delta_{\mu,i} = \mathbf{0}_n ,
 que sólo admite la solución trivial cuando las filas de $A$ junto con $F_i$ son
 linealmente independientes. Bajo esa hipótesis, $K$ con $z_i = 0$ es no singular.
 
+\emph{\textbf{Observación (el caso $\mu_i = 0$).}}
+Supongamos ahora que $\mu_i = 0$ para un único índice $i$, con $z_i > 0$. Lo que pasa aquí es que $D_\mu$ deja de ser invertible y no puede
+despejarse $F\,\delta_x$ de \eqref{eq:K3}. Además, como
+$\mu_i$ multiplica a toda la fila y a toda la columna $n+m+i$ de $K$, al anularse ambas
+quedan nulas, de modo que $e_{n+m+i}$ es una solución no trivial del sistema homogéneo.
+Por tanto, $K$ con $\mu_i = 0$ es singular.
+
+Ambos límites se describen en el cuerpo del texto, en la
+\hyperref[subsec:casos_mu_z]{sección sobre el condicionamiento de $K$}.
+
 \phantomsection
 \section*{Definiciones auxiliares}\label{app:definiciones}
 
@@ -241,4 +280,46 @@ La mínima cota superior recibe también, con frecuencia, el nombre de \emph{sup
 conjunto $A$, y se escribe $s = \sup A$.
 \end{definition}
 
-ADD DEFINIDA POSITIVA
+Este supremo es el que aparece en la definición de norma inducida \eqref{eq:norma_inducida}.
+
+Reproducimos también la Definición~7.62 de Sheldon Axler~\cite{Axler2024}, restringida
+al caso real.
+
+\begin{definition}[Matriz definida positiva]\label{def:definida_positiva}
+Una matriz $B \in \mathbb{R}^{n \times n}$ es \emph{definida positiva} si $B^T = B$ y
+$x^T B\, x > 0$ para todo $x \in \mathbb{R}^n$ no nulo. Escribimos entonces $B \succ 0$.
+\end{definition}
+
+Es la noción que se exige sobre la matriz $Q$ al plantear el problema \eqref{P1}, y la
+que se emplea después en la demostración del Lema~\ref{lem:K_nonsingular}.
+
+\section*{Problemas de NETLIB con $b = 0$}\label{app:netlib_b0}
+
+\nuevo{Con la formulación de Montiel ($Ax = 0$), en la mayoría de los problemas la solución es $x^* = 0$: el valor óptimo que reporta Clarabel es prácticamente cero y no hay ninguna restricción inactiva. En esos casos todas las restricciones $x_i \ge 0$ son activas, así que no hay ninguna $\mu_i \to 0$ que eliminar, y nuestra heurística, correctamente, no elimina ninguna. Solo RECIPE y GROW7 tienen restricciones inactivas. La Tabla~\ref{tab:netlib_b0} muestra los problemas que alcanzamos a resolver con esta formulación.}
+
+\begin{table}[H]
+\centering
+\caption{Problemas de NETLIB con $b = 0$: restricciones inactivas según Clarabel y restricciones eliminadas por la heurística.}
+\label{tab:netlib_b0}
+\small
+\begin{tabular}{l r r r r r r}
+\toprule
+Problema & $n$ & $m$ & $f^*$ (Clarabel) & Inactivas & Eliminadas & Err. \\
+\midrule
+AFIRO    &   51 &  27 & $9.6\times10^{-9}$  &   0 &   0 & 0 \\
+BLEND    &  114 &  74 & $3.3\times10^{-10}$ &   0 &   0 & 0 \\
+SCAGR7   &  185 & 129 & $3.4\times10^{-9}$  &   0 &   0 & 0 \\
+STOCFOR1 &  165 & 117 & $5.0\times10^{-10}$ &   0 &   0 & 0 \\
+SHARE2B  &  162 &  96 & $-1.7\times10^{-10}$ &  0 &   0 & 0 \\
+SCTAP1   &  660 & 300 & $7.2\times10^{-10}$ &   0 &   0 & 0 \\
+SCSD1    &  760 &  77 & $3.6\times10^{-10}$ &   0 &   0 & 0 \\
+SCSD6    & 1350 & 147 & $1.3\times10^{-9}$  &   0 &   0 & 0 \\
+RECIPE   &  204 &  91 & $-3{.}05$           & 141 &  89 & 0 \\
+GROW7    &  301 & 140 & $-44{.}2$           & 216 & 205 & 0 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\footnotesize
+Inactivas: restricciones con $\mu_i \to 0$ según la solución de Clarabel.
+\end{table}
