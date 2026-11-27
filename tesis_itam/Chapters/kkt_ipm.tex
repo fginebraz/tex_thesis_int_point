@@ -1,8 +1,8 @@
 % !TEX root = ../main.tex
-\chapter{El método de puntos interiores}\label{cap:ipm}
+\chapter{Programación cuadrática y el método de puntos interiores}
 \section{Estructura del problema}
 Comenzamos definiendo el concepto de \textbf{problema de optimización numérica}. 
-Dichos problemas consisten en encontrar el vector de variables de decisión $x \in \mathbb{R}^n$ que minimice una \textbf{función objetivo} $f:\mathbb{R}^n \to \mathbb{R}$. Por ejemplo, $x$ podría representar las cantidades producidas de $n$ bienes y $f(x)$ el costo total asociado a dicha producción. Además, el problema puede incluir \textbf{restricciones} que limitan los valores que pueden tomar las variables. En el ejemplo mencionado, dichas restricciones podrían exigir, por ejemplo, que las cantidades producidas sean no negativas o que no excedan los recursos disponibles, como las horas de máquina o la materia prima. La noción precisa del mínimo de una función se formalizará más adelante.
+Dichos problemas consisten en encontrar el vector de variables de decisión $x \in \mathbb{R}^n$ que minimice una \textbf{función objetivo} $f:\mathbb{R}^n \to \mathbb{R}$. Además, el problema puede incluir \textbf{restricciones} que limitan los valores que pueden tomar las variables. La noción precisa del mínimo de una función se formalizará más adelante.
 
 Un problema de optimización matemática tiene la siguiente forma general \cite[\S1.1]{NocedalWright2006}:
 \begin{equation}
@@ -29,13 +29,12 @@ Las restricciones $g$ y $h$ impiden que las variables de decisión en $x$ tomen 
 
 \begin{definition}[Conjunto factible]
 El conjunto factible está dado por todos los vectores $x \in \mathbb{R}^n$ que satisfacen simultáneamente todas las restricciones:
-
 \begin{equation}
 \Omega = \{\, x \in \mathbb{R}^n \mid h(x) = 0, \; g(x) \geq 0 \,\}.
 \end{equation}
 \cite[\S12.1, ecs.~(12.2)]{NocedalWright2006}
 \end{definition}
-Los puntos de $\Omega$ se denominan \textit{puntos factibles}. Cualquier $x \notin \Omega$ viola al menos una restricción y queda automáticamente descartado.
+Los puntos de $\Omega$ se denominan \textit{puntos factibles}.
 
 \begin{definition}[Conjunto de restricciones activas]
 Para $x \in \Omega$ no vacío, el conjunto de restricciones activas de desigualdad para un punto $x$ dado es
@@ -56,7 +55,6 @@ f(x) \geq f(x^*) \quad \text{para todo } x \in \mathcal{N} \cap \Omega.
 \end{definition}
 
 A lo largo de la tesis, buscaremos minimizar con un problema de optimización \eqref{PO} particular, la cual mostramos a continuación:
-
 \begin{equation}
 \begin{aligned}
 \min_{x \in \mathbb{R}^n}\quad & \frac{1}{2}\,x^T Q x + c^T x \\
@@ -66,10 +64,10 @@ A lo largo de la tesis, buscaremos minimizar con un problema de optimización \e
 \label{P1}
 \end{equation}
 donde $f(x) = \tfrac{1}{2} x^T Q x + c^T x$, $g(x)=Fx-d$ y $h(x)=Ax-b$, y adicionalmente tiene las siguientes características:
-
 \[
 \begin{aligned}
-& Q \in \mathbb{R}^{n \times n}, \text{ simétrica y } Q \text{ es \hyperref[def:definida_positiva]{definida positiva}, i.e. }  Q \succ 0, \quad c \in \mathbb{R}^{n}, \\[1mm]
+& Q \in \mathbb{R}^{n \times n}, \text{ simétrica y } Q \text{ es definida positiva (Definición~\ref{def:definida_positiva}), i.e. }  Q \succ 0, \\[1mm]
+& c \in \mathbb{R}^{n}, \\[1mm]
 & A \in \mathbb{R}^{m \times n}, \ \operatorname{rank}(A) = m, \quad b \in \mathbb{R}^{m}, \ m \le n, \\[1mm]
 & F \in \mathbb{R}^{p \times n}, \quad d \in \mathbb{R}^{p}
 \end{aligned}
@@ -77,7 +75,6 @@ donde $f(x) = \tfrac{1}{2} x^T Q x + c^T x$, $g(x)=Fx-d$ y $h(x)=Ax-b$, y adicio
 
 \begin{comment}
 Por lo tanto, el problema \eqref{P1} se transforma en:
-
 \begin{equation}
 \begin{aligned}
 \min_{x}\quad 
@@ -122,7 +119,6 @@ Enunciamos primero la \textit{función de Lagrange} asociada al problema general
 &= f(x) - \sum_{j=1}^m \lambda_j \, h_j(x) - \sum_{i=1}^p \mu_i \, g_i(x) \\
 &= f(x) - \lambda^T h(x) - \mu^T g(x).
 \end{aligned}
-\label{Lagrange_Sum}
 \end{equation}
 donde $\lambda \in \mathbb{R}^m$ es el vector de multiplicadores de Lagrange asociados a las restricciones de igualdad, cuyas componentes son libres en signo, y $\mu \in \mathbb{R}^p$, con $\mu \ge \mathbf{0}_p$, es el vector de multiplicadores de Lagrange asociados a las restricciones de desigualdad.
 
@@ -130,18 +126,17 @@ En consecuencia, el gradiente de la función de Lagrange con respecto a $x$ es:
 \begin{equation}
 \nabla_x \mathcal{L}(x,\lambda,\mu) 
 = \nabla f(x) - \sum_{j=1}^m \lambda_j \nabla h_j(x) - \sum_{i=1}^p \mu_i \nabla g_i(x).
-\label{Lagrange_xderiv}
 \end{equation}
 
 \begin{theorem}[Condiciones de Karush-Kuhn-Tucker (KKT)]\label{thm:KKT}
 Sean $f, g_i \, (i=1,\ldots,p)$ y $h_j \, (j=1,\ldots,m)$ funciones continuamente diferenciables. Si $x^*$ es un mínimo local del problema \eqref{PO} y es un punto regular, entonces existen $\lambda^* \in \mathbb{R}^m$ y $\mu^* \in \mathbb{R}^p$ tales que:
-\begin{subequations}\label{eq:KKT}
+\begin{subequations}
 \begin{flalign}
 & \nabla f(x^*) - \sum_{j=1}^m \lambda_j^* \nabla h_j(x^*) - \sum_{i=1}^p \mu_i^* \nabla g_i(x^*) = \mathbf{0}_n && \text{\small (estacionariedad)} \label{KKT_i}\\
 & h(x^*) = \mathbf{0}_m && \text{\small\begin{tabular}[t]{@{}l@{}}(factibilidad primal\\de igualdades)\end{tabular}} \label{KKT_ii}\\
 & g(x^*) \geq \mathbf{0}_p && \text{\small\begin{tabular}[t]{@{}l@{}}(factibilidad primal\\de desigualdades)\end{tabular}} \label{KKT_iii}\\
 & \mu^* \geq \mathbf{0}_p && \text{\small (factibilidad dual)} \label{KKT_iv}\\
-& \mu_i^* \, g_i(x^*) = 0, \quad i \in \{1, \ldots, p\} && \text{\small (complementariedad)} \label{KKT_v}
+& \mu_i^* \, g_i(x^*) = 0, \quad i \in \{1, \ldots, p\} && \text{\small (complementariedad)}
 \end{flalign}
 \end{subequations}
 \end{theorem}
@@ -155,7 +150,6 @@ El lagrangiano asociado al problema \eqref{P3} es:
 - \lambda^T (Ax - b)
 - \eta^T (Fx - d - z)
 - \mu^T z.
-\label{Lagrange_problem}
 \end{equation}
 
 La derivada respecto a $z$ nos da la relación entre $\eta$ y $\mu$:
@@ -163,7 +157,6 @@ La derivada respecto a $z$ nos da la relación entre $\eta$ y $\mu$:
 \nabla_z \mathcal{L} = \eta - \mu = 0
 \quad \Longrightarrow \quad
 \eta = \mu.
-\label{Lagrange_zderiv}
 \end{equation}
 
 Sustituyendo $\eta = \mu$ en la expresión anterior, los términos en $z$ se cancelan y
@@ -219,7 +212,8 @@ D_\mu D_z\, e = \mathbf{0}_p,
 \end{equation}
 donde $e = (1, 1, \ldots, 1)^T \in \mathbb{R}^p$ denota el vector de unos.
 
-Todo lo anterior permite expresar las condiciones KKT del problema \eqref{P1} de manera compacta en un único sistema vectorial. La estacionariedad \eqref{KKT_P3_i} aparece como primer bloque, la factibilidad primal de la igualdad \eqref{KKT_P3_ii} como segundo bloque, la factibilidad primal de la desigualdad \eqref{KKT_P3_iii} como tercer bloque, y la complementariedad en su forma vectorial \eqref{eq:complementariedad_vectorial} como cuarto bloque. Las condiciones de no-negatividad $\mu \ge \mathbf{0}_p$ \eqref{KKT_P3_iv} y $z \ge \mathbf{0}_p$, asociada a la variable de holgura, se aseguran por separado:
+Todo lo anterior permite expresar las condiciones KKT del problema \eqref{P1} de manera compacta en un único sistema vectorial. La estacionariedad \eqref{KKT_P3_i} aparece como primer bloque, la factibilidad primal de la igualdad \eqref{KKT_P3_ii} como segundo bloque, la factibilidad primal de la desigualdad \eqref{KKT_P3_iii} como tercer bloque, y la complementariedad en su forma vectorial \eqref{eq:complementariedad_vectorial} como cuarto bloque:
+{\setlength{\arraycolsep}{2pt}\medmuskip=2mu
 \begin{equation}
 F(x, \lambda, \mu, z) =
 \begin{pmatrix}
@@ -232,13 +226,15 @@ D_\mu D_z\, e
 \begin{pmatrix}
 \mathbf{0}_n \\ \mathbf{0}_m \\ \mathbf{0}_p \\ \mathbf{0}_p
 \end{pmatrix},
-\qquad \mu \ge \mathbf{0}_p, \quad z \ge \mathbf{0}_p.
+\quad \begin{array}{l} \mu \ge \mathbf{0}_p, \\ z \ge \mathbf{0}_p. \end{array}
 \label{KKT_vectorial}
 \end{equation}
+}%
+Las condiciones de no negatividad $\mu \ge \mathbf{0}_p$ \eqref{KKT_P3_iv} y $z \ge \mathbf{0}_p$, esta última asociada a la variable de holgura, se aseguran por separado.
 
 \section{El método de puntos interiores}\label{sec:ipm}
 
-Los métodos de puntos interiores (IPM, por sus siglas en inglés de \emph{Interior Point Methods}) surgieron como alternativa al algoritmo clásico de programación lineal —el método Simplex— cuyo número de iteraciones en el peor caso crece exponencialmente con la dimensión del problema \cite{KitaharaMizuno2011}.
+Los métodos de puntos interiores (IPM, por sus siglas en inglés de \emph{Interior Point Methods}) surgieron como alternativa al algoritmo clásico de programación lineal, el método Simplex, cuyo número de iteraciones en el peor caso crece exponencialmente con la dimensión del problema \cite{KitaharaMizuno2011}.
 En contraste con el método Simplex, que recorre la frontera de la región factible a través de sus vértices, los IPM se desplazan por el interior del conjunto factible y generan secuencias de iterados que convergen gradualmente hacia la solución óptima.
 Los iterados se aproximan a la frontera del conjunto factible sin alcanzarla, y el algoritmo se detiene tras un número finito de iteraciones al satisfacerse un criterio de tolerancia \cite{NocedalWright2006}.
 
@@ -255,12 +251,11 @@ En nuestro caso, el parámetro $\tau$ se elige proporcional a la \emph{medida de
 \begin{equation}
 M_c = \frac{\mu^T z}{p}, \qquad 
 \tau = \sigma \, M_c, \quad \sigma \in (0,1).
-\label{eq:tau_Mc}
 \end{equation}
 
 Una vez definido el sistema perturbado, cada iteración del método consiste en determinar una dirección de búsqueda y seleccionar una longitud de paso que preserve la positividad de las variables $\mu$ y $z$, de modo que los iterados aproximen la trayectoria central.
 Cada punto de la trayectoria es la solución exacta del sistema perturbado para un $\tau$ dado, y calcularla exigiría resolver ese sistema hasta convergencia.
-En lugar de esto damos un solo paso en su dirección e inmediatamente reducimos $\tau$, de manera que el ``objetivo'' se mueve antes de que lleguemos a él.
+En lugar de esto, damos un solo paso en su dirección e inmediatamente reducimos $\tau$, de manera que el ``objetivo'' se mueve antes de que lleguemos a él.
 
 \begin{figure}[H]
 \centering
@@ -306,6 +301,7 @@ acercan a $x^*$, que se encuentra sobre la frontera.}
 \end{figure}
 
 Retomando las condiciones KKT descritas en la sección anterior \eqref{KKT_vectorial}, la dirección de búsqueda se obtiene a partir del sistema KKT perturbado dado por:
+{\setlength{\arraycolsep}{2pt}\medmuskip=2mu
 \begin{equation}
 F(x, \lambda, \mu, z) =
 \begin{pmatrix}
@@ -318,9 +314,10 @@ D_\mu D_z\, e
 \begin{pmatrix}
 \mathbf{0}_n \\ \mathbf{0}_m \\ \mathbf{0}_p \\ \tau\, e
 \end{pmatrix},
-\qquad \mu > \mathbf{0}_p, \quad z > \mathbf{0}_p.
+\quad \begin{array}{l} \mu > \mathbf{0}_p, \\ z > \mathbf{0}_p. \end{array}
 %\label{eq:KKT_perturbado_target}
 \end{equation}
+}%
 
 Por facilidad, conviene reescribir lo anterior de modo que el lado derecho sea cero. Para ello definimos:
 \begin{equation}
@@ -364,7 +361,7 @@ D_z\, \delta_\mu + D_\mu\, \delta_z + D_{\delta_\mu} D_{\delta_z}\, e
 \end{multline*}
 
 El segundo sumando es la diferencia entre $N$ evaluado en el punto desplazado y en el punto actual, y contiene tanto términos lineales en $\delta$ como un término de segundo orden en su última componente.
-Lo anterior puede reescribirse utilizando la matriz Jacobiana $J_N(x, \lambda, \mu, z)$ para el segundo sumando, cuyas entradas son las derivadas parciales de cada componente de $N$ respecto a cada variable:
+Lo anterior puede reescribirse utilizando la matriz Jacobiana $J_N(x, \lambda, \mu, z)$ (Definición~\ref{def:jacobiana}) para el segundo sumando, cuyas entradas son las derivadas parciales de cada componente de $N$ respecto a cada variable:
 \begin{equation}
 \begin{aligned}
 &N(x + \delta_x,\, \lambda + \delta_\lambda,\, \mu + \delta_\mu,\, z + \delta_z)
@@ -391,12 +388,13 @@ D_{\delta_\mu} D_{\delta_z}\, e
 \end{equation}
 donde $\delta = (\delta_x, \delta_\lambda, \delta_\mu, \delta_z)^T$ denota el vector de direcciones, y $R_2$ denota el residuo de segundo orden.
 
-El procedimiento anterior (linealizar $N$ alrededor de un punto mediante el Teorema de Taylor y resolver la aproximación lineal resultante) resultará familiar para algunos lectores: es precisamente el método de Newton (o Newton-Raphson) aplicado al sistema $N(x,\lambda,\mu,z)=\mathbf{0}$ \cite[\S11.1]{NocedalWright2006}.
+El procedimiento anterior (linealizar $N$ alrededor de un punto mediante el Teorema de Taylor y resolver la aproximación lineal obtenida) resultará familiar para algunos lectores: es precisamente el método de Newton (o Newton-Raphson) aplicado al sistema $N(x,\lambda,\mu,z)=\mathbf{0}$ \cite[\S11.1]{NocedalWright2006}.
 
-El Teorema de Taylor garantiza que dicha linealización deja un residuo de segundo orden, es decir, $R_2 = \mathcal{O}(\|\delta\|^2)$ \cite[Teorema~11.1]{NocedalWright2006}.
+Como las componentes de $N$ son polinomios de grado a lo más dos, la linealización deja un residuo de segundo orden, $R_2 = \mathcal{O}(\|\delta\|^2)$.
 En efecto, esto se observa directamente en \eqref{eq:taylor_vector_jacobian}: la única componente no nula de $R_2$ tiene entradas $\delta_{\mu_i}\delta_{z_i}$, productos de dos componentes de la dirección y por tanto de segundo orden, mientras que los términos conservados son de primer orden. Cuando $\|\delta\|$ es pequeña, una cantidad $\mathcal{O}(\|\delta\|^2)$ es mucho menor que una $\mathcal{O}(\|\delta\|)$.
 
 Igualando a cero dicha aproximación lineal, ya sin el residuo $R_2$, como en \eqref{eq:newton_target} obtenemos el sistema lineal que define la \emph{dirección de Newton}:
+{\setlength{\arraycolsep}{2pt}\medmuskip=2mu
 \begin{equation}
 \begin{split}
 \underbrace{
@@ -425,24 +423,28 @@ r_x \\ r_\lambda \\ r_\mu \\ r_z
 \end{split}
 \label{eq:newton_system}
 \end{equation}
+}%
 con $J_N \in \mathbb{R}^{(n+m+2p)\times(n+m+2p)}$.
 
 Como $N$ no es lineal, el punto $(x + \delta_x,\, \lambda + \delta_\lambda,\, \mu + \delta_\mu,\, z + \delta_z)$ es solamente una aproximación a la raíz real, por lo que el paso se itera: en el nuevo punto se construye otra aproximación lineal, se resuelve un nuevo sistema de la forma \eqref{eq:newton_system}.
 
 La convergencia de este procedimiento queda garantizada por el Teorema~11.2 de \cite{NocedalWright2006}, cuyas hipótesis se cumplen en nuestro caso para un $\tau$ fijo.
-En efecto, $N$ es continuamente diferenciable, por ser sus componentes polinomios en $(x,\lambda,\mu,z)$; y en todo punto con $\mu > \mathbf{0}_p$ y $z > \mathbf{0}_p$, el Jacobiano $J_N$ es no singular gracias a $Q \succ 0$ y $\operatorname{rank}(A)=m$ (Lema~\ref{lem:JN_nonsingular}). Por tanto, si el punto inicial es suficientemente cercano a la raíz, el método converge localmente a ella.
-Adicionalmente, como se verifica en el \hyperref[app:convergencia]{apéndice} a partir de los Lemas~\ref{lem:JN_nonsingular} y~\ref{lem:JN_lipschitz}, la convergencia es de hecho \emph{Q-cuadrática}: el error en cada iteración se reduce proporcionalmente al cuadrado del anterior.
+En efecto, $N$ es continuamente diferenciable, por ser sus componentes polinomios en $(x,\lambda,\mu,z)$; y en todo punto con $\mu > \mathbf{0}_p$ y $z > \mathbf{0}_p$, el Jacobiano $J_N$ es no singular (Definición~\ref{def:singular}) gracias a $Q \succ 0$ y $\operatorname{rank}(A)=m$ (Lema~\ref{lem:JN_nonsingular}). Por tanto, si el punto inicial es suficientemente cercano a la raíz, el método converge localmente a ella.
+Adicionalmente, como se verifica en el Apéndice~\ref{app:convergencia} a partir de los Lemas~\ref{lem:JN_nonsingular} y~\ref{lem:JN_lipschitz}, la convergencia es de hecho \emph{Q-cuadrática}: el error en cada iteración se reduce proporcionalmente al cuadrado del anterior.
 
 Sin embargo, en la práctica no iteramos el método de Newton hasta converger a la raíz de $N$: damos un único paso en su dirección y a continuación reducimos $\tau$, de modo que la raíz que perseguimos cambia en cada iteración.
 La convergencia de esta estrategia está demostrada para programación cuadrática
 convexa \cite[\S14.3]{NocedalWright2006}.
 
-Tampoco se exige que el punto inicial sea factible. En nuestra implementación partimos de $x = (1,\dots,1)^T \in \mathbb{R}^n$, $\lambda = \mathbf{0}_m$ y $\mu = z = e$ (Algoritmo~\ref{alg:primal_dual}), que en general no cumple $Ax = b$ ni $Fx - z = d$. Escribamos $r = (r_x, r_\lambda, r_\mu)$ para el residuo de las tres ecuaciones lineales de \eqref{eq:newton_system}. Al avanzar con longitud de paso $\alpha$, el nuevo residuo satisface
+Tampoco se exige que el punto inicial sea factible. En nuestra implementación partimos de $x = (1,\dots,1)^T \in \mathbb{R}^n$, $\lambda = \mathbf{0}_m$ y $\mu = z = e$ (Algoritmo~\ref{alg:primal_dual}), que en general no cumple $Ax = b$ ni $Fx - z = d$.
+
+La razón es que las tres primeras componentes de $N$ son lineales en $(x,\lambda,\mu,z)$. Para una función lineal, la aproximación lineal de Newton coincide con la función misma, de modo que el paso completo de Newton anula esas tres componentes de forma exacta. Llamemos $r = (r_x, r_\lambda, r_\mu)$ al residuo de esas tres ecuaciones en el punto actual. Con el paso completo de Newton, el residuo pasa de $r$ a cero. Como las ecuaciones son lineales, el residuo disminuye en proporción a lo que avanzamos: si damos solo una fracción $\alpha$ del paso, disminuye $\alpha r$, y el nuevo residuo es
 \begin{equation}
-r^{+} = (1 - \alpha)\, r,
-\label{eq:residuo_contraccion}
+r^{+} = r - \alpha r = (1 - \alpha)\, r.
 \end{equation}
-pues esas tres componentes de $N$ son lineales en $(x,\lambda,\mu,z)$ y el paso completo de Newton las anula de forma exacta, de modo que al avanzar solo una fracción $\alpha$ queda el remanente $(1-\alpha)\,r$ \cite[\S14.2]{NocedalWright2006}. La infactibilidad se reduce entonces en la misma proporción que el paso y se anula en el límite, junto con $M_c$. De hecho, los algoritmos prácticos de programación cuadrática parten de un punto que solo exige $\mu > \mathbf{0}_p$ y $z > \mathbf{0}_p$, sin requerir factibilidad alguna \cite[Alg.~16.4]{NocedalWright2006}. Lo que sí importa es que $\mu$ y $z$ sean positivos, pues de eso depende que $J_N$ sea no singular (Lema~\ref{lem:JN_nonsingular}).
+Así, en cada iteración la infactibilidad se multiplica por $(1-\alpha)$ y se anula en el límite, junto con $M_c$ \cite[\S14.2]{NocedalWright2006}. Esto no ocurre con la cuarta componente, $D_\mu D_z\, e - \tau e$, que no es lineal; por eso es la única que obliga a iterar.
+
+De hecho, los algoritmos prácticos de programación cuadrática parten de un punto que solo exige $\mu > \mathbf{0}_p$ y $z > \mathbf{0}_p$, sin requerir factibilidad alguna \cite[Alg.~16.4]{NocedalWright2006}. Lo que sí importa es que $\mu$ y $z$ sean positivos, pues de eso depende que $J_N$ sea no singular (Lema~\ref{lem:JN_nonsingular}).
 
 \subsection{Longitud de paso y paso factible}\label{sec:paso}
 
@@ -473,7 +475,6 @@ Esta condición solo restringe el paso cuando $\delta_v^{(i)} < 0$, pues si $\de
 Despejando $\alpha$ de \eqref{eq:positividad}, y recordando que al dividir entre $\delta_v^{(i)} < 0$ la desigualdad se invierte, obtenemos, para cada índice $i$ tal que $\delta_v^{(i)} < 0$,
 \begin{equation}
 \alpha \le -(1-\varepsilon)\,\frac{v_i}{\delta_v^{(i)}}.
-\label{eq:cota_alpha}
 \end{equation}
 El mayor paso admisible es el menor de estos límites sobre todas las componentes que apuntan hacia la frontera ($\delta_v^{(i)} < 0$). El Algoritmo~\ref{paso_intpoint} resume el cálculo para una variable genérica $v$; el paso final se obtiene aplicándolo a los vectores $\mu$ y $z$ y tomando el menor de ambos, $\alpha = \min\{\alpha_\mu, \alpha_z\}$.
   
@@ -510,58 +511,49 @@ El mayor paso admisible es el menor de estos límites sobre todas las componente
 Como puede verificarse en \eqref{eq:newton_system}, el sistema de Newton tiene dimensión $n + m + 2p$. Resolver este sistema completo en cada iteración suele resultar innecesariamente costoso, ya que su estructura por bloques contiene variables que pueden eliminarse algebraicamente sin perder información. Aprovechando esta estructura, es habitual trabajar con una reformulación de dimensión menor \cite[\S16.6]{NocedalWright2006}. Una vez resuelto el sistema reducido, las direcciones eliminadas se recuperan por sustitución en las ecuaciones empleadas durante la eliminación, de manera análoga a la que se mostrará más adelante.
 
 En esta tesis reduciremos el sistema completo \eqref{eq:newton_system} a un sistema de dimensión $n + m + p$, eliminando la dirección de Newton $\delta_z$ asociada a las variables de holgura.
-Aunque es posible reducirlo a un sistema de dimensión aún menor, las modificaciones que se introducirán más adelante aprovechan esta estructura específica. Retomaremos esta decisión al tratar la \hyperref[subsec:eliminacion_K]{eliminación de filas y columnas de $K$}.
+Aunque es posible reducirlo a un sistema de dimensión aún menor, las modificaciones que se introducirán más adelante aprovechan esta estructura específica. Retomaremos esta decisión al tratar la eliminación de filas y columnas de~$K$ en la Sección~\ref{subsec:eliminacion_K}.
 
 
 Para reducir el sistema procedemos por sustitución algebraica. La tercera fila del sistema \eqref{eq:newton_system} establece la relación
-
 \begin{equation*}
 - F \delta x + \delta z = - (-F x + d + z) %= F x - d - z
 \end{equation*}
 de la cual despejamos directamente $\delta_z$:
-
 \begin{equation}
 \delta_z = F \, \delta_x + Fx - d - z.
 \label{delta_z_from_3}
 \end{equation}
 La cuarta fila del sistema \eqref{eq:newton_system} corresponde a la condición de complementariedad perturbada,
-
 \begin{equation*}
 D_z \delta_{\mu} + D_{\mu} \delta z 
 = - D_{\mu} D_z e + \tau e,
 \end{equation*}
 a la que ahora sustituimos la expresión \eqref{delta_z_from_3} para obtener una ecuación que ya no depende de $\delta_z$:
-
 \begin{equation*}
 D_z \delta_{\mu} + D_{\mu} (F \, \delta_x + Fx - d - z) 
 = - D_{\mu} D_z e + \tau e.
 \end{equation*}
 Multiplicamos ambos lados por $D_\mu^{-1}$ por la izquierda y obtenemos:
-
 \begin{equation*}
 D_\mu^{-1}D_z \delta_{\mu} + F \, \delta_x + Fx - d - z
 = - \underbrace{D_z e}_{= z} + D_\mu^{-1}\tau e.
 \end{equation*}
 Por construcción, $D_z e = z$, lo que cancela los términos lineales en $z$ a ambos lados de la ecuación:
-
 \begin{equation*}
 D_\mu^{-1}D_z \delta_{\mu} + F \, \delta_x + Fx - d 
 = D_\mu^{-1}\tau e.
 \end{equation*}
 Reordenando los términos para dejar las direcciones de Newton $\delta_x$ y $\delta_\mu$ del lado izquierdo, llegamos a:
-
 \begin{equation*}
 F\, \delta_x + D_\mu^{-1} D_z\, \delta_\mu = -(Fx - d) + D_\mu^{-1}\tau\, e,
 \end{equation*}
 que en forma matricial se escribe como:
-
 \begin{equation*}
 \begin{pmatrix} F & \mathbf{0}_{p \times m} & D_\mu^{-1} D_z \end{pmatrix}
 \begin{pmatrix} \delta_x \\ \delta_\lambda \\ \delta_\mu \end{pmatrix}
 = -(Fx - d) + D_\mu^{-1}\tau\, e.
 \end{equation*}
 Combinando esta ecuación con los dos primeros bloques de filas del sistema \eqref{eq:newton_system}, que no se modifican, pues no involucran a $\delta_z$, obtenemos un sistema reducido en las variables $\delta_x, \delta_\lambda, \delta_\mu$:
-
 \[
 \begin{pmatrix}
 Q & -A^T & -F^T \\
@@ -587,8 +579,6 @@ Esto nos será útil más adelante, al expresar el número de condición de $K$ 
 de su espectro (Lema~\ref{lem:espectral}).
 
 Como primer paso hacia una formulación simétrica, multiplicamos la tercera fila por $D_\mu$, eliminando así la inversa $D_\mu^{-1}$ que aparece en el bloque inferior derecho. De esta manera, el sistema queda expresado como
-
-
 \[
 \begin{pmatrix}
 Q & - A^T & -F^T \\
@@ -611,6 +601,7 @@ D_\mu(Fx-d) - \tau e
 
 Para finalizar, introducimos el cambio de variable $\delta_\mu = D_\mu \, (D_\mu^{-1} \delta_\mu)$, tomando $D_\mu^{-1}\delta_\mu$ como la tercera incógnita, y multiplicamos la tercera fila por $-1$ para igualar el signo del bloque cruzado con el de la primera fila. El sistema resultante es simétrico:
 
+{\setlength{\arraycolsep}{2pt}\medmuskip=2mu
 \begin{equation}
 \underbrace{
 \begin{pmatrix}
@@ -633,8 +624,9 @@ D_\mu(d - Fx) + \tau e
 \end{pmatrix}}_L
 \label{eq:KKT_reduced}
 \end{equation}
+}%
 
-Denotaremos por $K$ la matriz de coeficientes del sistema anterior, y por $L$ el lado derecho de residuales. La matriz $K$ es simétrica indefinida, es decir, puede tener valores propios tanto positivos como negativos.
+Denotaremos por $K$ la matriz de coeficientes del sistema anterior, y por $L$ el lado derecho de residuales.
 
 
 Notemos que, para que el método esté bien definido, el sistema \eqref{eq:KKT_reduced} debe tener solución única en cada iteración.
@@ -643,14 +635,14 @@ Notemos que, para que el método esté bien definido, el sistema \eqref{eq:KKT_r
 Sean $Q \succ 0$, $\operatorname{rank}(A) = m$, y sea $(x,\lambda,\mu,z)$ un iterado estrictamente factible, es decir, $\mu > \mathbf{0}_p$ y $z > \mathbf{0}_p$. Entonces la matriz $K$ definida en \eqref{eq:KKT_reduced} es no singular.
 \end{lemma}
 
-La demostración se encuentra en el \hyperref[app:demostraciones]{apéndice}.
+La demostración se encuentra en el Apéndice~\ref{app:demostraciones}.
 
 \section{Pseudocódigo del método de puntos interiores}
 
 El pseudocódigo del método de puntos interiores reúne los elementos desarrollados en las secciones anteriores:
 \begin{itemize}
     \item la construcción del sistema KKT a partir de los datos del problema (Sección~\ref{sec:kkt});
-    \item la reducción del sistema de Newton a dimensión $n+m+p$ (Sección~\ref{sec:reduccion});
+    \item la reducción del sistema a dimensión $n+m+p$ (Sección~\ref{sec:reduccion});
     \item el método de Newton para encontrar la raíz del sistema perturbado (Sección~\ref{sec:ipm});
     \item la longitud de paso que preserva la positividad de $\mu$ y $z$ (Sección~\ref{sec:paso});
     \item el proceso iterativo que reduce $\tau$ hasta alcanzar la convergencia (Sección~\ref{sec:ipm}).
@@ -690,14 +682,15 @@ $\sigma \in [10^{-4},\, 0.5]$.
         \STATE \textbf{terminar}
     \ENDIF
     \STATE Construir el sistema KKT reducido $K$ y el vector de residuales $L$
-    \STATE $ K \gets\begin{pmatrix}
+    \STATE $K \gets \begin{pmatrix}
     Q & -A^T & -F^T D_\mu \\
     -A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} \\
     - D_\mu F & \mathbf{0}_{p \times m} & - D_z D_\mu
     \end{pmatrix}$
+    \vspace{8pt}
     \STATE $L \gets \begin{pmatrix}
-Qx + c - A^T \lambda - F^T \mu \\[1mm]
-- Ax + b \\[1mm]
+Qx + c - A^T \lambda - F^T \mu \\
+- Ax + b \\
 D_\mu(d - Fx) + \tau e
 \end{pmatrix}$
 \algstore{primaldual} % <-- pausa aquí
@@ -705,14 +698,15 @@ D_\mu(d - Fx) + \tau e
 \end{algorithm}
 % ------------------ Part 2 ------------------
 \begin{algorithm}[H]
+\caption*{\textbf{Algoritmo~\ref{alg:primal_dual}} (continuación)}
 \begin{algorithmic}[1]
 \algrestore{primaldual} % <-- reanuda aquí
     \STATE Resolver el sistema por el método de Newton
     \[
     K 
     \begin{pmatrix}
-    \delta_x \\[1mm]
-    \delta_\lambda \\[1mm]
+    \delta_x \\
+    \delta_\lambda \\
     D_\mu^{-1} \delta_\mu
     \end{pmatrix}
     = - L

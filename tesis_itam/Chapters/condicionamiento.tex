@@ -20,9 +20,9 @@ Consideremos el sistema
 \label{eq:ejemplo_ceros}
 \end{equation}
 Las columnas de ceros significan que $x_2$ y $x_4$ están multiplicadas por cero en las
-cuatro ecuaciones: no aparecen en ninguna. Las filas de ceros significan que la segunda y
-la cuarta ecuaciones se leen $0 = 0$ y no imponen ninguna condición. Toda la información
-está en la primera y la tercera ecuaciones y en $x_1$, $x_3$, de modo que el sistema
+cuatro ecuaciones; no aparecen en ninguna. Las filas de ceros significan que la segunda y
+la cuarta ecuación se leen $0 = 0$ y no imponen ninguna condición. Toda la información
+está en la primera y la tercera ecuación y en $x_1$, $x_3$, de modo que el sistema
 \[
 \begin{pmatrix} 1 & 3 \\ 9 & 11 \end{pmatrix}
 \begin{pmatrix} x_1 \\ x_3 \end{pmatrix}
@@ -34,7 +34,7 @@ ignoramos las filas y las columnas $2$ y $4$, sin perder nada y sin reordenar na
 $x_1$ y $x_3$ conservan su lugar. Notemos que la matriz original es singular y la
 reducida no lo es.
 
-\section{Eliminación de columnas y filas específicas de una matriz}
+\section{Eliminación de columnas y filas específicas de una matriz}\label{sec:eliminacion_ejemplo}
 
 Recordemos que el $i$-ésimo vector canónico $e_i$, es decir, la $i$-ésima columna de la
 identidad \cite[\S1.2.8]{GolubVanLoan2013}, es el que vale $1$ en la posición $i$ y $0$
@@ -79,19 +79,18 @@ esta sección.
 
 El Lema~\ref{lem:K_nonsingular} de la Sección~\ref{sec:reduccion} garantiza que $K$ es
 no singular en cada iteración, pero no dice nada sobre nuestra cercanía a la
-singularidad. A medida que las iteraciones del método de puntos interiores se
+singularidad, que mediremos con el número de condición (Lema~\ref{lem:espectral}). A medida que las iteraciones del método de puntos interiores se
 aproximan a la solución a lo largo de la trayectoria central, el bloque
 \[
 -D_z D_\mu = -\operatorname{diag}(\mu_i z_i)
 \]
 tiende a un bloque de ceros debido a la condición de complementariedad $\mu_i z_i \to 0$:
-
 \[
 \underbrace{
 \begin{pmatrix}
-Q & -A^T & -F^T D_\mu \\
--A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} \\
-- D_\mu F & \mathbf{0}_{p \times m} & \boxed{\color{Resalte}- D_z D_\mu}
+Q & -A^T & -F^T D_\mu \\[1mm]
+-A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} \\[1mm]
+- D_\mu F & \mathbf{0}_{p \times m} & {\setlength{\fboxsep}{2pt}\boxed{\color{Resalte}- D_z D_\mu}}
 \end{pmatrix}}_{K}
 \]
 
@@ -103,7 +102,7 @@ vuelve singular. Y, efectivamente, eso es muy cercano a la realidad; sin embargo
 decide si $K$ pierde rango no es que el producto $\mu_i z_i$ sea cero, sino cuál de los
 dos factores lo hace.
 
-A medida que este bloque tiende a cero, la matriz $K$ se acerca a la singularidad. Ahora
+Ahora
 bien, cada entrada del bloque es un producto $\mu_i z_i$ y, bajo complementariedad
 estricta, para cada índice $i$ exactamente uno de los dos factores se anula en el
 límite: $z_i \to 0$ si la restricción $i$ es activa en la solución, y $\mu_i \to 0$ si
@@ -134,6 +133,8 @@ Q & -A^T & -\mu_1 F_1^T & \cdots & {\color{Resalte}-\mu_i F_i^T} & \cdots & -\mu
 \label{eq:K_desglosada}
 \end{equation}
 
+Veamos qué le ocurre a $K$ en cada uno de los dos casos.
+
 \emph{\textbf{Caso $z_i \to 0$ (restricción activa).}}
 
 De la fila $n+m+i$ solo desaparece la entrada diagonal $-\mu_i z_i$; el bloque
@@ -156,8 +157,8 @@ Q & -A^T & -\mu_1 F_1^T & \cdots & {\color{Resalte}-\mu_i F_i^T} & \cdots & -\mu
 \right).
 \]
 
-La matriz que se obtiene al suponer $z_i = 0$ no tiene filas de ceros. De hecho, sigue siendo no singular siempre que las filas de $A$ y $F_i$ sean
-linealmente independientes. Este detalle también está expuesto en la demostración del Lema~\ref{lem:K_nonsingular} en el \hyperref[app:demostraciones]{apéndice}.
+La matriz que se obtiene al suponer $z_i = 0$ no tiene filas de ceros. De hecho, sigue siendo no singular \textbf{siempre que las filas de $A$ y $F_i$ sean
+linealmente independientes}\footnote{Sugerimos al lector tomar nota de esta hipótesis, porque volverá a aparecer en nuestros resultados (Secciones~\ref{sec:paso3} y~\ref{sec:paso5}).}. Este detalle también está expuesto en la demostración del Lema~\ref{lem:K_nonsingular} en el Apéndice~\ref{app:demostraciones}.
 Concluimos entonces que $K$ se mantiene no singular.
 Veamos ahora el caso en el que $\mu_i \to 0$.
 
@@ -166,7 +167,6 @@ Veamos ahora el caso en el que $\mu_i \to 0$.
 Observemos ahora que, como se ve en \eqref{eq:K_desglosada}, $\mu_i$ multiplica a todas las entradas de la
 fila $n+m+i$ y también a las de la columna $n+m+i$, no solo a la diagonal del bloque inferior derecho.
 Si $\mu_i \to 0$ mientras $z_i$ permanece positiva, la matriz que se obtiene al suponer $\mu_i = 0$ tiene la siguiente estructura:
-
 \[
 \left(
 \begin{array}{c|c|ccccc}
@@ -191,8 +191,7 @@ ahondaremos en ellas.
 
 Por ahora basta notar algo para lo que hemos venido preparando el terreno: las culpables de que $K$
 se acerque a ser singular no están repartidas por toda la matriz, sino que son unas filas
-y columnas concretas, las asociadas a los índices con $\mu_i \to 0$; y eliminar filas y
-columnas concretas es precisamente lo que ya sabemos hacer.
+y columnas concretas, específicamente las asociadas a los índices con $\mu_i \to 0$.
 
 Esto explica, de paso, por qué en la Sección~\ref{sec:reduccion} nos detuvimos en un
 sistema de dimensión $n+m+p$ pudiendo haber seguido reduciendo: en esta forma cada
@@ -205,65 +204,14 @@ podemos identificarlas fácilmente.
 \section{El sistema recortado \texorpdfstring{$\widehat{K}$}{K̂}}\label{subsec:eliminacion_K}
 Acabamos de ver que, conforme $\mu_i \to 0$, la fila y la columna $n+m+i$ de la matriz
 $K$ de \eqref{eq:K_desglosada} tienden a cero.  Sin embargo, 
-en un método con iteraciones finitas, nunca llegarán a serlo. En
+en un método con iteraciones finitas, nunca llegarán realmente a ser cero. En
 cada iteración del método de puntos interiores, se asegura que $\mu_i > 0$, 
 de modo que esas filas y columnas son pequeñas, pero no
 nulas. Supongamos, pues, que en el límite serán filas y columnas de ceros, y eliminémoslas de la
-misma manera. Veamos primero cómo quedaría el sistema y después cómo llevarlo a cabo.
+misma manera que en la Sección~\ref{sec:eliminacion_ejemplo}. Veamos primero cómo hacerlo en la matriz y después qué significa dentro del sistema.
 
-Vamos a eliminar tanto la la fila como la columna $n+m+i$ de $K$, es decir,
-las asociadas a $\mu_i$. Ahora recordémosla dentro del sistema que aparece en el método de puntos interiores.
-Aquí tenemos el sistema $K\,\delta = -L$ desglosando, como antes, el tercer bloque, y resaltando la fila y la
-columna $n+m+i$ que vamos a elminar: 
-\eqref{eq:K_desglosada}.
-\[
-\left(
-\setlength{\arraycolsep}{3.5pt}\renewcommand{\arraystretch}{1.25}
-\begin{array}{c|c|ccc}
-Q & -A^T & \cdots & \cellcolor{ResalteBg}-\mu_i F_i^T & \cdots \\
-\hline
-\rule{0pt}{4.5mm}
--A & \mathbf{0} & \cdots & \cellcolor{ResalteBg}\mathbf{0} & \cdots \\
-\hline
-\rule{0pt}{4.5mm}
-\vdots & \vdots & \ddots & \cellcolor{ResalteBg}\vdots & \\
-\cellcolor{ResalteBg}-\mu_i F_i & \cellcolor{ResalteBg}\mathbf{0} & \cellcolor{ResalteBg}\cdots & \cellcolor{ResalteCruce}-\mu_i z_i & \cellcolor{ResalteBg}\cdots \\
-\vdots & \vdots & & \cellcolor{ResalteBg}\vdots & \ddots
-\end{array}
-\right)
-\left(
-\renewcommand{\arraystretch}{1.25}
-\begin{array}{c}
-\delta_x \\
-\hline
-\rule{0pt}{4.5mm}\delta_\lambda \\
-\hline
-\rule{0pt}{4.5mm}\vdots \\
-\cellcolor{ResalteBg}(D_\mu^{-1}\delta_\mu)_i \\
-\vdots
-\end{array}
-\right)
-= -
-\left(
-\renewcommand{\arraystretch}{1.25}
-\begin{array}{c}
-r_x \\
-\hline
-\rule{0pt}{4.5mm}r_\lambda \\
-\hline
-\rule{0pt}{4.5mm}\vdots \\
-\cellcolor{ResalteBg}(r_\mu)_i \\
-\vdots
-\end{array}
-\right)
-\]
-
-La columna resaltada corresponde a la incógnita $(D_\mu^{-1}\delta_\mu)_i$ y la fila
-resaltada, a una de las ecuaciones del sistema. Eliminar ambas significa entonces dos cosas a la vez: descartar esa ecuación y fijar en
-cero la componente $\delta_{\mu_i}$ de la dirección, es decir, no mover $\mu_i$ en esta
-iteración.
-
-De la misma manera que antes, la matriz que llevará a cabo esa eliminación se construye a partir de la
+Vamos a eliminar tanto la fila como la columna $n+m+i$ de $K$, es decir,
+las asociadas a $\mu_i$. De la misma manera que antes, la matriz que llevará a cabo la eliminación se construye a partir de la
 identidad $I_{n+m+p}$ quitándole la fila $n+m+i$. Llamémosla $S$, de tamaño
 $(n+m+p-1) \times (n+m+p)$. Nótese que solo quitamos una fila del tercer bloque, el
 asociado a los índices $\mu_i$; los dos primeros se conservan enteros.
@@ -272,7 +220,6 @@ Borramos las filas y las columnas correspondientes multiplicando por la izquierd
 $S$ y por la derecha por su traspuesta, de modo que obtenemos
 \begin{equation}
 \widehat{K} = S\, K\, S^T ,
-\label{eq:sistema_eliminado}
 \end{equation}
 al que llamamos \emph{sistema recortado}, que es $K$ sin la fila ni la columna $n+m+i$, de tamaño
 $(n+m+p-1) \times (n+m+p-1)$: una fila y una columna menos. Si hay varios índices que
@@ -325,13 +272,13 @@ r_x \\
 
 La columna resaltada corresponde a la incógnita $(D_\mu^{-1}\delta_\mu)_i$ y la fila
 resaltada, a una de las ecuaciones del sistema. Eliminar ambas significa entonces dos
-cosas a la vez: descartar esa ecuación y fijar dicha incógnita en cero.
+cosas a la vez: descartar esa ecuación y fijar en cero la componente $\delta_{\mu_i}$ de la dirección, es decir, no mover $\mu_i$ en esta iteración.
 
-Esto no es un paso trivial: acabamos de decidir que algo que es \emph{casi} cero
-valga \emph{exactamente} cero. Justificarlo es una tarea que dejaremos
+Esto no es un paso trivial: acabamos de declarar que algo que es \emph{casi} cero
+vale \emph{exactamente} cero. Justificarlo es una tarea que dejaremos
 para más adelante; por ahora, seguimos revisando cómo esto cambiaría la estructura del sistema.
 
-Queremos llegar a un sistema con una ecuación menos y una incógnita menos. Lo haremos en
+Queremos llegar a un sistema que tenga tanto una ecuación menos como una incógnita menos. Lo haremos en
 dos pasos, uno para cada cosa. Primero, para descartar la ecuación resaltada (la fila $n+m+i$), vamos a
 multiplicar ambos lados por la izquierda por $S$:
 \[
@@ -342,10 +289,7 @@ correspondiente a la ecuación que quitamos, y tiene $n+m+p-1$ componentes. Del 
 en cambio, solo hemos quitado una fila de $K$, no una columna: $S K$ es de tamaño
 $(n+m+p-1) \times (n+m+p)$ y sigue involucrando a la incógnita que queríamos descartar.
 
-Ahora para eliminar la incógnita, nótese que $S$ y $S^T$ hacen cosas opuestas:
-$S$ acorta un vector quitándole la componente $n+m+i$, mientras que $S^T$ lo alarga,
-devolviéndola con valor cero. Aquí es donde usamos la suposición de que la incógnita $(D_\mu^{-1}\delta_\mu)_i$ vale
-cero: entonces $\delta$ se escribe como
+Ahora, para eliminar la incógnita, usamos $S^T$. Mientras que $S$ acorta un vector quitándole la componente $n+m+i$, $S^T$ hace lo contrario: lo alarga, insertando un cero en esa posición. Si aplicamos uno y luego el otro, $S^T S\,\delta$ es $\delta$ con la componente $n+m+i$ reemplazada por cero. Aquí es donde usamos la suposición de que la incógnita $(D_\mu^{-1}\delta_\mu)_i$ vale cero: esa componente ya era cero, así que $S^T S\,\delta = \delta$. Si llamamos $\widehat{\delta} = S\,\delta$ al vector de las componentes que conservamos, tenemos
 \[
 \delta = S^T \widehat{\delta} =
 \left(
@@ -359,27 +303,24 @@ cero: entonces $\delta$ se escribe como
 \cellcolor{ResalteBg}0 \\
 \vdots
 \end{array}
-\right) ,
+\right) .
 \]
-donde $\widehat{\delta}$ reúne las componentes que conservamos y $S^T$ coloca un cero en
-cada posición eliminada. Sustituyendo,
+Sustituyendo,
 \[
 S K\, \delta = S K S^T \widehat{\delta} = \widehat{K}\, \widehat{\delta} ,
 \]
-y el sistema eliminado queda
+y el sistema recortado queda
 \begin{equation}
 \widehat{K}\, \widehat{\delta} = -\widehat{L} ,
-\label{eq:sistema_reducido}
 \end{equation}
 de dimensión $n+m+p-1$ en lugar de $n+m+p$. Resolverlo nos da $\widehat{\delta}$, y la
-dirección completa se recupera leyendo $\delta = S^T \widehat{\delta}$ de izquierda a
-derecha: volvemos a la dimensión original colocando los ceros que ya habíamos supuesto.
+dirección completa se recupera como $\delta = S^T \widehat{\delta}$, es decir, reinsertando el cero que habíamos supuesto.
 
 Es importante recordar que acabamos de borrar una ecuación y una incógnita apoyándonos en una suposición que todavía
 no hemos justificado; que $\mu_i$ no solo es pequeño en esta iteración, 
 sino que tiende a cero, y que por tanto podemos tratarlo como si ya hubiera alcanzado ese límite.
 Proponer un criterio para decidir cuándo ese paso es razonable es precisamente el objeto
-de esta tesis. Lo proponemos en la \hyperref[subsec:heuristica]{heurística} al final de este capítulo y lo ponemos a prueba en el Capítulo~\ref{cap:resultados}.
+de esta tesis. Lo proponemos en la Sección~\ref{subsec:heuristica}, al final de este capítulo, y lo ponemos a prueba en el Capítulo~\ref{cap:resultados}.
 
 Adicionalmente, queda una pregunta todavía más básica por responder: ¿cuál sería la ganancia? Si en un número finito de
 iteraciones $\mu_i$ nunca llega a valer cero, $K$ sigue sin ser singular y
@@ -422,7 +363,7 @@ Sea $\|\cdot\|$ una norma vectorial. La \emph{norma matricial inducida} de $A \i
 En otras palabras, $\|A\|$ es el menor número $C$ tal que $\|Ax\| \le C\,\|x\|$ para todo $x$ \cite[Lecture~3]{TrefethenBau1997}.
 \end{definition}
 
-El supremo que aparece en \eqref{eq:norma_inducida} se define en el \hyperref[app:definiciones]{apéndice}.
+El supremo que aparece en \eqref{eq:norma_inducida} se define en el Apéndice~\ref{app:definiciones} (Definición~\ref{def:supremo}).
 
 La norma matricial inducida es, evidentemente, una norma sobre el espacio de matrices
 $\mathbb{R}^{m \times n}$ ya que satisface las tres propiedades de la
@@ -475,28 +416,28 @@ y por tanto
 \section{El número de condición}
 
 Con las normas definidas, ya podemos continuar la idea que dejamos pendiente
-\hyperref[subsec:eliminacion_K]{al eliminar filas y columnas de $K$}: cuánto amplifica un
+al eliminar filas y columnas de~$K$ (Sección~\ref{subsec:eliminacion_K}): cuánto amplifica un
 sistema lineal las perturbaciones de sus datos. El resultado siguiente lo cuantifica para
 el caso que nos interesa, aquel en que la perturbación afecta a la matriz del sistema,
 pues es el que describe lo que ocurre al resolverlo en aritmética finita.
 
 \begin{theorem}[Sensibilidad ante perturbaciones en la matriz]\label{thm:sensibilidad_A}
 Sea $A \in \mathbb{R}^{N \times N}$ no singular y $b \in \mathbb{R}^{N}$, $b \neq \mathbf{0}$,
-fijo. Si $Ax = b$ y $(A + \delta_A)(x + \delta_x) = b$, entonces, a primer orden en
-$\delta_A$,
+fijo. Si $Ax = b$ y $(A + \Delta A)(x + \Delta x) = b$, entonces, a primer orden en
+$\Delta A$,
 \begin{equation}
-\frac{\|\delta_x\|}{\|x\|} \;\Big/\; \frac{\|\delta_A\|}{\|A\|}
-\;\le\; \|A\|\,\|A^{-1}\|.
+\frac{\|\Delta x\|}{\|x\|}
+\;\le\; \|A\|\,\|A^{-1}\|\,\frac{\|\Delta A\|}{\|A\|}.
 \label{eq:cond_perturbacion_A}
 \end{equation}
 \end{theorem}
 
 \begin{proof}
-Desarrollando $(A + \delta_A)(x + \delta_x) = b$ y usando $Ax = b$ se obtiene
-$\delta_A\,x + A\,\delta_x + \delta_A\,\delta_x = \mathbf{0}$. Despreciando el término
-doblemente infinitesimal $\delta_A\,\delta_x$, resulta $A\,\delta_x = -\delta_A\,x$,
-esto es, $\delta_x = -A^{-1}(\delta_A)\,x$. Por la definición de norma inducida,
-$\|\delta_x\| \le \|A^{-1}\|\,\|\delta_A\|\,\|x\|$, de donde se sigue
+Desarrollando $(A + \Delta A)(x + \Delta x) = b$ y usando $Ax = b$ se obtiene
+$\Delta A\,x + A\,\Delta x + \Delta A\,\Delta x = \mathbf{0}$. Despreciando el término
+doblemente infinitesimal $\Delta A\,\Delta x$, resulta $A\,\Delta x = -\Delta A\,x$,
+esto es, $\Delta x = -A^{-1}(\Delta A)\,x$. Por la definición de norma inducida,
+$\|\Delta x\| \le \|A^{-1}\|\,\|\Delta A\|\,\|x\|$. Dividiendo entre $\|x\|$ y multiplicando y dividiendo el lado derecho entre $\|A\|$ se sigue
 \eqref{eq:cond_perturbacion_A} \cite[Teorema~12.2]{TrefethenBau1997}.
 \end{proof}
 
@@ -518,9 +459,7 @@ $A$ por una constante distinta de cero.
 \end{definition}
 
 Además, para cualquier norma inducida se cumple $\kappa(A) \ge 1$
-\cite[\S2.6.2]{GolubVanLoan2013}.
-
-El número de condición cobra su relevancia numérica al resolver el sistema en una
+\cite[\S2.6.2]{GolubVanLoan2013}. El número de condición cobra su relevancia numérica al resolver el sistema en una
 computadora, donde los números reales no pueden manejarse de forma exacta. Al disponer de
 una cantidad finita de memoria, una computadora solo puede representar un subconjunto
 finito de $\mathbb{R}$: cada número se almacena en formato de \emph{punto flotante},
@@ -553,7 +492,7 @@ representan de manera exacta, sino perturbados por un error relativo del orden d
 $\varepsilon_{\text{maq}}$. Por el Teorema~\ref{thm:sensibilidad_A}, el error relativo de
 la solución calculada queda acotado, a primer orden, por
 \begin{equation}
-\frac{\|\delta_x\|}{\|x\|} \;=\; \mathcal{O}\!\left(\kappa(A)\,\varepsilon_{\text{maq}}\right).
+\frac{\|\Delta x\|}{\|x\|} \;=\; \mathcal{O}\!\left(\kappa(A)\,\varepsilon_{\text{maq}}\right).
 \label{eq:error_maquina}
 \end{equation}
 Como regla práctica, al resolver un sistema cuya matriz tiene número de condición
@@ -577,7 +516,6 @@ que el número de condición queda expresado únicamente en términos de los val
 singulares,
 \begin{equation}
 \kappa_2(A) = \frac{\sigma_{\max}(A)}{\sigma_{\min}(A)}
-\label{eq:kappa2_sigmas}
 \end{equation}
 \cite[ec.~(2.6.5)]{GolubVanLoan2013}, sin necesidad de invertir la matriz.
 
@@ -631,7 +569,7 @@ es que se ve forzado a ser tan pequeño como $\mu_i$.
 
 
 Sea $B$ la matriz que resulta de tener una fila $n+m+i$ de $K$ y su columna correspondiente llenas de ceros.
-Naturalmente, $B$ es singular por lo mismo. Como $K$ y $B$ difieren
+Naturalmente, $B$ es singular. Como $K$ y $B$ difieren
 únicamente en esa fila y esa columna, y todas sus entradas llevan el factor $\mu_i$,
 $K - B = \mu_i M_i$, donde $M_i$ tiene $-F_i^T$ en la columna $n+m+i$, $-F_i$ en la fila $n+m+i$, $-z_i$ en la diagonal y ceros en lo demás. Por lo tanto,
 \[
@@ -663,7 +601,7 @@ la solución calculada.
 \section{La heurística: qué restricciones eliminar y cuándo}\label{subsec:heuristica}
 
 A lo largo del capítulo hemos establecido que el número de condición de $K$ empeora por cada $\mu_i$ que tiende a cero, según \eqref{eq:lambda_min_mu}, y también que podríamos quitar su fila y su columna correspondientes. Además, la construcción $\widehat{K} = S K S^T$ de la
-\hyperref[subsec:eliminacion_K]{sección anterior} nos da el sistema recortado y nos indica
+Sección~\ref{subsec:eliminacion_K} nos da el sistema recortado y nos indica
 cómo recuperar la dirección $\delta$ a partir de $\widehat{\delta}$.
 Sin embargo, falta algo esencial para ponerla en práctica: decidir a qué índices $i$
 aplicarla.
@@ -681,30 +619,29 @@ continuar iterando con él.
 
 \subsubsection*{Criterios para detectar $\mu_i \to 0$ durante el IPM}
 
-Los criterios que proponemos para detectar $\mu_i \to 0$ giran alrededor de dos ideas principales: el comportamiento de la holgura~$z_i$ (que tiende a mantenerse constante cuando $\mu_i \to 0$), y el indicador de Tapia, un cociente de iterados consecutivos.
+Los criterios que proponemos para detectar $\mu_i \to 0$ giran alrededor de dos ideas principales: el comportamiento de la holgura~$z_i$ (en particular, el caso en el que se mantiene constante cuando $\mu_i \to 0$), y el indicador de Tapia, un cociente de iterados consecutivos.
 Los demás criterios (complementariedad, decrecimiento de~$\mu_i$, y $\mu_i < z_i$) son más sencillos y complementan a las dos anteriores. Explicamos a continuación las dos principales:
 
-\paragraph{Estabilización de $z_i$.}
+\paragraph{$z_i$ constante.}
 Si $z_i$ se mantiene constante, entonces, por complementariedad estricta, $\mu_i \to 0$.
 Medimos esa estabilidad con el cambio porcentual de $z_i$ respecto del iterado anterior,
 \begin{equation}
 \frac{\Delta z_i}{z_i}
 \;=\; \frac{z_i^{(k)} - z_i^{(k-1)}}{z_i^{(k-1)}}
 \;=\; \frac{\alpha\, \delta_{z_i}}{z_i^{(k-1)}},
-\label{eq:cambio_porcentual_z}
 \end{equation}
 donde $\alpha$ y $\delta_{z_i}$ son la longitud de paso y la componente $i$ de la
 dirección de Newton del paso que llevó de $z^{(k-1)}$ a $z^{(k)}$. Consideremos que pedir
 $\frac{\Delta z_i}{z_i} = 0$ es demasiado estricto: el método no cae sobre la
 trayectoria central, sino que la persigue a lo largo de las iteraciones del método
 (Figura~\ref{fig:trayectoria_central}), así que $z_i$ todavía se ajusta un poco en cada
-paso. El umbral de $-3\%$ da ese margen sin dejar de ser conservador.
+paso. El umbral de $-3\%$ da ese margen sin dejar de ser conservador; en la Sección~\ref{sec:analisis_criterios} vemos qué ocurre con otros valores.
 
 \paragraph{Indicador de Tapia.}
 Un artículo de El-Bakry, Tapia y Zhang~\cite{elbakry1994} usa el cociente
 $$T_i^{(k)} = \frac{\mu_i^{(k)}}{\mu_i^{(k-1)}}$$
 para detectar variables que tienden a cero. Dichos autores proponen varios indicadores para identificar variables primales en programación lineal. Hemos elegido el cociente $T_i^{(k)}$ por su simplicidad y porque solo requiere los iterados $\mu_i^{(k)}$, sin información adicional. Aunque el contexto original es distinto, la lógica es aplicable para nuestras $\mu_i$: si $\mu_i \to 0$ se mantiene el cociente $T_i^{(k)} < 1$, y si $\mu_i$ se estabiliza, el cociente $T_i^{(k)} \approx 1$.
-La tesis utiliza un umbral de $0{.}8$, elegido empíricamente. No es extremadamente conservador, pero combinado con los demás criterios, no depende significativamente del umbral escogido.
+La tesis utiliza un umbral de $0{.}8$, elegido empíricamente; en la Sección~\ref{sec:analisis_criterios} probamos también otros valores. No es extremadamente conservador, pero combinado con los demás criterios, no depende significativamente del umbral escogido.
 Adelantamos al lector que se observará en los resultados que el criterio de~$z_i$ (criterio~1) dominará sobre Tapia como un criterio más restrictivo.
 
 
@@ -731,11 +668,11 @@ Clasificaremos cada $\mu_i$ como $\to 0$ cuando se cumplen cinco criterios simul
 Además de los cinco criterios, se aplica lo que llamo una ``ventana'' de estabilidad: una restricción solo se elimina si cumplió los 5~criterios simultáneamente en al menos 2 de las últimas 4~iteraciones.
 Como el método puede cambiar de dirección entre iteraciones, que los criterios se cumplan una sola vez no basta para concluir que $\mu_i \to 0$.
 
-\section{Construcción de \texorpdfstring{$\widehat{K}$}{K̂} e iteraciones adicionales}
+\section{Construcción de \texorpdfstring{$\widehat{K}$}{K̂} e iteraciones adicionales}\label{sec:construccion}
 
 Una vez identificadas las restricciones con $\mu_i \to 0$, que forman el conjunto
 $\mathcal{E}$, se eliminan las filas y columnas correspondientes de~$K$ mediante las
-matrices de selección de la \hyperref[subsec:eliminacion_K]{sección anterior}, obteniendo
+matrices de selección de la Sección~\ref{subsec:eliminacion_K}, obteniendo
 $\widehat{K} = S K S^T$, de dimensión $n+m+p'$ con
 $p' = p - |\mathcal{E}|$.
 
@@ -751,13 +688,13 @@ En resumen, el procedimiento consta de tres fases:
     \item Continuar iterando con $\widehat{K}$ (en nuestro caso, por 5 iteraciones más).
 \end{enumerate}
 
-Se realizan 5~iteraciones adicionales con $\widehat{K}$ después de la convergencia de~$K$ y se comparan los resultados.
+
 
 La eliminación se hace al final, una vez que el IPM ha convergido, y no durante las
 iteraciones. La razón principal es la simplicidad: el método no cambia en absoluto hasta
 la convergencia, de modo que la eliminación puede añadirse como un paso final a cualquier
 implementación existente. Comparamos esta decisión con la alternativa de eliminar durante
-el IPM en las \hyperref[sec:discusion]{conclusiones}, una vez presentados los resultados.
+el IPM en las conclusiones (Capítulo~\ref{sec:discusion}), una vez presentados los resultados.
 
 \begin{algorithm}[H]
 \caption{IPM con eliminación de filas y columnas de $K$}
@@ -786,6 +723,7 @@ el IPM en las \hyperref[sec:discusion]{conclusiones}, una vez presentados los re
 \end{algorithm}
 
 \begin{algorithm}[H]
+\caption*{\textbf{Algoritmo~\ref{alg:ipm_eliminacion}} (continuación)}
 \begin{algorithmic}
 \algrestore{ipmelim} % <-- reanuda aquí
 \STATE \textbf{Fase 3. Iteraciones adicionales con $\widehat{K}$.}
@@ -802,7 +740,6 @@ el IPM en las \hyperref[sec:discusion]{conclusiones}, una vez presentados los re
 
 % =====================================================================
 
-\phantomsection\label{par:montiel}
 Como mencionamos en la introducción, este trabajo no es el primer intento de reducir el
 efecto del condicionamiento sobre la convergencia del método. En particular, el trabajo de
 Montiel~\cite{MontielGonzalez2023} fue la motivación para retomar el problema. La diferencia está en
@@ -832,6 +769,6 @@ depende del espectro de $K$. Nosotros resolvemos cada sistema con un método dir
 lo resuelve de una vez; su costo no depende del condicionamiento, pero su precisión sí,
 como mencionamos en \eqref{eq:error_maquina}.
 
-Queda ponerla a prueba, y a eso dedicamos el \hyperref[sec:experimentos]{siguiente capítulo}.
+Queda ponerla a prueba, y a eso dedicamos el Capítulo~\ref{cap:resultados}.
 
 

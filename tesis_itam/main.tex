@@ -47,6 +47,9 @@
 \captionsetup{skip=8pt}
 \usepackage{algorithm}
 \usepackage{algcompatible}
+% Separación mínima entre renglones con fracciones o matrices en los algoritmos
+\usepackage{etoolbox}
+\AtBeginEnvironment{algorithmic}{\setlength{\lineskip}{5pt}\setlength{\lineskiplimit}{5pt}}
 % algoritmos en español
 \floatname{algorithm}{Algoritmo}
 \algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
@@ -77,13 +80,10 @@
 \definecolor{Rosa}{HTML}{D6337F}  % borradores
 \newcommand{\falta}[1]{{\color{red}\footnotesize\textsf{[FALTA: #1]}}}
 
-\usepackage[
-  colorlinks=false,
-  linkbordercolor={0 0 1},
-  citebordercolor={0 0.6 0},
-  urlbordercolor={0 0 1},
-  linktoc=all
-]{hyperref}
+\usepackage[linktoc=all]{hyperref}
+\definecolor{miAzul}{RGB}{13, 33, 161}
+\definecolor{miVerde}{RGB}{65, 123, 90}
+\hypersetup{colorlinks=true, linkcolor=miVerde, urlcolor=miAzul, citecolor=miAzul}
 
 \begin{document}
 	\input{pagTitle}
@@ -100,7 +100,7 @@
 	\input{Chapters/resumen}
 	\clearpage
 	\setcounter{tocdepth}{1}
-	\tableofcontents
+	{\hypersetup{linkcolor=black}\tableofcontents}
 	\cleardoublepage
 	\pagenumbering{arabic}
 

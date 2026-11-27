@@ -1,8 +1,8 @@
 % !TEX root = ../main.tex
-\chapter{Resultados}\label{cap:resultados}
-\section{Metodología}\label{sec:experimentos}
+\chapter{Metodología y resultados}\label{cap:resultados}
+\section{Metodología}
 
-En esta sección describiremos la estrategia computacional para la heurística propuesta al final del \hyperref[subsec:heuristica]{capítulo anterior}. La metodología será la siguiente:
+En esta sección describiremos la estrategia computacional para la heurística propuesta al final del capítulo anterior (Sección~\ref{subsec:heuristica}). La metodología será la siguiente:
 \renewcommand{\labelenumii}{\theenumi.\arabic{enumii}}
 \begin{enumerate}
     \item \textbf{Problemas de prueba y solución de referencia.} Construiremos una solución de referencia (Sección~\ref{sec:paso1}):
@@ -155,17 +155,14 @@ Los dígitos resaltados indican dónde $f^*$ diverge del valor publicado.
 \subsection{Paso 1.2: Clasificación de referencia (Clarabel)}\label{sec:paso12}
 
 La función \texttt{solve\_problem} nos proporciona la solución primal~$x^*$, los multiplicadores duales de desigualdad~$\mu^*$ y de igualdad~$\lambda^*$, además del valor objetivo reportado anteriormente~$f^*$.
-Dicha función, desafortunadamente, no proporciona información sobre dichos valores durante las iteraciones del método, entonces sí debemos tomar en cuenta que el criterio para determinar que $\mu_i \to 0$ será algo arbitrario, pero con justificación.
+Dicha función, desafortunadamente, no proporciona información sobre dichos valores durante las iteraciones del método, entonces sí debemos tomar en cuenta que el criterio para determinar que $\mu_i \to 0$ siempre será un poco a ciegas, pero con justificación.
 Recordemos que, por la condición de complementariedad, al menos uno de los dos es cero en la solución óptima.
 Cuando exactamente uno de los dos términos de la condición es cero, no solo se satisface la condición de complementariedad, sino que la complementariedad es estricta.
 
 Para clasificar, usaremos el cociente $z_i^*/\mu_i^*$: si $z_i^*/\mu_i^* > 100$, la holgura domina y $\mu_i \to 0$ (restricción inactiva); si $z_i^*/\mu_i^* < \frac{1}{100}$, el dual domina y $z_i \to 0$ (restricción activa).
 Para las restricciones con cociente entre $\frac{1}{100}$ y $100$, se considerarán demasiado ambiguas y no se eliminarán. La ventaja de utilizar el cociente es que compara $z_i^*$ y $\mu_i^*$ entre sí, en lugar de depender de un umbral absoluto sobre la magnitud de alguno de los dos.
 
-Adelanto al lector que al examinar los cocientes $z_i^*/\mu_i^*$ de las 869~restricciones totales de los 9~problemas, se observará una separación natural que nos permite definir este criterio.
-El cociente más alto debajo de 100 es $\approx 40$, mientras que el cociente más bajo por arriba de 100 es de magnitud $\approx 105$. En total, solo 7~restricciones de 869 son de magnitudes que consideramos demasiado ambiguas para decir con certeza que $\mu_i \to 0$.
-
-La Figura~\ref{fig:ratio_separation} muestra los 869~cocientes ordenados de menor a mayor. La separación entre las restricciones activas ($z_i^*/\mu_i^* < \frac{1}{100}$) e inactivas ($z_i^*/\mu_i^* > 100$) es clara; la zona ambigua (sombreada) contiene solo 7~restricciones.
+La Figura~\ref{fig:ratio_separation} muestra los 869~cocientes $z_i^*/\mu_i^*$ de los 9~problemas, ordenados de menor a mayor. Se observa una separación natural que nos permite definir este criterio: el cociente más alto por debajo de 100 es $\approx 40$, mientras que el más bajo por encima de 100 es $\approx 105$. La separación entre las restricciones activas ($z_i^*/\mu_i^* < \frac{1}{100}$) e inactivas ($z_i^*/\mu_i^* > 100$) es clara; la zona ambigua (sombreada) contiene solo 7~restricciones, de magnitudes que consideramos demasiado ambiguas para decir con certeza que $\mu_i \to 0$.
 
 \begin{figure}[ht]
 \centering
@@ -243,7 +240,7 @@ Eliminadas: restricciones que se eliminan al converger el IPM con~$K$. \\ \%: po
 \end{table}
 
 QPCBLEND identifica el 75\% (50 de 67).
-Sin embargo, es preferible ser conservador a marcar una restricción de manera incorrecta; \hyperref[sec:analisis_criterios]{más adelante} vemos qué impide marcar las restantes.
+Sin embargo, es preferible ser conservador a marcar una restricción de manera incorrecta; en la Sección~\ref{sec:analisis_criterios} vemos qué impide marcar las restantes.
 La Figura~\ref{fig:tres_casos} muestra tres restricciones de QPCBLEND: una que se elimina (a), una clasificada por Clarabel con $\mu_i \to 0$ pero que no marcamos nosotros en la heurística (b), y una activa (c).
 En la segunda, al detenerse el IPM, $\mu_i$ y $z_i$ aún son demasiado cercanos para marcarlos según los criterios establecidos.
 
@@ -350,7 +347,6 @@ Los dígitos resaltados indican dónde $f^*$ diverge del valor publicado.
 Ambos sistemas alcanzan la misma precisión: los valores de $f^*$ coinciden en todos los dígitos que reportamos (la mayor diferencia es de $4\times10^{-12}$, en QPCBLEND) y la norma KKT es prácticamente la misma. La ventaja es llegar al mismo óptimo con un sistema más pequeño y mejor condicionado.
 
 \subsection{Paso 5: Problemas de NETLIB}\label{sec:paso5}
-\label{sec:netlib}
 
 Para ver qué pasa en problemas más grandes y peor condicionados, usamos los problemas de la colección NETLIB~\cite{Gay1985netlib}\footnote{Archivos \texttt{.mat}: SuiteSparse Matrix Collection, grupo LPnetlib~\cite{DavisHu2011}, \href{https://sparse.tamu.edu/LPnetlib}{sparse.tamu.edu/LPnetlib}.} que utilizó Montiel~\cite{MontielGonzalez2023} en su tesis sobre precondicionadores para el IPM. Esto nos permite, además, complementar su enfoque con el nuestro.
 
@@ -360,7 +356,7 @@ Los problemas de NETLIB originalmente son de programación lineal. Siguiendo a M
 \]
 es decir, $Q = 2I$, $F = I$ y $d = 0$.
 Así, cada variable tiene su propia restricción de desigualdad y $p = n$.
-A diferencia de Montiel, quien toma $b = 0$, nosotros usamos el~$b$ original de cada problema. Con $b = 0$, en muchos de ellos la solución es $x^* = 0$, todas las restricciones son activas y no hay ninguna $\mu_i \to 0$ que eliminar (véase el \hyperref[app:netlib_b0]{apéndice}). Usamos la misma tolerancia ($\|\text{KKT}\|_\infty < 10^{-6}$), el mismo máximo de 100~iteraciones y casi el mismo punto inicial, con $x = (1,\dots,1)^T \in \mathbb{R}^n$, $\lambda = \mathbf{0}_m$ y $\mu = e$. Solo cambia $z$, que nosotros iniciamos en $e$ y Montiel en $Fx - d + \frac{1}{2}e$, que puede tener componentes negativas.
+A diferencia de Montiel, quien toma $b = 0$, nosotros usamos el~$b$ original de cada problema. Con $b = 0$, en muchos de ellos la solución es $x^* = 0$, todas las restricciones son activas y no hay ninguna $\mu_i \to 0$ que eliminar (véase el Apéndice~\ref{app:netlib_b0}). Usamos la misma tolerancia ($\|\text{KKT}\|_\infty < 10^{-6}$), el mismo máximo de 100~iteraciones y casi el mismo punto inicial, con $x = (1,\dots,1)^T \in \mathbb{R}^n$, $\lambda = \mathbf{0}_m$ y $\mu = e$. Solo cambia $z$, que nosotros iniciamos en $e$ y Montiel en $Fx - d + \frac{1}{2}e$, que puede tener componentes negativas.
 De los 20~problemas de Montiel tenemos~18, ya que no contamos con NESM ni SCSD8.
 
 % TABLE NETLIB 1
@@ -399,7 +395,7 @@ STOCFOR1 & 165 & 117 & 110/110 & 100\% & 0 \\
 $\mu\to0$: restricciones inactivas según Clarabel. $p = n$ en todos los problemas.
 \end{table}
 
-Los criterios los ajustamos solo con los 9~problemas anteriores, así que NETLIB sirve como prueba independiente. En los 18~problemas la heurística no marca ninguna restricción que no debería (utilizando Clarabel de referencia otra vez), y en 15 identifica más del 90\% de las restricciones con $\mu_i \to 0$.
+Los criterios los ajustamos solo con los 9~problemas anteriores, así que NETLIB sirve como prueba independiente. En los 18~problemas (Tabla~\ref{tab:netlib}) la heurística no marca ninguna restricción que no debería (utilizando Clarabel de referencia otra vez), y en 15 identifica más del 90\% de las restricciones con $\mu_i \to 0$.
 Sin embargo, observamos tres excepciones:
 \begin{itemize}
     \item KB2 (42\%). Cuando converge el IPM, 32 restricciones todavía tienen $z_i \approx \mu_i$, y solo se separan en las iteraciones adicionales.
@@ -422,8 +418,8 @@ En cambio, en la mayoría de los demás vemos que $\kappa_1(\widehat{K}) \approx
 \end{itemize}
 SCTAP2 y SCTAP3 no los revisamos por tener dimensiones grandes.
 
-Tras las 5~iteraciones adicionales con~$\widehat{K}$, la norma KKT es menor a $10^{-9}$ en todos los problemas, y $f^*$ coincide con el que obtenemos con~$K$ (diferencia relativa menor que $10^{-11}$). La Tabla~\ref{tab:netlib_completa} del \hyperref[app:netlib_completa]{apéndice} reporta la detección, $\kappa_1$ y la norma KKT de cada problema.
-Como vimos en el \hyperref[par:montiel]{capítulo anterior}, Montiel reduce el sistema hasta la dimensión $n+m$, con matriz~$\widehat{G}$, y lo resuelve con MINRES y tres precondicionadores, mientras que nosotros nos quedamos en $n+m+p$ y usamos un método directo.
+Tras las 5~iteraciones adicionales con~$\widehat{K}$, la norma KKT es menor a $10^{-9}$ en todos los problemas, y $f^*$ coincide con el que obtenemos con~$K$ (diferencia relativa menor que $10^{-11}$). La Tabla~\ref{tab:netlib_completa}, en el Apéndice~\ref{app:netlib_completa}, reporta la detección, $\kappa_1$ y la norma KKT de cada problema.
+Como vimos en el capítulo anterior (Sección~\ref{sec:construccion}), Montiel reduce el sistema hasta la dimensión $n+m$, con matriz~$\widehat{G}$, y lo resuelve con MINRES y tres precondicionadores, mientras que nosotros nos quedamos en $n+m+p$ y usamos un método directo.
 Montiel no reporta números de condición, así que corrimos su código en MATLAB, sin modificarlo, sobre nuestros problemas con el vector~$b$ original. Llamamos $K_M$ a su matriz de dimensión $n+m$. La Tabla~\ref{tab:montiel_kappa} compara su condicionamiento con el de $K$ y $\widehat{K}$, con su precondicionador de Rees y Greif. Con los otros dos precondicionadores los resultados son parecidos. No incluimos HS21, HS35 ni QPCBLEND\footnote{En HS21 y HS35 no hay restricciones de igualdad y su precondicionador no está definido. En QPCBLEND su punto inicial tiene $z_i < 0$ en algunas restricciones y su código no converge.}.
 
 % TABLE MONTIEL
@@ -567,11 +563,13 @@ NETLIB & $\mu_i \to 0$ & 408 &  5 & 37442 & 0 & 108 \\
 Contamos todas las iteraciones del IPM. Clasificación de referencia de Clarabel. NETLIB no contiene SCTAP2 ni SCTAP3.
 \end{table}
 
-En las restricciones con $\mu_i \to 0$, casi siempre el único criterio que falla es el~3. Los otros cuatro ya se cumplen, y solo falta que $\mu_i z_i$ sea suficientemente pequeño. Por ejemplo, en los problemas de prueba hay 762 restricciones con $\mu_i \to 0$ y, en total, la heurística no marca 30. De esas 30, 17 cumplen los cinco criterios, pero solo en la última iteración, así que la ventana (2 de las últimas 4) no alcanza a confirmarlas.
+En las restricciones con $\mu_i \to 0$, casi siempre el único criterio que falla es el~3. Los otros cuatro ya se cumplen, y solo falta que $\mu_i z_i$ sea suficientemente pequeño. Por ejemplo, en los problemas de prueba hay 762 restricciones con $\mu_i \to 0$ y, en total, la heurística no marca 30. De esas 30, 17 cumplen los cinco criterios, pero solo en la última iteración, así que la ventana (2 de las últimas 4) no alcanza a confirmarlas. La Tabla~\ref{tab:culpables}, en el Apéndice~\ref{app:culpables}, desglosa problema por problema qué criterios fallan en la última iteración.
 
 En las restricciones activas, en cambio, casi nunca falla un solo criterio, sino varios a la vez. Los criterios 1, 2 y 4 nunca detienen por sí solos a una restricción activa. Las excepciones son los criterios 3 y 5. El criterio~3 detiene por sí solo a una restricción activa 114~veces, en iteraciones en las que $\mu_i z_i$ todavía es grande. El criterio~5 lo hace 9~veces, y en esas iteraciones $\mu_i < z_i$ es lo único que evita un error. Por eso lo mantenemos, aunque en la Tabla~\ref{tab:ablacion} quitarlo no cause errores.
 
 Algo parecido ocurre con la ventana de 4 iteraciones que utilizamos. Si marcamos una restricción en cuanto cumple los cinco criterios en una sola iteración, en los 27~problemas tampoco hay errores y se identifican más restricciones, 17 más en los 9~problemas de prueba y 204 más en NETLIB. El caso más claro es SCAGR7, que pasa de 0 a 157 de 172. La norma KKT final no cambia. En estos problemas la ventana no fue necesaria, pero la mantenemos porque protege contra restricciones que cumplan los criterios por casualidad en una sola iteración.
+
+También probamos cambiar los umbrales de los criterios 1 y 2, con el criterio~1 entre $-0.001$ y $-0.5$ y el de Tapia entre $0.5$ y $0.99$. En ninguna combinación hay errores en los 25~problemas (sin SCTAP2 ni SCTAP3). El umbral de Tapia casi no cambia el resultado, pero el del criterio~1 sí. Con $-0.001$ identificamos el 86.7\% de las restricciones con $\mu_i \to 0$ en los problemas HS/MM y el 81.4\% en NETLIB. Con nuestro valor, $-0.03$, identificamos el 96.1\% y el 90.5\%, y relajarlo hasta $-0.5$ solo sube estos porcentajes a 97.5\% y 92.4\%.
 
 En resumen, los criterios 1 y 5 son los que separan las restricciones con $\mu_i \to 0$ de las activas. El indicador de Tapia por sí solo marca de más, y los criterios 3 y 4 solo indican que el método está cerca de converger. Ninguno basta por sí solo, pero juntos no marcan ninguna restricción activa en los 27~problemas. Muchas de las restricciones con $\mu_i \to 0$ que no marcamos cumplen los cinco criterios solo en la última iteración, y la ventana no alcanza a confirmarlas.
 
