@@ -39,6 +39,8 @@
 *.pdf
 # ...except the thesis figures, which are source files
 !figures/*.pdf
+!tesis_itam/Figures/*.pdf
+!tesis_itam/imgs/*.pdf
 
 # ---- Editor / tooling ----
 # Build folder created by the LaTeX Workshop-style extension

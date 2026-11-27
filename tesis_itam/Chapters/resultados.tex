@@ -1,0 +1,578 @@
+% !TEX root = ../main.tex
+\chapter{Resultados}\label{cap:resultados}
+\section{Metodología}\label{sec:experimentos}
+
+En esta sección describiremos la estrategia computacional para la heurística propuesta al final del \hyperref[subsec:heuristica]{capítulo anterior}. La metodología será la siguiente:
+\renewcommand{\labelenumii}{\theenumi.\arabic{enumii}}
+\begin{enumerate}
+    \item \textbf{Problemas de prueba y solución de referencia.} Construiremos una solución de referencia (Sección~\ref{sec:paso1}):
+    \begin{enumerate}
+        \item \textbf{Verificación contra un solver independiente.} Compararemos la precisión de nuestros resultados del IPM contra un solver independiente (Clarabel) y contra los valores publicados en la literatura, usando 9~problemas provenientes de dos fuentes: Maros \& Meszaros (MM)~\cite{marosmeszaros1999}\footnote{Archivos \texttt{.mat}: \href{https://github.com/YimingYAN/QP-Test-Problems}{github.com/YimingYAN/QP-Test-Problems}.} y Hock \& Schittkowski (HS)~\cite{hock1981} (Tabla~\ref{tab:benchmark_problems} y Sección~\ref{sec:paso11}).
+
+        \item \textbf{Clasificación de referencia (Clarabel).} Con la solución de Clarabel, identificaremos cuáles $\mu_i$ tienden a cero; esta será nuestra referencia (Sección~\ref{sec:paso12}).
+    \end{enumerate}
+    \item \textbf{Detección de $\mu_i \to 0$.} Aplicaremos los cinco criterios durante el IPM y veremos si las restricciones que marca el método coinciden con las de Clarabel (Sección~\ref{sec:paso2}).
+    \item \textbf{Condicionamiento de $\widehat{K}$.} Eliminaremos esas filas y columnas para obtener un sistema recortado $\widehat{K}$ con mejor condicionamiento (Sección~\ref{sec:paso3}).
+    \item \textbf{Precisión de $f^*$ con $\widehat{K}$.} Usaremos $\widehat{K}$ para continuar iterando y compararemos la solución con la que se obtiene al seguir iterando con~$K$ (Sección~\ref{sec:paso4}).
+    \item \textbf{Problemas de NETLIB.} Aplicaremos el método a algunos problemas de dimensiones mayores y compararemos contra el trabajo de Montiel~\cite{MontielGonzalez2023}, contrastando con el uso de precondicionadores (Sección~\ref{sec:paso5}).
+    \item \textbf{Un análisis más a fondo de los criterios.} Por último, analizaremos cómo afecta cada criterio a nuestros resultados y a la eliminación de restricciones (Sección~\ref{sec:analisis_criterios}).
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+% NO SE IMPRIME. "Recordatorio del problema": repite \eqref{P1} y el sistema K de
+% main.tex. Al unir, sustituir por referencias en vez de reescribirlos.
+%
+% \subsection{Recordatorio del problema}
+% \falta{al unir: este recordatorio repite \eqref{P1} y el sistema $K$ de main.tex. Sustituir por referencias a \texttt{P1} y \texttt{eq:KKT\_reduced} en vez de reescribirlos, o dejarlo muy abreviado}
+%
+% Nuestro problema tiene la estructura
+% \begin{equation}
+% \begin{aligned}
+% \min_{x \in \mathbb{R}^n}\quad & \frac{1}{2}\,x^T Q x + c^T x \\
+% \text{s.a.}\quad & Ax - b = \mathbf{0}_m, \\
+% \quad & Fx - d \ge \mathbf{0}_p \\
+% \end{aligned}
+% \tag{P1}
+% \end{equation}
+% donde $f(x) = \tfrac{1}{2} x^T Q x + c^T x$, $g(x)=Fx-d$ y $h(x)=Ax-b$, y adicionalmente tiene las siguientes características:
+% \[
+% \begin{aligned}
+% & Q \in \mathbb{R}^{n \times n}, \text{ simétrica y } Q \text{ es definida positiva, i.e. }  Q \succ 0, \quad c \in \mathbb{R}^{n}, \\[1mm]
+% & A \in \mathbb{R}^{m \times n}, \ \operatorname{rank}(A) = m, \quad b \in \mathbb{R}^{m}, \ m \le n, \\[1mm]
+% & F \in \mathbb{R}^{p \times n}, \quad d \in \mathbb{R}^{p}
+% \end{aligned}
+% \]
+%
+% \medskip
+%
+% Las holguras son $z = Fx - d \in \mathbb{R}^p$ ($z \ge \mathbf{0}_p$), los multiplicadores $\lambda\in\mathbb{R}^m$ para igualdad y $\mu\in\mathbb{R}^p$ ($\mu\ge\mathbf{0}_p$) para desigualdad. Complementariedad: $\mu_j z_j = 0$ para todo $j$.
+%
+% \medskip
+%
+% Con $D_\mu = \operatorname{diag}(\mu)$, $D_z = \operatorname{diag}(z)$, y el cambio de variable $D_\mu^{-1}\delta_\mu$, el sistema reducido ($n+m+p$) que resolvemos cada iteración es:
+%
+% \begin{equation}
+% \underbrace{
+% \begin{pmatrix}
+% Q & -A^T & -F^T D_\mu \\
+% -A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} \\
+% - D_\mu F & \mathbf{0}_{p \times m} & - D_z D_\mu
+% \end{pmatrix}}_K
+% \begin{pmatrix}
+% \delta_x \\[1mm]
+% \delta_\lambda \\[1mm]
+% D_\mu^{-1} \delta_\mu
+% \end{pmatrix}
+% =
+% -
+% \underbrace{
+% \begin{pmatrix}
+% Qx + c - A^T \lambda - F^T \mu \\[1mm]
+% - Ax + b \\[1mm]
+% D_\mu(d - Fx) + \tau e
+% \end{pmatrix}}_L
+% \tag{K}
+% \end{equation}
+%
+% Para resolver el sistema $K\delta = -L$ en cada iteración se utiliza \texttt{scipy.linalg.solve}, que maneja de forma robusta sistemas cercanos a la singularidad emitiendo un aviso cuando el condicionamiento es alto.
+% \falta{enlazar con el párrafo de main.tex donde se explica que usamos un método directo y no iterativo, a diferencia de Montiel}
+% ---------------------------------------------------------------------------
+
+% =====================================================================
+\section{Problemas de prueba y solución de referencia}\label{sec:paso1}
+% =====================================================================
+
+Los valores de referencia de los problemas HS son analíticos (del libro); los de MM son los que reportan los autores (obtenidos con el solver BPMPD~\cite{Meszaros1999bpmpd}).
+Los valores publicados de MM no tienen más dígitos de precisión que lo reportado a continuación.
+
+% TABLE 1
+\begin{table}[H]
+\centering
+\caption{Problemas de prueba y valores de referencia.}
+\label{tab:benchmark_problems}
+\begin{tabular}{lrrr r l}
+\toprule
+Problema & $n$ & $m$ & $p$ & $f^*$ publicado & Fuente \\
+\midrule
+TAME     &   2 &  1 &   2 &  $0$             & MM \\
+HS21     &   2 &  0 &   5 & $-99.96$        & HS \\
+HS35     &   3 &  0 &   4 &  $\frac{1}{9}$          & HS \\[3pt]
+HS53     &   5 &  3 &  10 &  $\frac{176}{43}$       & HS \\
+DUAL1    &  85 &  1 & 170 &  $0.03501297$   & MM \\
+DUAL2    &  96 &  1 & 192 &  $0.03373368$   & MM \\
+DUAL3    & 111 &  1 & 222 &  $0.13575584$   & MM \\
+DUAL4    &  75 &  1 & 150 &  $0.74609084$   & MM \\
+QPCBLEND$^{*}$ &  83 & 43 & 114 & $-0.00784254$   & MM \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\footnotesize
+$^{*}$QPCBLEND no cumple la independencia lineal de las restricciones activas que supusimos en la Sección~\ref{subsec:casos_mu_z}; lo incluimos para ver qué pasa fuera de esa hipótesis.
+\end{table}
+
+
+Los experimentos se ejecutan en un MacBook Pro con procesador Intel Core i5-6360U a 2.0\,GHz, 8\,GB de RAM, macOS~12.7, Python~3.14, NumPy~2.4 y SciPy~1.17. La aritmética es de punto flotante IEEE~754 de doble precisión ($\varepsilon_{\text{mach}} \approx 2.2 \times 10^{-16}$).
+
+\subsection{Paso 1.1: Verificación contra un solver independiente}\label{sec:paso11}
+
+%Desafortunadamente, los resultados de referencia no incluyen los valores del vector $\mu$; lo cual quisiéramos utilizar para comparar con los resultados de nuestro IPM.
+%Sin embargo, podemos aprovechar utilizar un solver independiente que nos arroje para obtener datos tales como la holgura $z^*$ y el multiplicador dual $\mu^*$.
+%Al final, estamos diciendo que lo que estamos buscando averiguar es cuáles $\mu_i$ realmente tienden a cero, a partir de los resultados de un solver independiente.
+
+El solver independiente escogido para este objetivo fue Clarabel~\cite{GoulartChen2024}.
+
+Dicho solver se destaca por atacar los problemas de precisión numérica combinando una factorización $LDL^T$ (análoga a Cholesky, pero no requiere que la matriz sea definida positiva) y el esquema predictor-corrector de Mehrotra para resolver el sistema KKT de forma estable y acelerar su convergencia. Además, es de código abierto (\textit{open-source}) y es accesible desde Python a través de la librería \texttt{qpsolvers}.
+
+Verificamos que la solución de Clarabel coincide con los valores publicados (Tabla~\ref{tab:clarabel_oracle}). Utilizando \texttt{solve\_problem} de \texttt{qpsolvers}, las diferencias son del orden de $10^{-9}$ o menos:
+
+% TABLE 2a
+\begin{table}[H]
+\centering
+\caption{Verificación: Clarabel frente a valores publicados.}
+\label{tab:clarabel_oracle}
+\begin{tabular}{l r r r}
+\toprule
+Problema & $f^*$(Clarabel) & $f^*$(publicado) & $|\text{dif}|$ \\
+\midrule
+TAME     &  $0.0000000000$ &  $0.0000000000$ & $0$ \\
+HS21     & $-99.9$\hldig{599999991} & $-99.9$\hldig{600000000} & $8.9\times10^{-10}$ \\
+HS35     &  $0.11111111$\hldig{83} &  $0.11111111$\hldig{11} & $7.2\times10^{-9}$ \\
+HS53     &  $4.0930232558$ &  $4.0930232558$ & $8.9\times10^{-16}$ \\
+DUAL1    &  $0.03501296$\hldig{88} &  $0.03501296$\hldig{60} & $2.8\times10^{-9}$ \\
+DUAL2    &  $0.033733676$\hldig{2} &  $0.033733676$\hldig{0} & $2.4\times10^{-10}$ \\
+DUAL3    &  $0.1357558$\hldig{379} &  $0.1357558$\hldig{400} & $2.1\times10^{-9}$ \\
+DUAL4    &  $0.74609084$\hldig{19} &  $0.74609084$\hldig{00} & $1.9\times10^{-9}$ \\
+QPCBLEND & $-0.00784254$\hldig{20} & $-0.00784254$\hldig{09} & $1.1\times10^{-9}$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\footnotesize
+Los dígitos resaltados indican dónde $f^*$ diverge del valor publicado.
+\end{table}
+
+\subsection{Paso 1.2: Clasificación de referencia (Clarabel)}\label{sec:paso12}
+
+La función \texttt{solve\_problem} nos proporciona la solución primal~$x^*$, los multiplicadores duales de desigualdad~$\mu^*$ y de igualdad~$\lambda^*$, además del valor objetivo reportado anteriormente~$f^*$.
+Dicha función, desafortunadamente, no proporciona información sobre dichos valores durante las iteraciones del método, entonces sí debemos tomar en cuenta que el criterio para determinar que $\mu_i \to 0$ será algo arbitrario, pero con justificación.
+Recordemos que, por la condición de complementariedad, al menos uno de los dos es cero en la solución óptima.
+Cuando exactamente uno de los dos términos de la condición es cero, no solo se satisface la condición de complementariedad, sino que la complementariedad es estricta.
+
+Para clasificar, usaremos el cociente $z_i^*/\mu_i^*$: si $z_i^*/\mu_i^* > 100$, la holgura domina y $\mu_i \to 0$ (restricción inactiva); si $z_i^*/\mu_i^* < \frac{1}{100}$, el dual domina y $z_i \to 0$ (restricción activa).
+Para las restricciones con cociente entre $\frac{1}{100}$ y $100$, se considerarán demasiado ambiguas y no se eliminarán. La ventaja de utilizar el cociente es que compara $z_i^*$ y $\mu_i^*$ entre sí, en lugar de depender de un umbral absoluto sobre la magnitud de alguno de los dos.
+
+Adelanto al lector que al examinar los cocientes $z_i^*/\mu_i^*$ de las 869~restricciones totales de los 9~problemas, se observará una separación natural que nos permite definir este criterio.
+El cociente más alto debajo de 100 es $\approx 40$, mientras que el cociente más bajo por arriba de 100 es de magnitud $\approx 105$. En total, solo 7~restricciones de 869 son de magnitudes que consideramos demasiado ambiguas para decir con certeza que $\mu_i \to 0$.
+
+La Figura~\ref{fig:ratio_separation} muestra los 869~cocientes ordenados de menor a mayor. La separación entre las restricciones activas ($z_i^*/\mu_i^* < \frac{1}{100}$) e inactivas ($z_i^*/\mu_i^* > 100$) es clara; la zona ambigua (sombreada) contiene solo 7~restricciones.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/fig_ratio_separation.pdf}
+\caption{Cocientes $z_i^*/\mu_i^*$ de las 869~restricciones de los 9~problemas, ordenados de menor a mayor. La zona sombreada ($\frac{1}{100} \le z_i^*/\mu_i^* \le 100$) contiene solo 7~restricciones.}
+\label{fig:ratio_separation}
+\end{figure}
+
+% TABLE 2b
+\begin{table}[H]
+\centering
+\caption{Clasificación de restricciones según el cociente $z_i^*/\mu_i^*$ (Clarabel).}
+\label{tab:clarabel_classification}
+\begin{tabular}{l r r r r}
+\toprule
+Problema & $p$ & $\mu_i\to0$ & $z_i\to0$ & \% $\mu_i\to0$ \\
+\midrule
+TAME     &   2 &   2 &   0 & 100\% \\
+HS21     &   5 &   4 &   1 &  80\% \\
+HS35     &   4 &   3 &   1 &  75\% \\
+HS53     &  10 &  10 &   0 & 100\% \\
+DUAL1    & 170 & 147 &  23 &  86\% \\
+DUAL2    & 192 & 188 &   4 &  98\% \\
+DUAL3    & 222 & 205 &  17 &  92\% \\
+DUAL4    & 150 & 136 &  14 &  91\% \\
+QPCBLEND & 114 &  67 &  47 &  59\% \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\footnotesize
+$\mu\to0$: restricciones con $z_i^*/\mu_i^* > 100$. \% del total = $\mu\to0$ / $p$.
+\end{table}
+
+% =====================================================================
+\section{Resultados y discusión}
+% =====================================================================
+
+Aplicamos los cinco criterios en cada iteración del IPM y, al converger, marcamos las restricciones que los cumplieron en al menos 2 de las últimas 4.
+Evaluamos tres aspectos: si el método marca correctamente las restricciones con $\mu_i \to 0$, cómo cambia el condicionamiento de~$\widehat{K}$, y si las iteraciones adicionales con $\widehat{K}$ mejoran la solución. En estos 9~problemas usamos la tolerancia $\varepsilon_{\text{tol}} = 10^{-7}$.
+Después repetimos el proceso con los problemas de NETLIB, que son de mayor dimensión, y al final analizamos más a fondo el papel de cada criterio en estos resultados.
+
+\subsection{Paso 2: Detección de \texorpdfstring{$\mu_i \to 0$}{μᵢ → 0}}\label{sec:paso2}
+
+Utilizando los cinco criterios de la Tabla~\ref{tab:detection_criteria}, el método no marca ninguna restricción como $\mu_i \to 0$ cuando no lo es (utilizando como referencia los resultados de la tabla~\ref{tab:clarabel_classification}).
+
+% TABLE 3
+\begin{table}[H]
+\centering
+\caption{Detección del IPM (5 criterios) frente a clasificación de Clarabel.}
+\label{tab:ipm_detection}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r r r}
+\toprule
+         & & \multicolumn{1}{c}{Clarabel} & \multicolumn{3}{c}{Nuestro IPM} & \\
+\cmidrule(lr){3-3} \cmidrule(lr){4-6}
+Problema & Iter($K$) & $\mu_i\!\to\!0$ & Eliminadas & \% & Err. & $\|x-x^*\|_\infty$ \\
+\midrule
+TAME     &  6 &   2 &   2 & 100\% & 0 & $1.1\times10^{-16}$ \\
+HS21     & 11 &   4 &   4 & 100\% & 0 & $8.7\times10^{-8}$ \\
+HS35     &  7 &   3 &   3 & 100\% & 0 & $5.6\times10^{-8}$ \\
+HS53     &  8 &  10 &  10 & 100\% & 0 & $2.2\times10^{-11}$ \\
+DUAL1    & 15 & 147 & 140 &  95\% & 0 & $3.8\times10^{-5}$ \\
+DUAL2    & 13 & 188 & 185 &  98\% & 0 & $1.0\times10^{-5}$ \\
+DUAL3    & 14 & 205 & 202 &  99\% & 0 & $2.5\times10^{-5}$ \\
+DUAL4    & 12 & 136 & 136 & 100\% & 0 & $1.8\times10^{-5}$ \\
+QPCBLEND & 22 &  67 &  50 &  75\% & 0 & $6.0\times10^{-5}$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\footnotesize
+Eliminadas: restricciones que se eliminan al converger el IPM con~$K$. \\ \%: porcentaje de las que tienen $\mu_i \to 0$ según Clarabel. \\ Err.: eliminadas que según Clarabel no tienen $\mu_i \to 0$.
+\end{table}
+
+QPCBLEND identifica el 75\% (50 de 67).
+Sin embargo, es preferible ser conservador a marcar una restricción de manera incorrecta; \hyperref[sec:analisis_criterios]{más adelante} vemos qué impide marcar las restantes.
+La Figura~\ref{fig:tres_casos} muestra tres restricciones de QPCBLEND: una que se elimina (a), una clasificada por Clarabel con $\mu_i \to 0$ pero que no marcamos nosotros en la heurística (b), y una activa (c).
+En la segunda, al detenerse el IPM, $\mu_i$ y $z_i$ aún son demasiado cercanos para marcarlos según los criterios establecidos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig_mu_z_tres_casos.pdf}
+\caption{$\mu_i$ (continua) y $z_i$ (punteada) por iteración en tres restricciones de QPCBLEND. Los puntos indican las iteraciones en que se cumplen los cinco criterios.}
+\label{fig:tres_casos}
+\end{figure}
+
+\subsection{Paso 3: Condicionamiento de \texorpdfstring{$\widehat{K}$}{K̂}}\label{sec:paso3}
+
+En la Tabla~\ref{tab:conditioning} se muestran los números de condición de $K$ y $\widehat{K}$, al converger y tras 5~iteraciones adicionales.
+
+% TABLE 4
+\begin{table}[H]
+\centering
+\caption{Condicionamiento de $K$ frente a $\widehat{K}$.}
+\label{tab:conditioning}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{l r r r r r}
+\toprule
+ & & \multicolumn{2}{c}{Al converger} & \multicolumn{2}{c}{Tras 5 iteraciones adicionales} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6}
+Problema & \% eliminación & $\kappa_1(K)$ & $\kappa_1(\widehat{K})$ & $\kappa_1(K)$ & $\kappa_1(\widehat{K})$ \\
+\midrule
+TAME       & 100\% & $2.56\times10^{9}$ & $5.00\times10^{0}$ & $2.56\times10^{19}$ & $5.00\times10^{0}$ \\
+HS21       & 80\% & $3.50\times10^{8}$ & $7.50\times10^{1}$ & $3.38\times10^{18}$ & $7.50\times10^{1}$ \\
+HS35       & 75\% & $3.29\times10^{9}$ & $7.81\times10^{1}$ & $2.74\times10^{19}$ & $7.81\times10^{1}$ \\
+HS53       & 100\% & $2.49\times10^{9}$ & $1.28\times10^{2}$ & $2.49\times10^{19}$ & $1.28\times10^{2}$ \\
+DUAL1     & 82\% & $2.73\times10^{13}$ & $1.33\times10^{12}$ & $4.24\times10^{20}$ & $7.94\times10^{19}$ \\
+DUAL2     & 96\% & $2.86\times10^{14}$ & $8.68\times10^{11}$ & $1.62\times10^{23}$ & $3.66\times10^{21}$ \\
+DUAL3     & 91\% & $7.51\times10^{13}$ & $1.43\times10^{12}$ & $1.95\times10^{19}$ & $1.83\times10^{18}$ \\
+DUAL4     & 91\% & $6.42\times10^{15}$ & $1.27\times10^{10}$ & $1.14\times10^{21}$ & $1.71\times10^{17}$ \\
+QPCBLEND   & 44\% & $1.77\times10^{11}$ & $1.77\times10^{11}$ & $3.70\times10^{17}$ & $1.85\times10^{17}$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\scriptsize
+Al converger: matriz en el último iterado del IPM con~$K$. Tras 5 iteraciones adicionales: matriz en el punto final.
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig_kappa_mmhs.pdf}
+\caption{$\kappa_1(K)$ y $\kappa_1(\widehat{K})$ al converger y tras 5~iteraciones adicionales. La flecha va de $K$ a $\widehat{K}$.}
+\label{fig:kappa_mmhs}
+\end{figure}
+
+Por lo general, al converger el IPM observamos tres comportamientos. En los problemas pequeños (TAME, HS21, HS35, HS53), la eliminación reduce $K$ a un sistema $\widehat{K}$ de dimensión muy baja (2--8) y $\kappa_1$ disminuye de $\sim\!10^{9}$ a $10^{0}$--$10^{2}$.
+
+En los problemas DUAL, la mejora es grande (por ejemplo DUAL4: de $10^{15}$ a $10^{10}$), pero $\kappa_1(\widehat{K})$ sigue siendo alto. En los problemas DUAL 1–3 quedan en $\widehat{K}$ algunas restricciones con $\mu_i \to 0$ que no marcamos, cuyas filas siguen siendo casi cero. En DUAL4 no queda ninguna; ahí $\kappa_1(\widehat{K})$ es alto porque las filas que quedan mezclan valores de tamaños muy distintos (de ${\sim}10^{-1}$ a ${\sim}10^{-12}$).
+
+En QPCBLEND, vemos que $\kappa_1(\widehat{K}) = \kappa_1(K)$, incluso si eliminamos todas las restricciones con $\mu_i \to 0$ según Clarabel. La causa es otra: en la solución hay 88 restricciones activas (43 igualdades y 45 desigualdades), pero solo 82 son linealmente independientes; las demás son combinación de ellas. Es justo el caso que excluimos en la Sección~\ref{subsec:casos_mu_z}, al suponer que las filas de $A$ y $F_i$ son linealmente independientes, y no se arregla quitando filas de~$K$, porque las restricciones dependientes son activas y se quedan en~$\widehat{K}$.
+
+Finalmente, al seguir iterando, $\kappa_1(K)$ crece muy rápido: en 5~iteraciones pasa de $10^{8}$--$10^{15}$ a $10^{17}$--$10^{23}$ (Figura~\ref{fig:kappa_mmhs}). En los problemas pequeños, $\kappa_1(\widehat{K})$ no cambia; en los DUAL también crece, pero se mantiene por debajo de $\kappa_1(K)$; y en QPCBLEND ambos crecen igual.
+
+Para entender estos tres comportamientos, veamos qué sucede con los valores propios de~$K$. Cada restricción con $\mu_i \to 0$ aporta a~$K$ un valor propio de tamaño ${\sim}\mu_i z_i$, que desaparece al eliminar su fila y su columna, mientras los demás prácticamente no cambian (Sección~\ref{subsec:espectro}). La Figura~\ref{fig:eigenvalues} lo ilustra con un problema representativo de cada comportamiento: en HS21 desaparecen todos los valores propios pequeños, en DUAL2 quedan los de las restricciones que no marcamos. En QPCBLEND quedan, además, los de las restricciones linealmente dependientes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig_eigenvalues_strip.pdf}
+\caption{Los valores propios de $K$ y $\widehat{K}$ al converger, en valor absoluto y en escala logarítmica.}
+\label{fig:eigenvalues}
+\end{figure}
+
+\subsection{Paso 4: Precisión de \texorpdfstring{$f^*$}{f*} con \texorpdfstring{$\widehat{K}$}{K̂}}\label{sec:paso4}
+
+Después de converger, llevamos a cabo 5~iteraciones adicionales con $\widehat{K}$ y, para comparar, las mismas 5 con $K$.
+Es importante recordar que los valores publicados de los problemas DUAL y QPCBLEND fueron obtenidos con un solver y no son analíticos. Por lo tanto, la comparación de la precisión está limitada por el número de dígitos reportados en la referencia original.
+La Tabla~\ref{tab:f_K_vs_Khat} compara los valores de $f^*$ obtenidos con ambos sistemas, junto con la norma KKT de cada uno.
+
+% TABLE 8 (merged: f* with highlighted digits + dimensions)
+\begin{sidewaystable}
+\centering
+\caption{$f^*$ después de 5~iteraciones adicionales con $K$ frente a $\widehat{K}$.}
+\label{tab:f_K_vs_Khat}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r r r r}
+\toprule
+Problema & $\dim(K)$ & $\dim(\widehat{K})$ & $f^*$(pub.) & $f^*$ ($K$) & $f^*$ ($\widehat{K}$) & $\|\text{KKT}\|_\infty$ ($K$) & $\|\text{KKT}\|_\infty$ ($\widehat{K}$) \\
+\midrule
+TAME      &   5 &   3 & $0.0000000000$ & $0.0000000000$ & $0.0000000000$ & $2.0\times10^{-19}$ & $0$ \\
+HS21      &   7 &   3 & $-99.9600000000$ & $-99.9600000000$ & $-99.9600000000$ & $1.1\times10^{-17}$ & $1.1\times10^{-17}$ \\
+HS35      &   7 &   4 & $0.1111111111$ & $0.1111111111$ & $0.1111111111$ & $1.3\times10^{-17}$ & $8.9\times10^{-16}$ \\
+HS53      &  18 &   8 & $4.0930232558$ & $4.0930232558$ & $4.0930232558$ & $4.4\times10^{-16}$ & $4.4\times10^{-16}$ \\
+DUAL1$^*$ & 256 & 116 & $0.0350129660$ & $0.035012965\hldig{7}$ & $0.035012965\hldig{7}$ & $3.6\times10^{-14}$ & $3.4\times10^{-14}$ \\
+DUAL2$^*$ & 289 & 104 & $0.0337336760$ & $0.033733676\hldig{1}$ & $0.033733676\hldig{1}$ & $1.2\times10^{-15}$ & $8.9\times10^{-16}$ \\
+DUAL3$^*$ & 334 & 132 & $0.1357558400$ & $0.1357558\hldig{369}$ & $0.1357558\hldig{369}$ & $7.0\times10^{-11}$ & $6.7\times10^{-11}$ \\
+DUAL4$^*$ & 226 &  90 & $0.7460908400$ & $0.7460908\hldig{418}$ & $0.7460908\hldig{418}$ & $1.1\times10^{-14}$ & $1.1\times10^{-14}$ \\
+QPCBLEND  & 240 & 190 & $-0.0078425409$ & $-0.00784254\hldig{29}$ & $-0.00784254\hldig{29}$ & $1.5\times10^{-10}$ & $1.4\times10^{-10}$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\footnotesize
+$^*$\,Valor publicado no analítico (obtenido con BPMPD).\\
+Los dígitos resaltados indican dónde $f^*$ diverge del valor publicado.
+\end{sidewaystable}
+
+Ambos sistemas alcanzan la misma precisión: los valores de $f^*$ coinciden en todos los dígitos que reportamos (la mayor diferencia es de $4\times10^{-12}$, en QPCBLEND) y la norma KKT es prácticamente la misma. La ventaja es llegar al mismo óptimo con un sistema más pequeño y mejor condicionado.
+
+\subsection{Paso 5: Problemas de NETLIB}\label{sec:paso5}
+\label{sec:netlib}
+
+Para ver qué pasa en problemas más grandes y peor condicionados, usamos los problemas de la colección NETLIB~\cite{Gay1985netlib}\footnote{Archivos \texttt{.mat}: SuiteSparse Matrix Collection, grupo LPnetlib~\cite{DavisHu2011}, \href{https://sparse.tamu.edu/LPnetlib}{sparse.tamu.edu/LPnetlib}.} que utilizó Montiel~\cite{MontielGonzalez2023} en su tesis sobre precondicionadores para el IPM. Esto nos permite, además, complementar su enfoque con el nuestro.
+
+Los problemas de NETLIB originalmente son de programación lineal. Siguiendo a Montiel, cada uno se convierte en un problema cuadrático de la forma
+\[
+\min_x\ x^Tx + c^Tx \quad \text{s.a.} \quad Ax = b, \quad x \ge 0,
+\]
+es decir, $Q = 2I$, $F = I$ y $d = 0$.
+Así, cada variable tiene su propia restricción de desigualdad y $p = n$.
+A diferencia de Montiel, quien toma $b = 0$, nosotros usamos el~$b$ original de cada problema. Con $b = 0$, en muchos de ellos la solución es $x^* = 0$, todas las restricciones son activas y no hay ninguna $\mu_i \to 0$ que eliminar (véase el \hyperref[app:netlib_b0]{apéndice}). Usamos la misma tolerancia ($\|\text{KKT}\|_\infty < 10^{-6}$), el mismo máximo de 100~iteraciones y casi el mismo punto inicial, con $x = (1,\dots,1)^T \in \mathbb{R}^n$, $\lambda = \mathbf{0}_m$ y $\mu = e$. Solo cambia $z$, que nosotros iniciamos en $e$ y Montiel en $Fx - d + \frac{1}{2}e$, que puede tener componentes negativas.
+De los 20~problemas de Montiel tenemos~18, ya que no contamos con NESM ni SCSD8.
+
+% TABLE NETLIB 1
+\begin{table}[H]
+\centering
+\caption{Problemas de NETLIB: restricciones eliminadas con la heurística.}
+\label{tab:netlib}
+\small
+\begin{tabular}{l r r r r r}
+\toprule
+Problema & $n$ & $m$ & Elim./$\mu\to0$ & \% & Err. \\
+\midrule
+AFIRO & 51 & 27 & 39/42 & 93\% & 0 \\
+BLEND & 114 & 74 & 82/86 & 95\% & 0 \\
+FIT1D & 1049 & 24 & 303/309 & 98\% & 0 \\
+FIT1P & 1677 & 627 & 833/843 & 99\% & 0 \\
+GROW7 & 301 & 140 & 205/216 & 95\% & 0 \\
+GROW15 & 645 & 300 & 476/500 & 95\% & 0 \\
+GROW22 & 946 & 440 & 689/752 & 92\% & 0 \\
+KB2 & 68 & 43 & 18/43 & 42\% & 0 \\
+RECIPE & 204 & 91 & 89/141 & 63\% & 0 \\
+SCAGR7 & 185 & 129 & 0/172 & 0\% & 0 \\
+SCSD1 & 760 & 77 & 50/55 & 91\% & 0 \\
+SCSD6 & 1350 & 147 & 157/160 & 98\% & 0 \\
+SCTAP1 & 660 & 300 & 401/419 & 96\% & 0 \\
+SCTAP2 & 2500 & 1090 & 1570/1584 & 99\% & 0 \\
+SCTAP3 & 3340 & 1480 & 2177/2195 & 99\% & 0 \\
+SHARE2B & 162 & 96 & 106/108 & 98\% & 0 \\
+STAIR & 614 & 356 & 402/421 & 95\% & 0 \\
+STOCFOR1 & 165 & 117 & 110/110 & 100\% & 0 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\footnotesize
+$\mu\to0$: restricciones inactivas según Clarabel. $p = n$ en todos los problemas.
+\end{table}
+
+Los criterios los ajustamos solo con los 9~problemas anteriores, así que NETLIB sirve como prueba independiente. En los 18~problemas la heurística no marca ninguna restricción que no debería (utilizando Clarabel de referencia otra vez), y en 15 identifica más del 90\% de las restricciones con $\mu_i \to 0$.
+Sin embargo, observamos tres excepciones:
+\begin{itemize}
+    \item KB2 (42\%). Cuando converge el IPM, 32 restricciones todavía tienen $z_i \approx \mu_i$, y solo se separan en las iteraciones adicionales.
+    \item RECIPE (63\%). En las 52 restricciones que no marcamos, $\mu_i$ y $z_i$ tienden a cero aproximadamente al mismo ritmo, así que no parece haber complementariedad estricta, y los criterios 1 y 5 las rechazan. Las 89 restricciones restantes sí tienen $\mu_i \to 0$ con $z_i$ lejos de cero, y la heurística las marca todas.
+    \item SCAGR7 (0\%). La condición $\mu_i z_i \le 10^{-5}$ (criterio~3) se cumple hasta la última iteración. Al final, $\mu_i z_i$ disminuye unas 100~veces por iteración, así que el IPM converge en cuanto se cumple. En esa iteración, 157 de las 172 restricciones cumplen los cinco criterios, pero la ventana pide al menos 2 de las últimas 4, así que no se marca ninguna.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig_kappa_netlib.pdf}
+\caption{Problemas de NETLIB: $\kappa_1(K)$ y $\kappa_1(\widehat{K})$ al converger y tras 5~iteraciones adicionales. La flecha va de $K$ a $\widehat{K}$.}
+\label{fig:kappa_netlib}
+\end{figure}
+En el caso del condicionamiento vemos el mismo patrón que en el Paso~3 (Figura~\ref{fig:kappa_netlib}).
+En los problemas AFIRO, FIT1D, FIT1P, RECIPE y SHARE2B, $\kappa_1(\widehat{K})$ es entre $10^2$ y $10^7$ veces menor que $\kappa_1(K)$.
+En cambio, en la mayoría de los demás vemos que $\kappa_1(\widehat{K}) \approx \kappa_1(K)$, aunque en casi todos se elimine más del 90\% de las restricciones. Encontramos dos causas:
+\begin{itemize}
+    \item \textbf{Las restricciones sin eliminar} (los problemas GROW). Quedan en~$\widehat{K}$ algunas restricciones con $\mu_i \to 0$ que la heurística no elimina  por ser conservadora. La mayoría todavía no cumple el criterio~1 o cumple los cinco criterios solo en la última iteración. Sus filas son casi cero, así que cada una aporta a~$\widehat{K}$ un valor propio pequeño, como vimos en el Paso~3. Si también las quitamos, $\kappa_1$ disminuiría más.
+    \item \textbf{Restricciones linealmente dependientes} (BLEND, KB2, STOCFOR1, SCSD1, SCSD6, STAIR y SCTAP1). Como en QPCBLEND, las filas de $[A;\, F_{\text{activas}}]$ son linealmente dependientes y $\widehat{K}$ queda casi singular, sin importar qué filas quitemos.
+\end{itemize}
+SCTAP2 y SCTAP3 no los revisamos por tener dimensiones grandes.
+
+Tras las 5~iteraciones adicionales con~$\widehat{K}$, la norma KKT es menor a $10^{-9}$ en todos los problemas, y $f^*$ coincide con el que obtenemos con~$K$ (diferencia relativa menor que $10^{-11}$). La Tabla~\ref{tab:netlib_completa} del \hyperref[app:netlib_completa]{apéndice} reporta la detección, $\kappa_1$ y la norma KKT de cada problema.
+Como vimos en el \hyperref[par:montiel]{capítulo anterior}, Montiel reduce el sistema hasta la dimensión $n+m$, con matriz~$\widehat{G}$, y lo resuelve con MINRES y tres precondicionadores, mientras que nosotros nos quedamos en $n+m+p$ y usamos un método directo.
+Montiel no reporta números de condición, así que corrimos su código en MATLAB, sin modificarlo, sobre nuestros problemas con el vector~$b$ original. Llamamos $K_M$ a su matriz de dimensión $n+m$. La Tabla~\ref{tab:montiel_kappa} compara su condicionamiento con el de $K$ y $\widehat{K}$, con su precondicionador de Rees y Greif. Con los otros dos precondicionadores los resultados son parecidos. No incluimos HS21, HS35 ni QPCBLEND\footnote{En HS21 y HS35 no hay restricciones de igualdad y su precondicionador no está definido. En QPCBLEND su punto inicial tiene $z_i < 0$ en algunas restricciones y su código no converge.}.
+
+% TABLE MONTIEL
+\begin{table}[H]
+\centering
+\caption{Condicionamiento de nuestras matrices y de la de Montiel, y resultado de su código.}
+\label{tab:montiel_kappa}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r r}
+\toprule
+ & \multicolumn{2}{c}{Este trabajo (al converger)} & \multicolumn{3}{c}{Montiel (Rees y Greif)} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-6}
+Problema & $\kappa_1(K)$ & $\kappa_1(\widehat{K})$ & $\kappa_1(K_M)$ & Norma KKT final & MINRES \\
+\midrule
+TAME      & $2.6\times10^{9}$ & $5.0\times10^{0}$ & $1.6\times10^{1}$ & $6.3\times10^{-7}$ & 2 \\
+HS53      & $2.5\times10^{9}$ & $1.3\times10^{2}$ & $1.4\times10^{2}$ & $7.3\times10^{-7}$ & 4 \\
+DUAL1     & $2.7\times10^{13}$ & $1.3\times10^{12}$ & $5.8\times10^{3}$ & $9.0\times10^{-7}$ & 2 \\
+DUAL2     & $2.9\times10^{14}$ & $8.7\times10^{11}$ & $3.7\times10^{3}$ & $5.8\times10^{-7}$ & 2 \\
+DUAL3     & $7.5\times10^{13}$ & $1.4\times10^{12}$ & $7.7\times10^{3}$ & $5.5\times10^{-7}$ & 2 \\
+DUAL4     & $6.4\times10^{15}$ & $1.3\times10^{10}$ & $1.1\times10^{5}$ & $8.1\times10^{-7}$ & 2 \\
+\midrule
+AFIRO     & $3.6\times10^{10}$ & $1.5\times10^{4}$ & $8.3\times10^{14}$ & $5.9\times10^{-8}$ & 4 \\
+BLEND     & $1.4\times10^{17}$ & $1.4\times10^{17}$ & $\sim10^{16}$ & $9.1\times10^{-4}$ & 37 \\
+GROW7     & $1.2\times10^{9}$ & $1.2\times10^{9}$ & $6.6\times10^{8}$ & $5.8\times10^{-7}$ & 6 \\
+KB2       & $5.3\times10^{10}$ & $5.3\times10^{10}$ & $\sim10^{16}$ & $8.2\times10^{-6}$ & 45 \\
+RECIPE    & $2.0\times10^{13}$ & $3.6\times10^{10}$ & $6.2\times10^{13}$ & $9.5\times10^{-7}$ & 61 \\
+SCAGR7    & $5.6\times10^{14}$ & $5.6\times10^{14}$ & $\sim10^{16}$ & $3.2\times10^{1}$ & 8 \\
+SHARE2B   & $2.0\times10^{14}$ & $4.7\times10^{10}$ & $\sim10^{16}$ & $8.0\times10^{-3}$ & 48 \\
+STOCFOR1  & $3.9\times10^{13}$ & $3.9\times10^{13}$ & $\sim10^{16}$ & $8.8\times10^{-3}$ & 36 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\footnotesize
+$\kappa_1(K_M)$: el mayor a lo largo de sus iteraciones, estimado con \texttt{rcond} de MATLAB. $\sim10^{16}$: su código se detiene por su criterio de paro sobre el condicionamiento. MINRES: iteraciones promedio por cada iteración del IPM.
+\end{table}
+
+En los problemas HS/MM, $K_M$ está mucho mejor condicionada que $K$ y que $\widehat{K}$. Ahí hay pocas restricciones activas y muchas con $\mu_i \to 0$, que es justo el caso que daña a $K$ y no a $K_M$. En NETLIB pasa lo contrario. En 5 de los 8 problemas, $\kappa_1(K_M)$ llega a cerca de $10^{16}$, el inverso de la precisión de máquina, y su código se detiene antes de alcanzar su tolerancia de $10^{-6}$. En SCAGR7 se detiene con norma KKT de 32, es decir, sin converger. Nuestro IPM converge en todos. Además, en BLEND, KB2, RECIPE, SHARE2B y STOCFOR1, MINRES necesita entre 36 y 61 iteraciones por cada iteración del IPM, contra 2 a 8 en los demás problemas.
+
+
+
+\subsection{Paso 6: Un análisis más a fondo de los criterios}\label{sec:analisis_criterios}
+
+Hasta ahora vimos que el método identifica las restricciones con $\mu_i \to 0$ sin errores, mejora el condicionamiento en muchos de los problemas y llega al mismo óptimo con un sistema más pequeño. Todo esto depende de que la detección sea correcta, así que ahora vemos de dónde sale ese resultado y qué papel juega cada criterio.
+
+Los cinco criterios son el resultado de varias revisiones. Al ajustar los umbrales o quitar algún criterio, en ocasiones el método marca restricciones como $\mu_i \to 0$ cuando no lo son. Por ejemplo, si quitamos los criterios 1 ($z_i$ deja de disminuir) y 5 ($\mu_i < z_i$) de la Tabla~\ref{tab:detection_criteria}, el método marca como $\mu_i \to 0$ a 4~restricciones de QPCBLEND que en realidad son activas. En una de ellas, $\mu_i \approx 0.43$ y $z_i \approx 10^{-7}$, así que $\mu_i z_i$ es pequeño solo porque $z_i$ lo es. Cada criterio que agregamos hace al método más conservador: identifica menos restricciones, pero tenemos más seguridad sobre las que sí eliminamos.
+
+Ninguno de los cinco criterios basta por sí solo, juntos se equilibran entre sí. Observemos qué pasa si quitamos uno o varios a la vez. La Tabla~\ref{tab:ablacion} muestra cuántas restricciones con $\mu_i \to 0$ se identifican y cuántas se marcan por error. Quitar cualquiera de los cinco por separado no tiende a causar errores, porque los criterios restantes se equilibran. Los errores aparecen al quitar juntos los criterios 1 y 5, que son los que indican cuál de los dos factores, $\mu_i$ o $z_i$, tiende a cero.
+
+\begin{table}[H]
+\centering
+\caption{Restricciones con $\mu_i \to 0$ identificadas y restricciones activas marcadas por error al quitar criterios.}
+\label{tab:ablacion}
+\small
+\begin{tabular}{l r r r r}
+\toprule
+ & \multicolumn{2}{c}{HS/MM} & \multicolumn{2}{c}{NETLIB} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+Criterios quitados & \% & Err. & \% & Err. \\
+\midrule
+Ninguno & 96.1 & 0 & 90.5 & 0 \\[2pt]
+(1) $\frac{\Delta z_i}{z_i} > -0.03$ & 97.5 & 0 & 92.4 & 0 \\[2pt]
+(2) $\frac{\mu_i^{(k)}}{\mu_i^{(k-1)}} < 0.8$ & 96.1 & 0 & 90.5 & 0 \\[2pt]
+(3) $\mu_i z_i \le 10^{-5}$ & 96.1 & 0 & 94.1 & 0 \\[2pt]
+(4) $\mu_i^{(k)} < \mu_i^{(k-1)}$ & 96.1 & 0 & 90.5 & 0 \\[2pt]
+(5) $\mu_i < z_i$ & 97.8 & 0 & 91.1 & 0 \\[2pt]
+\midrule
+(1) y (5) & 100.0 & 10 & 94.7 & 93 \\[2pt]
+(2) y (5) & 97.8 & 1 & 91.1 & 0 \\[2pt]
+(1), (2) y (5) & 100.0 & 57 & 95.7 & 2421 \\[2pt]
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\footnotesize
+Según Clarabel, hay 762 restricciones con $\mu_i \to 0$ en los problemas de prueba y 4377 en NETLIB (sin SCTAP2 ni SCTAP3).
+\end{table}
+
+Sin los criterios 1 y 5, el indicador de Tapia (criterio~2) marca de más. Basta con conservar el criterio~1 para evitar casi todos esos errores, aun sin el 2 y el 5. Si quitamos los criterios 1, 2 y 5, los errores se disparan, porque los criterios 3 y 4 no distinguen las activas de las que tienen $\mu_i \to 0$. El criterio~3, por ejemplo, solo dice que el método está cerca de converger, ya que $\mu_i z_i \to 0$ en todas las restricciones.
+
+La Tabla~\ref{tab:si_por_criterio} muestra, para cada criterio, el porcentaje de iteraciones en las que coincide con la clasificación de Clarabel, es decir, en las que da la misma respuesta que Clarabel sobre si $\mu_i \to 0$. Contamos solo las iteraciones en las que ya se cumple $\mu_i z_i \le 10^{-5}$ (criterio~3).
+
+\begin{table}[H]
+\centering
+\caption{Porcentaje de iteraciones en las que cada criterio coincide con la clasificación de Clarabel, contando solo las iteraciones en las que $\mu_i z_i \le 10^{-5}$.}
+\label{tab:si_por_criterio}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{l l r r r r r}
+\toprule
+ & & (1) & (2) & (4) & (5) & \\
+ & Restricciones & $\frac{\Delta z_i}{z_i} > -0.03$ & $\frac{\mu_i^{(k)}}{\mu_i^{(k-1)}} < 0.8$ & $\mu_i^{(k)} < \mu_i^{(k-1)}$ & $\mu_i < z_i$ & Los cinco \\
+\midrule
+HS/MM  & $\mu_i \to 0$ & 94.7 & 97.9 & 99.2 & 95.2 & 90.5 \\
+       & activas       & 96.5 & 89.2 & 40.8 & 100.0 & 100.0 \\
+\midrule
+NETLIB & $\mu_i \to 0$ & 94.3 & 98.6 & 99.6 & 96.1 & 93.4 \\
+       & activas       & 99.9 & 98.3 & 50.4 & 100.0 & 100.0 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\footnotesize
+El criterio~(3) no aparece porque se cumple en todas las iteraciones mostradas. NETLIB sin SCTAP2 ni SCTAP3.
+\end{table}
+
+\textbf{Criterios 1 y 5.} Son los que separan las restricciones con $\mu_i \to 0$ de las activas. Coinciden con Clarabel en al menos el 94\% de las iteraciones, tanto en las restricciones con $\mu_i \to 0$ como en las activas. En las activas, el criterio~5 coincide siempre, como era de esperarse, pues ahí $z_i \to 0$ mientras $\mu_i$ se mantiene positivo.
+
+\textbf{Criterio 2 (Tapia).} Coincide casi siempre en las restricciones con $\mu_i \to 0$, pero en los problemas de prueba se cumple en el 10.8\% de las iteraciones de las activas. Por eso, sin los criterios 1 y 5, marca de más.
+
+\textbf{Criterio 4.} Se cumple en cerca de la mitad de las iteraciones de las activas, así que por sí solo no las distingue.
+
+En cambio, ninguna restricción activa cumple los cinco criterios a la vez, en ninguna iteración. Aunque un criterio se cumpla por error, siempre hay otro que no se cumple y la descarta.
+Por último, veamos qué criterio detiene a una restricción cuando no se marca.
+La Tabla~\ref{tab:unico_criterio} cuenta cuántas veces falla un solo criterio a lo largo de todas las iteraciones. En esos casos, ese criterio es el único que impide marcar la restricción en esa iteración.
+
+\begin{table}[H]
+\centering
+\caption{Número de pares (restricción, iteración) en los que falla un solo criterio.}
+\label{tab:unico_criterio}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{l l r r r r r}
+\toprule
+ & & \multicolumn{5}{c}{Único criterio que falla} \\
+\cmidrule(lr){3-7}
+ & & (1) & (2) & (3) & (4) & (5) \\
+ & Restricciones & $\frac{\Delta z_i}{z_i} > -0.03$ & $\frac{\mu_i^{(k)}}{\mu_i^{(k-1)}} < 0.8$ & $\mu_i z_i \le 10^{-5}$ & $\mu_i^{(k)} < \mu_i^{(k-1)}$ & $\mu_i < z_i$ \\
+\midrule
+HS/MM  & $\mu_i \to 0$ & 134 & 34 & 3350 & 0 & 105 \\
+       & activas       &   0 &  0 &    7 & 0 &   5 \\
+\midrule
+NETLIB & $\mu_i \to 0$ & 408 &  5 & 37442 & 0 & 108 \\
+       & activas       &   0 &  0 &   107 & 0 &   4 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\footnotesize
+Contamos todas las iteraciones del IPM. Clasificación de referencia de Clarabel. NETLIB no contiene SCTAP2 ni SCTAP3.
+\end{table}
+
+En las restricciones con $\mu_i \to 0$, casi siempre el único criterio que falla es el~3. Los otros cuatro ya se cumplen, y solo falta que $\mu_i z_i$ sea suficientemente pequeño. Por ejemplo, en los problemas de prueba hay 762 restricciones con $\mu_i \to 0$ y, en total, la heurística no marca 30. De esas 30, 17 cumplen los cinco criterios, pero solo en la última iteración, así que la ventana (2 de las últimas 4) no alcanza a confirmarlas.
+
+En las restricciones activas, en cambio, casi nunca falla un solo criterio, sino varios a la vez. Los criterios 1, 2 y 4 nunca detienen por sí solos a una restricción activa. Las excepciones son los criterios 3 y 5. El criterio~3 detiene por sí solo a una restricción activa 114~veces, en iteraciones en las que $\mu_i z_i$ todavía es grande. El criterio~5 lo hace 9~veces, y en esas iteraciones $\mu_i < z_i$ es lo único que evita un error. Por eso lo mantenemos, aunque en la Tabla~\ref{tab:ablacion} quitarlo no cause errores.
+
+Algo parecido ocurre con la ventana de 4 iteraciones que utilizamos. Si marcamos una restricción en cuanto cumple los cinco criterios en una sola iteración, en los 27~problemas tampoco hay errores y se identifican más restricciones, 17 más en los 9~problemas de prueba y 204 más en NETLIB. El caso más claro es SCAGR7, que pasa de 0 a 157 de 172. La norma KKT final no cambia. En estos problemas la ventana no fue necesaria, pero la mantenemos porque protege contra restricciones que cumplan los criterios por casualidad en una sola iteración.
+
+En resumen, los criterios 1 y 5 son los que separan las restricciones con $\mu_i \to 0$ de las activas. El indicador de Tapia por sí solo marca de más, y los criterios 3 y 4 solo indican que el método está cerca de converger. Ninguno basta por sí solo, pero juntos no marcan ninguna restricción activa en los 27~problemas. Muchas de las restricciones con $\mu_i \to 0$ que no marcamos cumplen los cinco criterios solo en la última iteración, y la ventana no alcanza a confirmarlas.
+
+% =====================================================================
