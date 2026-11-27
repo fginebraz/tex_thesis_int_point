@@ -295,7 +295,7 @@ que se emplea después en la demostración del Lema~\ref{lem:K_nonsingular}.
 
 \section*{Problemas de NETLIB con $b = 0$}\label{app:netlib_b0}
 
-\nuevo{Con la formulación de Montiel ($Ax = 0$), en la mayoría de los problemas la solución es $x^* = 0$: el valor óptimo que reporta Clarabel es prácticamente cero y no hay ninguna restricción inactiva. En esos casos todas las restricciones $x_i \ge 0$ son activas, así que no hay ninguna $\mu_i \to 0$ que eliminar, y nuestra heurística, correctamente, no elimina ninguna. Solo RECIPE y GROW7 tienen restricciones inactivas. La Tabla~\ref{tab:netlib_b0} muestra los problemas que alcanzamos a resolver con esta formulación.}
+Con la formulación de Montiel ($Ax = 0$), en la mayoría de los problemas la solución es $x^* = 0$. El valor óptimo que reporta Clarabel es prácticamente cero y no hay ninguna restricción inactiva. En esos casos todas las restricciones $x_i \ge 0$ son activas, así que no hay ninguna $\mu_i \to 0$ que eliminar, y nuestra heurística, correctamente, no elimina ninguna. Solo RECIPE y GROW7 tienen restricciones inactivas. La Tabla~\ref{tab:netlib_b0} muestra los problemas que alcanzamos a resolver con esta formulación.
 
 \begin{table}[H]
 \centering
@@ -323,3 +323,150 @@ GROW7    &  301 & 140 & $-44{.}2$           & 216 & 205 & 0 \\
 \footnotesize
 Inactivas: restricciones con $\mu_i \to 0$ según la solución de Clarabel.
 \end{table}
+
+\section*{Resultados completos de NETLIB}\label{app:netlib_completa}
+
+La Tabla~\ref{tab:netlib_completa} muestra la detección, el número de condición de $K$ y $\widehat{K}$ y la norma KKT final para cada problema de NETLIB.
+
+% TABLE NETLIB completa (movida desde benchmark_tables.tex)
+\begin{table}[H]
+\centering
+\caption{Problemas de NETLIB: detección, condicionamiento y norma KKT con $K$ y $\widehat{K}$.}
+\label{tab:netlib_completa}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l r r r r r r r r r r}
+\toprule
+ & & & & & & \multicolumn{2}{c}{Al converger} & \multicolumn{2}{c}{Tras 5 iteraciones adicionales} & \\
+\cmidrule(lr){7-8} \cmidrule(lr){9-10}
+Problema & $n$ & $m$ & Elim./$\mu\to0$ & \% & Err. & $\kappa_1(K)$ & $\kappa_1(\widehat{K})$ & $\kappa_1(K)$ & $\kappa_1(\widehat{K})$ & $\|\text{KKT}\|_\infty$ ($\widehat{K}$, +5) \\
+\midrule
+AFIRO & 51 & 27 & 39/42 & 93\% & 0 & $3.6\times10^{10}$ & $1.5\times10^{4}$ & $3.6\times10^{20}$ & $1.5\times10^{4}$ & $5.7\times10^{-14}$ \\
+BLEND & 114 & 74 & 82/86 & 95\% & 0 & $1.4\times10^{17}$ & $1.4\times10^{17}$ & $3.8\times10^{27}$ & $9.6\times10^{23}$ & $2.1\times10^{-13}$ \\
+FIT1D & 1049 & 24 & 303/309 & 98\% & 0 & $4.4\times10^{17}$ & $1.2\times10^{11}$ & $1.6\times10^{22}$ & $1.3\times10^{12}$ & $1.2\times10^{-10}$ \\
+FIT1P & 1677 & 627 & 833/843 & 99\% & 0 & $3.6\times10^{14}$ & $1.1\times10^{12}$ & $3.3\times10^{24}$ & $1.1\times10^{22}$ & $2.6\times10^{-10}$ \\
+GROW7 & 301 & 140 & 205/216 & 95\% & 0 & $1.2\times10^{9}$ & $1.2\times10^{9}$ & $6.3\times10^{15}$ & $2.3\times10^{15}$ & $7.5\times10^{-10}$ \\
+GROW15 & 645 & 300 & 476/500 & 95\% & 0 & $5.8\times10^{8}$ & $5.8\times10^{8}$ & $4.5\times10^{15}$ & $3.3\times10^{15}$ & $1.1\times10^{-13}$ \\
+GROW22 & 946 & 440 & 689/752 & 92\% & 0 & $2.0\times10^{7}$ & $1.9\times10^{7}$ & $1.1\times10^{14}$ & $5.3\times10^{13}$ & $8.3\times10^{-10}$ \\
+KB2 & 68 & 43 & 18/43 & 42\% & 0 & $5.3\times10^{10}$ & $5.3\times10^{10}$ & $5.8\times10^{17}$ & $6.6\times10^{17}$ & $4.0\times10^{-12}$ \\
+RECIPE & 204 & 91 & 89/141 & 63\% & 0 & $2.0\times10^{13}$ & $3.6\times10^{10}$ & $2.1\times10^{16}$ & $3.5\times10^{13}$ & $3.8\times10^{-10}$ \\
+SCAGR7 & 185 & 129 & 0/172 & 0\% & 0 & $5.6\times10^{14}$ & --- & $5.6\times10^{24}$ & --- & $5.1\times10^{-12}$ \\
+SCSD1 & 760 & 77 & 50/55 & 91\% & 0 & $8.9\times10^{11}$ & $5.3\times10^{11}$ & $2.6\times10^{17}$ & $2.3\times10^{17}$ & $5.8\times10^{-10}$ \\
+SCSD6 & 1350 & 147 & 157/160 & 98\% & 0 & $2.2\times10^{13}$ & $2.2\times10^{13}$ & $1.5\times10^{18}$ & $9.8\times10^{17}$ & $3.1\times10^{-10}$ \\
+SCTAP1 & 660 & 300 & 401/419 & 96\% & 0 & $2.8\times10^{19}$ & $3.3\times10^{19}$ & $6.3\times10^{22}$ & $4.2\times10^{27}$ & $1.5\times10^{-10}$ \\
+SCTAP2 & 2500 & 1090 & 1570/1584 & 99\% & 0 & $7.9\times10^{15}$ & $7.9\times10^{15}$ & $6.5\times10^{29}$ & $1.7\times10^{28}$ & $6.0\times10^{-13}$ \\
+SCTAP3 & 3340 & 1480 & 2177/2195 & 99\% & 0 & $1.8\times10^{16}$ & $1.8\times10^{16}$ & $1.1\times10^{23}$ & $7.0\times10^{23}$ & $2.1\times10^{-11}$ \\
+SHARE2B & 162 & 96 & 106/108 & 98\% & 0 & $2.0\times10^{14}$ & $4.7\times10^{10}$ & $3.1\times10^{23}$ & $4.7\times10^{20}$ & $5.2\times10^{-12}$ \\
+STAIR & 614 & 356 & 402/421 & 95\% & 0 & $2.4\times10^{18}$ & $2.4\times10^{18}$ & $8.9\times10^{32}$ & $1.5\times10^{29}$ & $9.1\times10^{-13}$ \\
+STOCFOR1 & 165 & 117 & 110/110 & 100\% & 0 & $3.9\times10^{13}$ & $3.9\times10^{13}$ & $3.1\times10^{23}$ & $3.2\times10^{22}$ & $9.1\times10^{-13}$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\footnotesize
+$\mu\to0$: restricciones inactivas según Clarabel. $p = n$ en todos los problemas. ---: no se eliminó ninguna restricción, así que $\widehat{K} = K$.\\
+Al converger: matriz en el último iterado del IPM con~$K$. Tras 5 iteraciones adicionales: matriz en el punto final.
+\end{table}
+
+\section*{Criterios que fallan en la última iteración}\label{app:culpables}
+
+\textcolor{red}{La Tabla~\ref{tab:culpables} muestra, para las restricciones con $\mu_i \to 0$ que no marcamos, qué criterios fallan en la última iteración del IPM, problema por problema.}
+
+\begin{table}[H]
+\centering
+\caption{\textcolor{red}{Restricciones con $\mu_i \to 0$ que no marcamos y criterios que fallan en la última iteración.}}
+\label{tab:culpables}
+\small
+\begin{tabular}{l r r r r r r r}
+\toprule
+ & & & \multicolumn{5}{c}{Criterio que falla} \\
+\cmidrule(lr){4-8}
+Problema & Sin marcar & Solo ventana & 1 & 2 & 3 & 4 & 5 \\
+\midrule
+DUAL1    &   7 &   3 &  4 &  0 & 0 & 0 &  0 \\
+DUAL2    &   3 &   2 &  1 &  0 & 0 & 0 &  0 \\
+DUAL3    &   3 &   3 &  0 &  0 & 0 & 0 &  0 \\
+QPCBLEND &  17 &   9 &  2 &  0 & 0 & 0 &  6 \\
+\midrule
+AFIRO    &   3 &   0 &  3 &  3 & 0 & 0 &  3 \\
+BLEND    &   4 &   1 &  3 &  3 & 0 & 1 &  3 \\
+FIT1D    &   6 &   0 &  6 &  5 & 0 & 2 &  6 \\
+FIT1P    &  10 &   1 &  9 &  9 & 0 & 5 &  9 \\
+GROW7    &  11 &   8 &  3 &  0 & 0 & 0 &  3 \\
+GROW15   &  24 &   9 & 14 &  0 & 0 & 0 &  4 \\
+GROW22   &  63 &  15 & 45 &  2 & 0 & 1 & 18 \\
+KB2      &  25 &   7 &  7 &  1 & 0 & 1 & 14 \\
+RECIPE   &  52 &   0 & 52 &  0 & 0 & 0 & 27 \\
+SCAGR7   & 172 & 157 & 15 & 15 & 0 & 1 & 15 \\
+SCSD1    &   5 &   2 &  3 &  0 & 0 & 0 &  3 \\
+SCSD6    &   3 &   0 &  3 &  0 & 0 & 0 &  3 \\
+SCTAP1   &  18 &   0 & 18 & 18 & 0 & 0 & 18 \\
+SHARE2B  &   2 &   2 &  0 &  0 & 0 & 0 &  0 \\
+STAIR    &  19 &   0 & 19 & 18 & 0 & 5 & 18 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\footnotesize
+\textcolor{red}{Solo ventana: cumple los cinco criterios, pero solo en la última iteración. Una restricción puede fallar varios criterios a la vez, así que las columnas 1--5 pueden sumar más que ``Sin marcar''. No aparecen los problemas en los que se marcan todas.}
+\end{table}
+
+
+% =====================================================================
+\chapter*{Glosario de notación}
+\phantomsection\label{app:glosario}
+\addcontentsline{toc}{chapter}{Glosario de notación}
+% Cada entrada: símbolo y significado, con sangría francesa.
+\newcommand{\glosa}[2]{\par\noindent\hangindent=4.8em\hangafter=1\makebox[4.8em][l]{#1}#2\par}
+\setlength{\parskip}{0.3em}
+
+\textbf{Datos del problema} (Sección~\ref{sec:kkt}, problema \eqref{P1})
+
+\glosa{$n, m, p$}{Número de variables, de restricciones de igualdad y de restricciones de desigualdad, respectivamente, con $m \le n$.}
+\glosa{$Q, c$}{Matriz $Q \in \mathbb{R}^{n \times n}$ simétrica y definida positiva ($Q \succ 0$, Definición~\ref{def:definida_positiva}) y vector $c \in \mathbb{R}^n$ de la función objetivo $f(x) = \frac{1}{2}x^T Q x + c^T x$.}
+\glosa{$A, b$}{Datos de las restricciones de igualdad $Ax - b = \mathbf{0}_m$, con $\operatorname{rank}(A) = m$.}
+\glosa{$F, d$}{Datos de las restricciones de desigualdad $Fx - d \ge \mathbf{0}_p$.}
+\glosa{$\mathcal{A}(x)$}{Conjunto de restricciones de desigualdad activas en $x$: aquellas con $g_i(x) = 0$. Una restricción es \emph{inactiva} si $g_i(x) > 0$.}
+
+\medskip
+\textbf{Variables del sistema KKT} (Sección~\ref{sec:kkt})
+
+\glosa{$x, \lambda, \mu, z$}{Variable primal $x \in \mathbb{R}^n$, multiplicadores $\lambda \in \mathbb{R}^m$ de las restricciones de igualdad, multiplicadores $\mu \ge \mathbf{0}_p$ de las de desigualdad y holguras $z = Fx - d \ge \mathbf{0}_p$.}
+\glosa{$e$}{Vector de unos, $e = (1,\dots,1)^T \in \mathbb{R}^p$.}
+\glosa{$D_\mu, D_z$}{Matrices diagonales $D_\mu = \operatorname{diag}(\mu)$ y $D_z = \operatorname{diag}(z)$, en $\mathbb{R}^{p \times p}$.}
+
+\medskip
+\textbf{Método de puntos interiores} (Sección~\ref{sec:ipm} y Algoritmo~\ref{alg:primal_dual})
+
+\glosa{$\tau$}{Parámetro de perturbación: sustituye la complementariedad $\mu_i z_i = 0$ por $\mu_i z_i = \tau$, con $\tau > 0$.}
+\glosa{$M_c$}{Medida de complementariedad, $M_c = \frac{\mu^T z}{p}$.}
+\glosa{$\sigma$}{Factor de reducción, $\sigma \in (0,1)$, con $\tau = \sigma M_c$. En inglés, \emph{centering parameter} \cite[\S14.1]{NocedalWright2006}.}
+\glosa{$N$}{Sistema KKT perturbado, $N(x,\lambda,\mu,z) = \mathbf{0}$, cuya raíz persigue el método de Newton \eqref{eq:newton_system}.}
+\glosa{$\delta$}{Dirección de Newton, $\delta = (\delta_x, \delta_\lambda, \delta_\mu, \delta_z)$. Escribimos $\delta_{z_i}$ para la componente $i$ de $\delta_z$.}
+\glosa{$\alpha$}{Longitud de paso, $\alpha \in (0,1]$, con $\alpha = \min\{\alpha_\mu, \alpha_z\}$ (Sección~\ref{sec:paso}).}
+\glosa{$\varepsilon_{\text{tol}}$}{Tolerancia de paro, $\|N(x,\lambda,\mu,z)\|_\infty < \varepsilon_{\text{tol}}$. Vale $10^{-7}$ en los problemas de Maros-Meszaros y Hock-Schittkowski y $10^{-6}$ en los de NETLIB.}
+\glosa{$(k)$}{Superíndice que indica el valor de una cantidad en la iteración $k$, como en $\mu_i^{(k)}$. Cuando no hay ambigüedad lo omitimos, y escribimos $^+$ para el iterado siguiente, como en $\mu^+$.}
+
+\medskip
+\textbf{Sistema lineal} (Secciones~\ref{sec:reduccion} y~\ref{subsec:eliminacion_K})
+
+\glosa{$K$}{Matriz del sistema KKT reducido \eqref{eq:KKT_reduced}, de dimensión $n+m+p$, simétrica e indefinida. Es no singular en todo iterado estrictamente factible (Lema~\ref{lem:K_nonsingular}).}
+\glosa{$L$}{Lado derecho de residuales del mismo sistema, de modo que cada iteración resuelve $K\delta = -L$.}
+\glosa{$S$}{Matriz de selección: la identidad $I_{n+m+p}$ sin las filas correspondientes a las restricciones eliminadas.}
+\glosa{$\widehat{K}, \widehat{L}$}{Sistema recortado, es decir, $K$ y $L$ sin las filas y columnas de las restricciones en $\mathcal{E}$, $\widehat{K} = S K S^T$ y $\widehat{L} = S L$.}
+\glosa{$\widehat{\delta}$}{Solución de $\widehat{K}\widehat{\delta} = -\widehat{L}$. La dirección completa se recupera como $\delta = S^T \widehat{\delta}$, que coloca un cero en las componentes eliminadas.}
+\glosa{$\mathcal{E}$}{Conjunto de índices $i \in \{1,\dots,p\}$ cuyas filas y columnas se eliminan de $K$.}
+
+\medskip
+\textbf{Condicionamiento} (Sección~\ref{subsec:espectro})
+
+\glosa{$\kappa(A)$}{Número de condición, $\kappa(A) = \|A\|\,\|A^{-1}\| \ge 1$ (Definición~\ref{def:num_condicion}). Escribimos $\kappa_1$, $\kappa_2$ o $\kappa_\infty$ según la norma. En los resultados usamos $\kappa_1$.}
+\glosa{$\varepsilon_{\text{maq}}$}{Precisión de máquina; en doble precisión, $\varepsilon_{\text{maq}} = 2^{-53} \approx 1.1 \times 10^{-16}$.}
+
+\medskip
+\textbf{Criterios de detección de $\mu_i \to 0$} (Tabla~\ref{tab:detection_criteria})
+
+\glosa{$\frac{\Delta z_i}{z_i}$}{\emph{Cambio porcentual} de la holgura $z_i$ entre dos iterados consecutivos (criterio~1).}
+\glosa{$T_i^{(k)}$}{Indicador de Tapia, $T_i^{(k)} = \frac{\mu_i^{(k)}}{\mu_i^{(k-1)}}$ \cite{elbakry1994}.}
+\glosa{$w, w_{\min}$}{Ventana de estabilidad: una restricción se elimina solo si cumplió los cinco criterios en al menos $w_{\min}$ de las últimas $w$ iteraciones. En la implementación, $(w, w_{\min}) = (4,2)$.}
+\glosa{$k_{\text{extra}}$}{Número de iteraciones adicionales con $\widehat{K}$ tras la convergencia con $K$. En la implementación, $k_{\text{extra}} = 5$.}

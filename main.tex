@@ -8,7 +8,7 @@
 \setlength{\parindent}{0pt}   % con parskip ya hay separación entre párrafos; sin sangría
 
 \usepackage[utf8]{inputenc}
-\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
 \usepackage{xcolor}
 \usepackage{colortbl}
 \definecolor{Resalte}{HTML}{B03A2E}
@@ -54,7 +54,7 @@
 
 %\pagestyle{empty}
 
-\title{Método de Puntos Interiores - Tesis}
+\title{Detección de restricciones inactivas y condicionamiento en el método de puntos interiores: una heurística}
 \author{}
 \date{} 
 \setlength{\jot}{4pt}  % default is 3pt, increase slightly if lines feel squashed
@@ -69,6 +69,7 @@
 \ofoot{}                   % outer footer empty
 
 \newcommand{\nuevo}[1]{\textcolor{blue}{#1}}
+\definecolor{Rosa}{HTML}{D6337F}  % borrador de conclusiones
 % Macros traídas de benchmark_tables.tex, para el contenido que se está integrando.
 % \falta marca referencias pendientes; borrar macro y usos al terminar la unión.
 \newcommand{\falta}[1]{{\color{red}\footnotesize\textsf{[FALTA: #1]}}}
@@ -76,116 +77,10 @@
 \begin{document}
 \maketitle
 \vspace{-8em}
-% Put in email: Te comparto un resumen/recordatorio de lo que intento resolver en mi tesis para poder revisar resultados, determinar si son valiosos para terminar la tesis, o si debemos tomar otra dirección.
-\section*{Glosario de notación}
-
-Reunimos aquí los símbolos que se usan a lo largo del trabajo, en el orden en que
-aparecen. Cada entrada remite a la sección donde se introduce.
-
-\textbf{Datos y estructura del problema} (Sección~\ref{sec:kkt}, problema \eqref{P1})
-
-\begin{tabular}{@{}l@{\hspace{1.5em}}p{11.2cm}@{}}
-\toprule
-$n, m, p$ & Número de variables, de restricciones de igualdad y de restricciones de desigualdad, respectivamente, con $m \le n$. \\
-$Q, c$ & Matriz $Q \in \mathbb{R}^{n \times n}$ simétrica y definida positiva ($Q \succ 0$, Definición~\ref{def:definida_positiva}) y vector $c \in \mathbb{R}^n$ de la función objetivo $f(x) = \frac{1}{2}x^T Q x + c^T x$. \\
-$A, b$ & Datos de las restricciones de igualdad $Ax - b = \mathbf{0}_m$, con $\operatorname{rank}(A) = m$. \\
-$F, d$ & Datos de las restricciones de desigualdad $Fx - d \ge \mathbf{0}_p$. \\
-$f, g, h$ & Función objetivo y restricciones, $g(x) = Fx - d$ y $h(x) = Ax - b$. \\
-$\Omega$ & Conjunto factible. \\
-$\mathcal{A}(x)$ & Conjunto de restricciones de desigualdad activas en $x$: aquellas con $g_i(x) = 0$. Una restricción es \emph{inactiva} si $g_i(x) > 0$. \\
-$\mathbf{0}_n$, $e$ & Vector de ceros en $\mathbb{R}^n$ y vector de unos $e = (1,\dots,1)^T \in \mathbb{R}^p$. \\
-\bottomrule
-\end{tabular}
-
-\medskip
-
-\textbf{Variables del sistema KKT} (Sección~\ref{sec:kkt})
-
-\begin{tabular}{@{}l@{\hspace{1.5em}}p{11.2cm}@{}}
-\toprule
-$x$ & Variable primal, $x \in \mathbb{R}^n$. \\
-$\lambda$ & Multiplicadores de las restricciones de igualdad, $\lambda \in \mathbb{R}^m$. \\
-$\mu$ & Multiplicadores de las restricciones de desigualdad, $\mu \in \mathbb{R}^p$, con $\mu \ge \mathbf{0}_p$. \\
-$z$ & Variables de holgura, $z = Fx - d \in \mathbb{R}^p$, con $z \ge \mathbf{0}_p$. \\
-$D_\mu, D_z$ & Matrices diagonales $D_\mu = \operatorname{diag}(\mu)$ y $D_z = \operatorname{diag}(z)$, en $\mathbb{R}^{p \times p}$. \\
-$\mu_i z_i$ & Producto de complementariedad de la restricción $i$. La condición KKT exige $\mu_i z_i = 0$ para todo $i$. \\
-$x^*, \mu_i^*, z_i^*$ & Valores en la solución. \\
-\bottomrule
-\end{tabular}
-
-\medskip
-
-\textbf{Método de puntos interiores} (Sección~\ref{sec:ipm} y Algoritmo~\ref{alg:primal_dual})
-
-\begin{tabular}{@{}l@{\hspace{1.5em}}p{11.2cm}@{}}
-\toprule
-$\tau$ & Parámetro de perturbación: sustituye la complementariedad $\mu_i z_i = 0$ por $\mu_i z_i = \tau$, con $\tau > 0$. \\
-$M_c$ & Medida de complementariedad, $M_c = \frac{\mu^T z}{p}$. \\
-$\sigma$ & Parámetro de centrado, $\sigma \in (0,1)$, con $\tau = \sigma M_c$. \\
-$N$ & Sistema KKT perturbado, $N(x,\lambda,\mu,z) = \mathbf{0}$, cuya raíz persigue el método de Newton \eqref{eq:newton_system}. \\
-$J_N$ & Matriz Jacobiana de $N$. \\
-$\delta$ & Dirección de Newton, $\delta = (\delta_x, \delta_\lambda, \delta_\mu, \delta_z)$. Escribimos $\delta_{z_i}$ para la componente $i$ de $\delta_z$. \\
-$\alpha$ & Longitud de paso, $\alpha \in (0,1]$, con $\alpha = \min\{\alpha_\mu, \alpha_z\}$ (Sección~\ref{sec:paso}). \\
-$\varepsilon$ & Margen de separación de la frontera en el cálculo de $\alpha$; en la implementación, $\varepsilon = 0.01$. \\
-$k$, $k_{\max}$ & Contador de iteraciones y número máximo de iteraciones. \\
-$\varepsilon_{\text{tol}}$ & Tolerancia de paro, $\|N(x,\lambda,\mu,z)\|_\infty < \varepsilon_{\text{tol}}$. Vale $10^{-7}$ en los experimentos sobre los problemas de Maros-Meszaros y Hock-Schittkowski y $10^{-6}$ en la comparación con Montiel, donde se iguala la suya. \\
-$v$ & En la Sección~\ref{sec:paso}, denota indistintamente a $\mu$ o a $z$ al deducir la cota sobre $\alpha$. \\
-$(k)$ & Superíndice que indica el valor de una cantidad en la iteración $k$, como en $\mu_i^{(k)}$. Cuando no hay ambigüedad lo omitimos, y escribimos $^+$ para el iterado siguiente, como en $\mu^+$. \\
-\bottomrule
-\end{tabular}
-
-\medskip
-
-\textbf{Sistema lineal reducido} (Sección~\ref{sec:reduccion})
-
-\begin{tabular}{@{}l@{\hspace{1.5em}}p{11.2cm}@{}}
-\toprule
-$K$ & Matriz del sistema KKT reducido \eqref{eq:KKT_reduced}, de dimensión $n+m+p$, simétrica e indefinida. Es no singular en todo iterado estrictamente factible (Lema~\ref{lem:K_nonsingular}). \\
-$L$ & Lado derecho de residuales del mismo sistema, de modo que cada iteración resuelve $K\delta = -L$. \\
-\bottomrule
-\end{tabular}
-
-\medskip
-
-\textbf{Eliminación de filas y columnas} (Sección~\ref{subsec:eliminacion_K})
-
-\begin{tabular}{@{}l@{\hspace{1.5em}}p{11.2cm}@{}}
-\toprule
-$e_i$ & $i$-ésimo vector canónico. \\
-$S$ & Matriz de selección: la identidad $I_{n+m+p}$ sin las filas correspondientes a las restricciones eliminadas. \\
-$\widehat{K}, \widehat{L}$ & Sistema reducido, $\widehat{K} = S K S^T$ y $\widehat{L} = S L$. \\
-$\widehat{\delta}$ & Solución de $\widehat{K}\widehat{\delta} = -\widehat{L}$. La dirección completa se recupera como $\delta = S^T \widehat{\delta}$, que coloca un cero en las componentes eliminadas. \\
-$\mathcal{E}$ & Conjunto de índices $i \in \{1,\dots,p\}$ cuyas filas y columnas se eliminan de $K$. \\
-\bottomrule
-\end{tabular}
-
-\medskip
-
-\textbf{Normas y condicionamiento} (Sección~\ref{subsec:espectro})
-
-\begin{tabular}{@{}l@{\hspace{1.5em}}p{11.2cm}@{}}
-\toprule
-$\|\cdot\|$ & Norma vectorial o, para matrices, la norma inducida correspondiente. Los subíndices $1$, $2$ e $\infty$ indican la norma concreta. \\
-$\kappa(A)$ & Número de condición, $\kappa(A) = \|A\|\,\|A^{-1}\| \ge 1$ (Definición~\ref{def:num_condicion}). Escribimos $\kappa_1$, $\kappa_2$ o $\kappa_\infty$ según la norma. \\
-$\sigma_{\max}, \sigma_{\min}$ & Valor singular mayor y menor, de modo que $\kappa_2(A) = \frac{\sigma_{\max}(A)}{\sigma_{\min}(A)}$. No deben confundirse con el parámetro de centrado $\sigma$. \\
-$\lambda_l(A)$ & $l$-ésimo valor propio de $A$. Para $A$ simétrica, $\kappa_2(A) = \frac{\max_l |\lambda_l(A)|}{\min_l |\lambda_l(A)|}$ (Lema~\ref{lem:espectral}). \\
-$\varepsilon_{\text{maq}}$ & Precisión de máquina; en doble precisión, $\varepsilon_{\text{maq}} = 2^{-53} \approx 1.1 \times 10^{-16}$. \\
-\bottomrule
-\end{tabular}
-
-\medskip
-
-\textbf{Criterios de detección de $\mu_i \to 0$} (sección de metodología)
-% Al volver a unir metodologia.tex, restaurar: (Tabla~\ref{tab:detection_criteria})
-
-\begin{tabular}{@{}l@{\hspace{1.5em}}p{11.2cm}@{}}
-\toprule
-$\frac{\Delta z_i}{z_i}$ & \emph{Cambio porcentual} de la holgura $z_i$ entre dos iterados consecutivos; se define abajo. \\
-$T_i^{(k)}$ & Indicador de Tapia, $T_i^{(k)} = \frac{\mu_i^{(k)}}{\mu_i^{(k-1)}}$ \cite{elbakry1994}. \\
-$w, w_{\min}$ & Ventana de estabilidad: una restricción se elimina solo si cumplió los cinco criterios en al menos $w_{\min}$ de las últimas $w$ iteraciones. En la implementación, $(w, w_{\min}) = (4,2)$. \\
-$r_{\max}$ & Número máximo de iteraciones adicionales con $\widehat{K}$ tras la convergencia con $K$. \\
-\bottomrule
-\end{tabular}
+\section*{Resumen}
+{\color{Rosa}
+El método de puntos interiores primal-dual resuelve en cada iteración un sistema lineal con matriz~$K$. Conforme el método converge, $K$ se acerca a la singularidad. En programación cuadrática estrictamente convexa, esto ocurre por las restricciones inactivas, cuyo multiplicador $\mu_i$ tiende a cero y anula la fila y la columna correspondientes de~$K$. Proponemos una heurística que identifica estas restricciones con cinco criterios y una ventana de estabilidad, y elimina sus filas y columnas para obtener un sistema recortado~$\widehat{K}$. En 9~problemas de Maros-Meszaros y Hock-Schittkowski y en 18 de NETLIB, la heurística no marca ninguna restricción activa. En muchos de ellos, el número de condición de~$\widehat{K}$ es varios órdenes de magnitud menor que el de~$K$, y la solución es igual de precisa. Por último, comparamos con los precondicionadores de Montiel, que atacan el mal condicionamiento causado por las restricciones activas, y concluimos que ambos enfoques son complementarios.
+}
 
 \section*{Intro}
 {\color{blue}
@@ -202,19 +97,21 @@ Es bien sabido que el sistema lineal $K$ del método de puntos interiores primal
 
 {\color{red}\textbf{TO-DO:} presentar el enfoque como \emph{complementario} al de Montiel, no como ``atacar la causa'' en vez del ``síntoma''. Montiel trata la degeneración por restricciones activas ($z_i \to 0$, $\mu_i/z_i$ crece en $\widehat{G}$); nosotros, la de inactivas ($\mu_i \to 0$, filas y columnas de~$K$ se anulan). Revisar también el ítem de ``complementario'' más abajo y el final de la tesis (``atacando la causa y no el síntoma'').}
 
-En los casos anteriores, entre otros, el tratamiento ``ataca'' el \emph{síntoma} (la dificultad numérica al resolver $K\delta = -L$) sin eliminar la \emph{causa} (las filas y columnas de~$K$ que degeneran el sistema). La brecha que este trabajo aborda es precisamente esa conexión: desarrollar una heurística que, \emph{durante las iteraciones del IPM}, identifique cuáles restricciones tienen $\mu_i \to 0$, y usar esa información para eliminar las filas y columnas correspondientes de~$K$, obteniendo un sistema reducido~$\widehat{K}$ que es más pequeño y está mejor condicionado. Los resultados experimentales muestran que:
+En los casos anteriores, entre otros, el tratamiento ``ataca'' el \emph{síntoma} (la dificultad numérica al resolver $K\delta = -L$) sin eliminar la \emph{causa} (las filas y columnas de~$K$ que degeneran el sistema). La brecha que este trabajo aborda es precisamente esa conexión: desarrollar una heurística que, \emph{durante las iteraciones del IPM}, identifique cuáles restricciones tienen $\mu_i \to 0$, y usar esa información para eliminar las filas y columnas correspondientes de~$K$, obteniendo un sistema ``recortado''~$\widehat{K}$ que es más pequeño y está mejor condicionado. Los resultados experimentales muestran que:
 
 CONFIRM THIS AT THE END OF THE THESIS. SHOULD I INTRODUCE THE STRUCTURE OF THE THESIS?
 \begin{enumerate}
     \item La heurística (5~criterios simultáneos) detecta correctamente las restricciones con $\mu_i \to 0$, con alta tasa de detección y cero falsos positivos.
     \item La eliminación mejora el condicionamiento de~$K$ en varios órdenes de magnitud.
-    \item La eliminación no degrada la convergencia del método: el sistema reducido converge a la misma tasa por iteración que el completo, pero con menor costo computacional por iteración.
-    \item El enfoque es complementario a técnicas de precondicionamiento como la de Montiel: primero se elimina la causa de la degeneración, y después se puede precondicionar el sistema reducido.
+    \item La eliminación no degrada la convergencia del método: el sistema recortado converge a la misma tasa por iteración que el completo, pero con menor costo computacional por iteración.
+    \item El enfoque es complementario a técnicas de precondicionamiento como la de Montiel: primero se elimina la causa de la degeneración, y después se puede precondicionar $\widehat{K}$.
 \end{enumerate}
 }
 
 Que sea una lectura agradable para el lector y que no tenga que sacar un lápiz para entender los pasos que se siguen y la motivación. Que sea AUTOCONTENIDA la tesis
 Las pocas personas que van a leer esto will probably read this will likely know all concepts, but for this you only need basic linear algebra and calculus to understand the ideas and issues we're attacking.
+
+La notación que usamos está reunida en el \hyperref[app:glosario]{glosario} al final del trabajo.
 
 \section*{Estructura del problema}
 Comenzamos definiendo el concepto de \textbf{problema de optimización numérica}. 
@@ -650,13 +547,12 @@ Sin embargo, en la práctica no iteramos el método de Newton hasta converger a 
 La convergencia de esta estrategia está demostrada para programación cuadrática
 convexa \cite[\S14.3]{NocedalWright2006}.
 
-% PENDIENTE: factibilidad del punto inicial, decidir si entra.
-% Tampoco se exige que el punto inicial sea factible. Escribamos $r = (r_x, r_\lambda, r_\mu)$ para el residuo de las tres ecuaciones lineales de \eqref{eq:newton_system}. Al avanzar con longitud de paso $\alpha$, el nuevo residuo satisface
-% \begin{equation}
-% r^{+} = (1 - \alpha)\, r,
-% \label{eq:residuo_contraccion}
-% \end{equation}
-% pues esas tres componentes de $N$ son lineales en $(x,\lambda,\mu,z)$ y el paso completo de Newton las anula de forma exacta, de modo que al avanzar solo una fracción $\alpha$ queda el remanente $(1-\alpha)\,r$ \cite[\S14.2]{NocedalWright2006}. La infactibilidad se reduce entonces en la misma proporción que el paso y se anula en el límite, junto con $M_c$. De hecho, los algoritmos prácticos de programación cuadrática parten de un punto que solo exige $\mu > \mathbf{0}_p$ y $z > \mathbf{0}_p$, sin requerir factibilidad alguna \cite[Alg.~16.4]{NocedalWright2006}.
+Tampoco se exige que el punto inicial sea factible. En nuestra implementación partimos de $x = (1,\dots,1)^T \in \mathbb{R}^n$, $\lambda = \mathbf{0}_m$ y $\mu = z = e$ (Algoritmo~\ref{alg:primal_dual}), que en general no cumple $Ax = b$ ni $Fx - z = d$. Escribamos $r = (r_x, r_\lambda, r_\mu)$ para el residuo de las tres ecuaciones lineales de \eqref{eq:newton_system}. Al avanzar con longitud de paso $\alpha$, el nuevo residuo satisface
+\begin{equation}
+r^{+} = (1 - \alpha)\, r,
+\label{eq:residuo_contraccion}
+\end{equation}
+pues esas tres componentes de $N$ son lineales en $(x,\lambda,\mu,z)$ y el paso completo de Newton las anula de forma exacta, de modo que al avanzar solo una fracción $\alpha$ queda el remanente $(1-\alpha)\,r$ \cite[\S14.2]{NocedalWright2006}. La infactibilidad se reduce entonces en la misma proporción que el paso y se anula en el límite, junto con $M_c$. De hecho, los algoritmos prácticos de programación cuadrática parten de un punto que solo exige $\mu > \mathbf{0}_p$ y $z > \mathbf{0}_p$, sin requerir factibilidad alguna \cite[Alg.~16.4]{NocedalWright2006}. Lo que sí importa es que $\mu$ y $z$ sean positivos, pues de eso depende que $J_N$ sea no singular (Lema~\ref{lem:JN_nonsingular}).
 
 \subsection{Longitud de paso y paso factible}\label{sec:paso}
 
@@ -727,7 +623,6 @@ Como puede verificarse en \eqref{eq:newton_system}, el sistema de Newton tiene d
 En esta tesis reduciremos el sistema completo \eqref{eq:newton_system} a un sistema de dimensión $n + m + p$, eliminando la dirección de Newton $\delta_z$ asociada a las variables de holgura.
 Aunque es posible reducirlo a un sistema de dimensión aún menor, las modificaciones que se introducirán más adelante aprovechan esta estructura específica. Retomaremos esta decisión al tratar la \hyperref[subsec:eliminacion_K]{eliminación de filas y columnas de $K$}.
 
-%Aunque puede reducirse a dimensiones aun menores, en esta tesis we´re trying to solve an issue which is visualised better or bla bla (do later, not now, my modification is specific to my thesis somehow, and won't reduce even further).
 
 Para reducir el sistema procedemos por sustitución algebraica. La tercera fila del sistema \eqref{eq:newton_system} establece la relación
 
@@ -852,14 +747,6 @@ D_\mu(d - Fx) + \tau e
 
 Denotaremos por $K$ la matriz de coeficientes del sistema anterior, y por $L$ el lado derecho de residuales. La matriz $K$ es simétrica indefinida, es decir, puede tener valores propios tanto positivos como negativos.
 
-%En cualquier iteración estrictamente factible del método, las matrices diagonales $D_\mu = \operatorname{diag}(\mu)$ y $D_z = \operatorname{diag}(z)$ son definidas positivas. Bajo esta condición, junto con $Q \succ 0$ y $\operatorname{rank}(A) = m$, la matriz $K$ resulta no singular, lo que garantiza que el sistema \eqref{eq:KKT_reduced} tiene solución única en cada iteración.\[
-%K =
-%\begin{pmatrix}
-%Q & -A^T & -F^T D_\mu \\
-%-A & \mathbf{0}_{m \times m} & \mathbf{0}_{m \times p} \\
-%- D_\mu F & \mathbf{0}_{p \times m} & - D_z D_\mu
-%\end{pmatrix}
-%\]
 
 Notemos que, para que el método esté bien definido, el sistema \eqref{eq:KKT_reduced} debe tener solución única en cada iteración.
 \begin{lemma}[No singularidad de $K$]
@@ -896,14 +783,13 @@ $\sigma \in [10^{-4},\, 0.5]$.
 \caption{Método de puntos interiores primal-dual}
 \label{alg:primal_dual}
 \begin{algorithmic}
-\REQUIRE Matrices $Q \in \mathbb{R}^{n \times n}$, $A \in \mathbb{R}^{m \times n}$, $F \in \mathbb{R}^{p \times n}$; vectores $b \in \mathbb{R}^{m}$, $c \in \mathbb{R}^{n}$, $d \in \mathbb{R}^{p}$; parámetro de centrado inicial $\sigma \in (0,1)$; tolerancia $\varepsilon_{\text{tol}} > 0$; máximo de iteraciones $k_{\max} \in \mathbb{N}$
+\REQUIRE Matrices $Q \in \mathbb{R}^{n \times n}$, $A \in \mathbb{R}^{m \times n}$, $F \in \mathbb{R}^{p \times n}$; vectores $b \in \mathbb{R}^{m}$, $c \in \mathbb{R}^{n}$, $d \in \mathbb{R}^{p}$; factor de reducción inicial $\sigma \in (0,1)$; tolerancia $\varepsilon_{\text{tol}} > 0$; máximo de iteraciones $k_{\max} \in \mathbb{N}$
 \ENSURE Solución aproximada $x, \lambda, \mu, z$
 \vspace{3 mm}
 \STATE Inicialización:
 \vspace{3 mm}
 \STATE $k \gets 0$
-\STATE $ e\gets \mathbf{1}_p$ (definido en \eqref{eq:complementariedad_vectorial})
-\STATE $ x \gets \mathbf{1}_n$, $\lambda \gets \mathbf{0}_m$, $\mu \gets \mathbf{1}_p$, $z \gets \mathbf{1}_p$
+\STATE $x \gets (1,\dots,1)^T \in \mathbb{R}^n$, $\lambda \gets \mathbf{0}_m$, $\mu \gets e$, $z \gets e$ \quad ($e$ definido en \eqref{eq:complementariedad_vectorial})
 \STATE $M_c \gets \dfrac{\mu^T z}{p}, \quad \tau \gets \sigma\, M_c$
 \vspace{5 mm}
 \WHILE{$k < k_{\max}$} \vspace{3 mm}
@@ -985,7 +871,7 @@ D_\mu(d - Fx) + \tau e
 \end{algorithmic}
 \end{algorithm}
 
-\section*{NEW CHAPTER Condicionamiento del sistema KKT y eliminación de filas y columnas}
+\section*{El condicionamiento de $K$ y cómo reducirlo}
 
 Ahora que hemos introducido el método de puntos interiores, podemos describir el problema
 que afecta al sistema lineal que se resuelve en cada iteración; más adelante lo llamaremos
@@ -1051,7 +937,7 @@ justamente las entradas en las que se cruzan dichas filas y columnas:
 \end{pmatrix}.
 \]
 Aplicando esta misma operación a la matriz de \eqref{eq:ejemplo_ceros} obtenemos
-justamente el sistema reducido que allí encontramos por inspección.
+justamente el sistema recortado que allí encontramos por inspección.
 
 En el fondo, todo esto no es más que una manera elegante de escribir con matrices lo que una
 computadora podría hacer con una sola instrucción.
@@ -1061,7 +947,7 @@ y columnas se eliminan en cada paso, siguiendo la misma idea de borrar filas y c
 esta sección.
 
 \phantomsection
-\subsection*{MATRIX CONDITION - AND LINEAR DEPENDENCE}\label{subsec:casos_mu_z}
+\subsection*{La pérdida de rango de $K$: los casos $z_i \to 0$ y $\mu_i \to 0$}\label{subsec:casos_mu_z}
 
 El Lema~\ref{lem:K_nonsingular} de la Sección~\ref{sec:reduccion} garantiza que $K$ es
 no singular en cada iteración, pero no dice nada sobre nuestra cercanía a la
@@ -1188,7 +1074,7 @@ podemos identificarlas fácilmente.
 ¿Qué pasaría si nos deshiciéramos de ellas?
 
 \phantomsection
-\subsection*{DELETING ALMOST-ZERO ROWS}\label{subsec:eliminacion_K}
+\subsection*{El sistema recortado $\widehat{K}$}\label{subsec:eliminacion_K}
 Acabamos de ver que, conforme $\mu_i \to 0$, la fila y la columna $n+m+i$ de la matriz
 $K$ de \eqref{eq:K_desglosada} tienden a cero.  Sin embargo, 
 en un método con iteraciones finitas, nunca llegarán a serlo. En
@@ -1260,7 +1146,7 @@ $S$ y por la derecha por su traspuesta, de modo que obtenemos
 \widehat{K} = S\, K\, S^T ,
 \label{eq:sistema_eliminado}
 \end{equation}
-que es $K$ sin la fila ni la columna $n+m+i$, de tamaño
+al que llamamos \emph{sistema recortado}, que es $K$ sin la fila ni la columna $n+m+i$, de tamaño
 $(n+m+p-1) \times (n+m+p-1)$: una fila y una columna menos. Si hay varios índices que
 eliminar, se quitan de la identidad todas esas filas a la vez.
 
@@ -1365,13 +1251,11 @@ Es importante recordar que acabamos de borrar una ecuación y una incógnita apo
 no hemos justificado; que $\mu_i$ no sólo es pequeño en esta iteración, 
 sino que tiende a cero, y que por tanto podemos tratarlo como si ya hubiera alcanzado ese límite.
 Proponer un criterio para decidir cuándo ese paso es razonable es precisamente el objeto
-de esta tesis, y lo desarrollamos en la METODOLOGÍA~[CITEEE], donde se identifican los
-índices con $\mu_i \to 0$.
+de esta tesis. Lo proponemos en la \hyperref[subsec:heuristica]{heurística} al final de este capítulo y lo ponemos a prueba en el Capítulo~\ref{cap:resultados}.
 
 Adicionalmente, queda una pregunta todavía más básica por responder: ¿cuál sería la ganancia? Si en un número finito de
 iteraciones $\mu_i$ nunca llega a valer cero, $K$ sigue sin ser singular y
 el sistema sigue teniendo solución única.
-%La respuesta es que ser invertible y poder resolverse con precisión no son lo mismo, y conviene separar las dos razones.
 
 La primera respuesta es teórica: cuanto más cerca está $K$ de
 ser singular, más sensible es la solución a cualquier perturbación de los datos, de modo
@@ -1437,12 +1321,28 @@ una fórmula análoga, pero se caracteriza utilizando los valores singulares.
 
 Para una matriz $A \in \mathbb{R}^{N \times N}$, sus valores singulares
 $\sigma_1 \ge \cdots \ge \sigma_N \ge 0$ son las raíces cuadradas de los valores propios
-de $A^T A$ \cite[7.65]{Axler2024}. Para obtener la norma matricial inducida por
-$\|\cdot\|_2$, aprovechamos que $\|Ax\|_2^2 = x^T A^T A\, x$: maximizar $\|Ax\|_2$ sobre
-los vectores unitarios equivale entonces a buscar el mayor valor propio de $A^T A$, de
-modo que $\|A\|_2 = \sigma_{\max}(A)$ \cite[Corolario~2.4.3]{GolubVanLoan2013}. Y como
-los valores singulares de $A^{-1}$ son los recíprocos de los de $A$
-\cite[7.75]{Axler2024}, se tiene $\|A^{-1}\|_2 = \frac{1}{\sigma_{\min}(A)}$.
+de $A^T A$ \cite[7.65]{Axler2024}. Escribiremos $\sigma_{\max}(A) = \sigma_1$ y
+$\sigma_{\min}(A) = \sigma_N$.
+
+Con ellos podemos calcular la norma inducida por $\|\cdot\|_2$. Para todo vector $x$ se
+cumple
+\[
+\|Ax\|_2^2 = x^T A^T A\, x,
+\]
+de modo que maximizar $\|Ax\|_2$ sobre los vectores unitarios equivale a maximizar
+$x^T A^T A\, x$ sobre esos mismos vectores. Ese máximo es el mayor valor propio de
+$A^T A$, es decir, $\sigma_{\max}(A)^2$, y al tomar la raíz cuadrada obtenemos
+\[
+\|A\|_2 = \sigma_{\max}(A)
+\]
+\cite[Corolario~2.4.3]{GolubVanLoan2013}.
+
+Si además $A$ es no singular, los valores singulares de $A^{-1}$ son los recíprocos de los
+de $A$ \cite[7.75]{Axler2024}. El mayor de ellos es entonces el recíproco del menor de $A$,
+y por tanto
+\[
+\|A^{-1}\|_2 = \frac{1}{\sigma_{\min}(A)}.
+\]
 
 \subsection*{El número de condición}
 
@@ -1601,15 +1501,15 @@ columnas se acerquen a cero? Escrito como un cociente de valores propios, todo s
 a una sola pregunta: ¿qué tan pequeño llega a ser $\min_l |\lambda_l(K)|$? La respuesta
 es que se ve forzado a ser tan pequeño como $\mu_i$.
 
-%En el espíritu matemático de ser más precisos vamos a revisar cómo afecta exactamente que algún $\mu_i \to 0$ afecta al espectro, y por lo tanto, la condición. Por la parte (i) del Lema~\ref{lem:espectral}, el número de condición es el cociente entre el mayor y el menor valor propio en magnitud, de modo que la pregunta se reduce a una sola:
 
 Sea $B$ la matriz que resulta de tener una fila $n+m+i$ de $K$ y su columna correspondiente lleno de ceros.
 Naturalmente, $B$ es singular por lo mismo. Como $K$ y $B$ difieren
 únicamente en esa fila y esa columna, y todas sus entradas llevan el factor $\mu_i$,
+$K - B = \mu_i M_i$, donde $M_i$ tiene $-F_i^T$ en la columna $n+m+i$, $-F_i$ en la fila $n+m+i$, $-z_i$ en la diagonal y ceros en lo demás. Por lo tanto,
 \[
 \|K - B\|_2 = \mu_i\, c_i ,
 \qquad\text{con}\qquad
-c_i = \left\| \begin{pmatrix} F_i^T \\ \mathbf{0} \\ z_i \end{pmatrix} \right\|_2
+c_i = \|M_i\|_2,
 \]
 una cantidad que no depende de $\mu_i$. La parte (ii) del mismo lema dice entonces que
 ningún valor propio de $K$ puede estar más lejos del origen que esa distancia:
@@ -1631,15 +1531,11 @@ magnitud que pierde $\mu_i$ acerca un valor propio un orden de magnitud más al 
 cuesta, según la regla práctica de los dígitos, aproximadamente un dígito de precisión en
 la solución calculada.
 
-Como mencionamos en la introducción, este trabajo no es el primer intento de reducir el
-efecto del condicionamiento sobre la convergencia del método. En particular, el trabajo
-de Montiel~\cite{MontielGonzalez2023} fue la motivación para retomar el problema, esta
-vez atacando la ``causa'' y no el ``síntoma''.
 
 \subsection*{La heurística: qué restricciones eliminar y cuándo}\label{subsec:heuristica}
 
 A lo largo del capítulo hemos establecido que el número de condición de $K$ empeora por cada $\mu_i$ que tiende a cero, según \eqref{eq:lambda_min_mu}, y también que podríamos quitar su fila y su columna correspondientes. Además, la construcción $\widehat{K} = S K S^T$ de la
-\hyperref[subsec:eliminacion_K]{sección anterior} nos da el sistema reducido y nos indica
+\hyperref[subsec:eliminacion_K]{sección anterior} nos da el sistema recortado y nos indica
 cómo recuperar la dirección $\delta$ a partir de $\widehat{\delta}$.
 Sin embargo, falta algo esencial para ponerla en práctica: decidir a qué índices $i$
 aplicarla.
@@ -1652,7 +1548,7 @@ interiores.
 La decisión debe tomarse, entonces, a partir de los propios iterados del método y de la
 información que nos proporcionan. Lo que desarrollaremos aquí, finalmente, es
 nuestra propuesta de una heurística para decidir cuáles restricciones eliminar y en qué
-momento hacerlo, de modo que podamos construir el sistema reducido $\widehat{K}$ y
+momento hacerlo, de modo que podamos construir $\widehat{K}$ y
 continuar iterando con él.
 
 \subsubsection*{Criterios para detectar $\mu_i \to 0$ durante el IPM}
@@ -1713,10 +1609,10 @@ Como el método puede cambiar de dirección entre iteraciones, que los criterios
 Una vez identificadas las restricciones con $\mu_i \to 0$, que forman el conjunto
 $\mathcal{E}$, se eliminan las filas y columnas correspondientes de~$K$ mediante las
 matrices de selección de la \hyperref[subsec:eliminacion_K]{sección anterior}, obteniendo
-el sistema reducido $\widehat{K} = S K S^T$, de dimensión $n+m+p'$ con
+$\widehat{K} = S K S^T$, de dimensión $n+m+p'$ con
 $p' = p - |\mathcal{E}|$.
 
-Una vez que el IPM con $K$ completo converge ($\|\text{KKT}\|_\infty < \varepsilon_{\text{tol}}$), en lugar de detenernos, continuamos iterando pero ahora con $\widehat{K}$; es decir, el sistema reducido sin las filas y columnas correspondientes a las restricciones detectadas como $\mu_i \to 0$.
+Una vez que el IPM con $K$ completo converge ($\|\text{KKT}\|_\infty < \varepsilon_{\text{tol}}$), en lugar de detenernos, continuamos iterando pero ahora con $\widehat{K}$; es decir, el sistema recortado, sin las filas y columnas correspondientes a las restricciones detectadas como $\mu_i \to 0$.
 La idea es que el sistema esté mejor condicionado y que, en pocas iteraciones, la precisión de
 la solución mejore o, al menos, no se pierda respecto a la que obtendríamos con~$K$ (Tablas~\ref{tab:conditioning}
 y~\ref{tab:f_K_vs_Khat}).
@@ -1734,13 +1630,13 @@ La eliminación se hace al final, una vez que el IPM ha convergido, y no durante
 iteraciones. La razón principal es la simplicidad: el método no cambia en absoluto hasta
 la convergencia, de modo que la eliminación puede añadirse como un paso final a cualquier
 implementación existente. Comparamos esta decisión con la alternativa de eliminar durante
-el IPM en la \hyperref[sec:discusion]{discusión}, una vez presentados los resultados.
+el IPM en las \hyperref[sec:discusion]{conclusiones}, una vez presentados los resultados.
 
 \begin{algorithm}[H]
 \caption{IPM con eliminación de filas y columnas de $K$}
 \label{alg:ipm_eliminacion}
 \begin{algorithmic}
-\REQUIRE Datos del problema \eqref{P1}; tolerancia $\varepsilon_{\text{tol}}$; máximo de iteraciones $k_{\max}$; umbrales de los cinco criterios; ventana de estabilidad $(w, w_{\min}) = (4, 2)$; número de iteraciones adicionales $r_{\max} = 5$
+\REQUIRE Datos del problema \eqref{P1}; tolerancia $\varepsilon_{\text{tol}}$; máximo de iteraciones $k_{\max}$; umbrales de los cinco criterios; ventana de estabilidad $(w, w_{\min}) = (4, 2)$; número de iteraciones adicionales $k_{\text{extra}} = 5$
 \ENSURE Solución aproximada $x, \lambda, \mu, z$ y conjunto eliminado $\mathcal{E}$
 \STATE \textbf{Fase 1. IPM con $K$ completo, evaluando los criterios.}
 \STATE Inicializar como en el Algoritmo~\ref{alg:primal_dual}; $k \gets 0$
@@ -1752,63 +1648,60 @@ el IPM en la \hyperref[sec:discusion]{discusión}, una vez presentados los resul
     \STATE $k \gets k+1$
 \ENDWHILE
 \STATE \textbf{Fase 2. Eliminación.}
-% ROJO = cambio propuesto, quitar el \color{red} al aceptarlo
-\STATE {\color{red}$\displaystyle \mathcal{E} \gets \Big\{\, i \;:\; \sum_{t=\max(0,\,k-w)}^{k-1} c_i^{(t)} \ \ge\ w_{\min} \,\Big\}$ \quad (ventana de estabilidad)}
+\STATE $\displaystyle \mathcal{E} \gets \Big\{\, i \;:\; \sum_{t=\max(0,\,k-w)}^{k-1} c_i^{(t)} \ \ge\ w_{\min} \,\Big\}$ \quad (ventana de estabilidad)
 \IF{$\mathcal{E} = \emptyset$}
     \STATE \textbf{return} $x, \lambda, \mu, z$ \quad (no hay nada que eliminar)
 \ENDIF
-\STATE {\color{red}$\mu_i \gets 0$ para toda $i \in \mathcal{E}$ \quad (a partir de aquí, estas $\mu_i$ valen cero y ya no se actualizan)}
+\STATE $\mu_i \gets 0$ para toda $i \in \mathcal{E}$ \quad (a partir de aquí, estas $\mu_i$ valen cero y ya no se actualizan)
 \STATE Construir $S$ quitando de $I_{n+m+p}$ las filas $n+m+i$ con $i \in \mathcal{E}$
 \STATE \textbf{Fase 3. Iteraciones adicionales con $\widehat{K}$.}
-\FOR{$r = 1, \dots, r_{\max}$}
+\FOR{$j = 1, \dots, k_{\text{extra}}$}
     \STATE Construir $K$ y $L$ en el iterado actual
     \STATE $\widehat{K} \gets S K S^T$, \quad $\widehat{L} \gets S L$
     \STATE Resolver $\widehat{K}\,\widehat{\delta} = -\widehat{L}$ \quad y recuperar $\delta \gets S^T \widehat{\delta}$ \quad (las componentes de $\mathcal{E}$ quedan en cero)
-    % ROJO = cambio propuesto, quitar el \color{red} al aceptarlo
-    \STATE {\color{red}Reconstruir $\delta_\mu \gets D_\mu\,(D_\mu^{-1}\delta_\mu)$, de modo que $\delta_{\mu_i} = 0$ para $i \in \mathcal{E}$, y $\delta_z$ mediante \eqref{delta_z_from_3}, que sí actualiza todas sus componentes}
-    \STATE {\color{red}Calcular $\alpha_\mu$ y $\alpha_z$ con el Algoritmo~\ref{paso_intpoint}, tomar $\alpha \gets \min\{\alpha_\mu, \alpha_z\}$ y ajustar $\sigma$ como en el Algoritmo~\ref{alg:primal_dual}}
-    \STATE {\color{red}Actualizar $x, \lambda, \mu, z$; \quad $M_c \gets \frac{\mu^T z}{p'}$, \quad $\tau \gets \sigma\, M_c$ \quad (con $p' = p - |\mathcal{E}|$, pues las $\mu_i$ de $\mathcal{E}$ ya no cuentan)}
+        \STATE Reconstruir $\delta_\mu \gets D_\mu\,(D_\mu^{-1}\delta_\mu)$, de modo que $\delta_{\mu_i} = 0$ para $i \in \mathcal{E}$, y $\delta_z$ mediante \eqref{delta_z_from_3}, que sí actualiza todas sus componentes
+    \STATE Calcular $\alpha_\mu$ y $\alpha_z$ con el Algoritmo~\ref{paso_intpoint}, tomar $\alpha \gets \min\{\alpha_\mu, \alpha_z\}$ y ajustar $\sigma$ como en el Algoritmo~\ref{alg:primal_dual}
+    \STATE Actualizar $x, \lambda, \mu, z$; \quad $M_c \gets \frac{\mu^T z}{p'}$, \quad $\tau \gets \sigma\, M_c$ \quad (con $p' = p - |\mathcal{E}|$, pues las $\mu_i$ de $\mathcal{E}$ ya no cuentan)
 \ENDFOR
 \end{algorithmic}
 \end{algorithm}
 
 % =====================================================================
 
+\phantomsection\label{par:montiel}
 Como mencionamos en la introducción, este trabajo no es el primer intento de reducir el
-efecto del condicionamiento sobre la convergencia del método, y el de
-Montiel~\cite{MontielGonzalez2023} fue la motivación para retomarlo. La diferencia está en
-dónde aparece la degeneración, y eso depende de hasta dónde se reduzca el sistema. Montiel
-reduce el sistema completo \eqref{eq:newton_system} hasta la dimensión $n+m$, con matriz
-$\widehat{G} = Q + F^T D_z^{-1} D_\mu F$ \cite[p.~9]{MontielGonzalez2023}: ahí cada
-restricción aporta el cociente $\frac{\mu_i}{z_i}$, que crece sin límite cuando
-$z_i \to 0$, mientras que las restricciones con $\mu_i \to 0$ simplemente dejan de aportar
-sin dañar a $\widehat{G}$, pues $Q \succ 0$ permanece. Nosotros nos detenemos en $n+m+p$,
-donde cada restricción conserva su propia fila y columna, y entonces son las de
-$\mu_i \to 0$ las que se anulan y acercan $K$ a la singularidad.
+efecto del condicionamiento sobre la convergencia del método. En particular, el trabajo de
+Montiel~\cite{MontielGonzalez2023} fue la motivación para retomar el problema. La diferencia está en
+dónde aparece el mal condicionamiento, y eso depende de hasta dónde se reduzca el sistema. Montiel
+reduce el sistema completo \eqref{eq:newton_system} hasta la dimensión $n+m$. En nuestra notación, su sistema es
+\[
+\begin{pmatrix} \widehat{G} & -A^T \\ -A & 0 \end{pmatrix}
+\begin{pmatrix} \delta_x \\ \delta_\lambda \end{pmatrix}
+=
+\begin{pmatrix} -r_x + F^T\!\left(\tau D_z^{-1} e - \mu + D_z^{-1} D_\mu\, r_\mu\right) \\ -r_\lambda \end{pmatrix},
+\]
+donde $\widehat{G} = Q + F^T D_z^{-1} D_\mu F$ \cite[p.~9]{MontielGonzalez2023} y $r_x$, $r_\lambda$, $r_\mu$ son los residuos de las primeras tres condiciones KKT. Después recupera $\delta_z$ y $\delta_\mu$ por sustitución.
 
-Las dos degeneraciones son, entonces, dos caras de la misma moneda: la complementariedad
+Podemos escribir $\widehat{G} = Q + \sum_{i=1}^{p} \frac{\mu_i}{z_i}\, F_i^T F_i$. Así, cada restricción aporta el cociente $\frac{\mu_i}{z_i}$, que crece sin límite cuando $z_i \to 0$. En cambio, las restricciones con $\mu_i \to 0$ simplemente dejan de aportar, y $\widehat{G}$ no se daña porque $Q \succ 0$. Nosotros nos detenemos en $n+m+p$. Ahí cada restricción conserva su propia fila y columna, y son las de $\mu_i \to 0$ las que se anulan y acercan $K$ a la singularidad.
+
+Los dos problemas son, entonces, dos caras de la misma moneda: la complementariedad
 obliga a que en cada restricción se anule $\mu_i$ o $z_i$, y cada formulación sufre por una
 de esas dos mitades. Los dos enfoques resultan así complementarios antes que rivales: una
-vez eliminadas las filas y columnas de las restricciones inactivas, el sistema reducido
+vez eliminadas las filas y columnas de las restricciones inactivas, 
 $\widehat{K}$ puede todavía precondicionarse.
 
 Además, cabe destacar una segunda diferencia con el
 trabajo de Montiel. Dicho autor resuelve cada sistema con MINRES, un método iterativo. Esto
 significa que dentro de cada iteración del método de puntos interiores se construye la
 solución de $K\delta = -L$ mediante una sucesión de aproximaciones, y cuántas hagan falta
-depende del espectro de $K$. Cuando $K$ está mal condicionada, se necesitan más
-aproximaciones. Nosotros resolvemos cada sistema con un método directo, que lo factoriza y
+depende del espectro de $K$. Nosotros resolvemos cada sistema con un método directo, que lo factoriza y
 lo resuelve de una vez; su costo no depende del condicionamiento, pero su precisión sí,
-como mencionamos en \eqref{eq:error_maquina}. El condicionamiento afecta así a cada método
-de una manera distinta: al suyo, en el número de aproximaciones que necesita; al nuestro,
-en la precisión de la solución que entrega.
+como mencionamos en \eqref{eq:error_maquina}.
 
 Queda ponerla a prueba, y a eso dedicamos el \hyperref[sec:experimentos]{siguiente capítulo}.
 
-%The one thing I'd add (not change): a sentence contrasting with the iterative case — "a direct backward-stable factorization is essential here; an iterative solver such as MINRES would inherit the conditioning through its convergence rate (cf. Javi), whereas the direct solve confines the error to range(\^A$^{\mathrm{T}}$)." That single contrast simultaneously justifies your solver choice, cites Javi's work, and shows you understand why the methods diverge. It's a strong move in a defense.
 
-% \input{metodologia}   % unido temporalmente; el archivo vivo es
-                        % thesis_int_point/benchmark/benchmark_tables.tex
+\input{resultados}
 
 \input{apendices}
 

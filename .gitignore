@@ -37,6 +37,8 @@
 
 # Compiled output
 *.pdf
+# ...except the thesis figures, which are source files
+!figures/*.pdf
 
 # ---- Editor / tooling ----
 # Build folder created by the LaTeX Workshop-style extension
