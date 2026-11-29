@@ -14,14 +14,9 @@ La matriz~$K_M$ de Montiel y nuestra~$K$ empeoran por razones distintas: la prim
 
 En cuanto a las decisiones de diseño, eliminamos las restricciones al final, una vez que el IPM converge, aunque también probamos hacerlo durante el IPM, en cuanto se confirman. Esto último no aporta un beneficio claro. No reduce el número de iteraciones, y el condicionamiento mejora en algunos problemas pero empeora en otros. El número de iteraciones adicionales, los umbrales de los criterios y la ventana los elegimos de forma empírica. El resultado casi no depende del umbral de Tapia, y con ninguno de los valores que probamos se marca una restricción activa.
 
-Si bien los resultados son satisfactorios, este trabajo, como cualquier otro, tiene sus limitaciones. Ya mencionamos la primera, la dependencia lineal entre restricciones, que es propia del problema y que nuestro enfoque no puede corregir. Además, los problemas que usamos tienen a lo más 3340~variables (SCTAP3), lo cual es poco comparado con los problemas que se resuelven en la práctica. Como trabajo futuro, proponemos:
-\begin{itemize}
-    \item Agregar una verificación que regrese al sistema completo~$K$ si, después de eliminar las restricciones, la norma KKT aumenta, porque lo más probable es que ese aumento indique que eliminamos por error una restricción activa.
-    \item Probar el método en problemas más grandes y medir el tiempo total del IPM.
-    \item Ajustar los umbrales de los criterios de forma sistemática.
-    \item Precondicionar~$\widehat{K}$, por ejemplo con los precondicionadores de Montiel.
-    \item Elegir, según el problema, entre eliminar restricciones y precondicionar, por ejemplo a partir de cuántas restricciones marca la heurística durante las iteraciones.
-\end{itemize}
+Si bien los resultados son satisfactorios, este trabajo, como cualquier otro, tiene sus limitaciones. Ya mencionamos la primera, la dependencia lineal entre restricciones, que es propia del problema y que nuestro enfoque no puede corregir. Además, los problemas que usamos tienen a lo más 3340~variables (SCTAP3), lo cual es poco comparado con los problemas que se resuelven en la práctica. Como trabajo futuro, se podría agregar una verificación que regrese al sistema completo~$K$ si, después de eliminar las restricciones, la norma KKT aumenta, porque lo más probable es que ese aumento indique que eliminamos por error una restricción activa. También queda probar el método en problemas más grandes, medir el tiempo total del IPM y ajustar los umbrales de los criterios de forma sistemática.
+
+Por último, como nuestro enfoque y el de Montiel atacan causas distintas del mal condicionamiento, sería interesante precondicionar~$\widehat{K}$ y estudiar cómo elegir, según el problema, entre eliminar restricciones y precondicionar.
 
 
 % ---------------------------------------------------------------------
